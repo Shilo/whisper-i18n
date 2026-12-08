@@ -578,7 +578,7 @@ npx svelte-whisper apply fr new.json   # merge translations, drop stale keys, ke
 npx svelte-whisper sync                # tidy every locale without translating
 ```
 
-`check` exits with an error when a locale is out of step with the source, or when `--usage` finds code using a key that does not exist, so it works as a CI gate. The scan reads your code as text: it checks every key written as a string straight inside `t(` or `$t(`, in comments too, and takes `` t(`nav.${id}`) `` as using everything under `nav.`. A key passed in a variable is not checked.
+`check` exits with an error when a locale is out of step with the source, or when `--usage` finds code using a key that does not exist, so it works as a CI gate. The scan reads your code as text: it checks every key written as a string straight inside `t(` or `$t(`, also as a method (`whisper.t(`), in comments too, and takes `` t(`nav.${id}`) `` as using everything under `nav.`. A key passed in a variable is not checked.
 
 `check` finds the locale folder itself, or reads it from `package.json`:
 

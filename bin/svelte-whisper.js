@@ -314,8 +314,8 @@ function usage(project, dir, source) {
     if (!existsSync(dir)) throw new UsageError(`--usage path not found: ${dir}`);
     const sourceKeys = [...source.keys()];
     const used = new Set(), prefixes = new Set(), undefinedKeys = [];
-    // `t('key')`, or `$t('key')` in components without runes. The last group catches
-    // `t('nav.' + section)`: a key that is only the start of one.
+    // `t('key')`, `$t('key')` in components without runes, or `whisper.t('key')` on an instance of the core.
+    // The last group catches `t('nav.' + section)`: a key that is only the start of one.
     // A string with a backslash in it is left alone: reading escapes is not worth being wrong about.
     const call = /(?<![\w$.])\$?t\(\s*(?:'([^'\\\n]*)'|"([^"\\\n]*)"|`([^`\\\n]*)`)(\s*\+)?/g;
     const literal = /'([^'\n]+)'|"([^"\n]+)"|`([^`\n]+)`/g;
