@@ -26,8 +26,13 @@ type Message<V, P extends string> = V extends readonly (infer U)[]
       ? (V extends { other: string | number | boolean } ? P : never) | Paths<V, `${P}.`>
       : P;
 
+type Registered = Register extends { dictionary: infer D } ? D : unknown;
+
+/** The keys of a dictionary: its message paths, or any string when there is no dictionary to read them from. */
+export type WhisperKeys<Dictionary> = unknown extends Dictionary ? string : Paths<Dictionary>;
+
 /** A translation key: any string, or the message paths of the registered dictionary. */
-export type WhisperKey = Register extends { dictionary: infer D } ? Paths<D> : string;
+export type WhisperKey = WhisperKeys<Registered>;
 
 export type WhisperDictionary = Record<string, unknown>;
 
@@ -37,7 +42,7 @@ export type WhisperVars = Record<string, unknown> | readonly unknown[];
 /** Resolves to a dictionary, or to the module of one (`() => import('./fr.json')`). It is given the locale id. */
 export type WhisperLoader = (locale: string) => Promise<unknown>;
 
-export type Translate = (key: WhisperKey, vars?: WhisperVars) => string;
+export type Translate<Key extends string = WhisperKey> = (key: Key, vars?: WhisperVars) => string;
 
 export interface MissingKeyEntry {
     locale: string;
@@ -58,8 +63,11 @@ export interface WhisperOptions {
     warn?: boolean;
 }
 
-/** One independent set of dictionaries with one active locale. */
-export interface Whisper {
+/**
+ * One independent set of dictionaries with one active locale. `Dictionary` types its keys: the registered
+ * dictionary by default, or the one given to `createWhisper<typeof en>()`.
+ */
+export interface Whisper<Dictionary = Registered> {
     /**
      * Set the options, choose the starting locale (`initial` → `fallback`) and load its dictionary.
      * Until it arrives, a fallback that is already in memory is the active locale.
@@ -99,7 +107,7 @@ export interface Whisper {
     getLocales(): string[];
 
     /** Translate. Always returns a string: the message, or the key itself when there is none. */
-    t: Translate;
+    t: Translate<WhisperKeys<Dictionary>>;
 
     /**
      * Call `run` after every change of the locale or of a dictionary in use: a key that `t` resolved
@@ -117,8 +125,17 @@ export interface Whisper {
 /**
  * Create an instance. It reads nothing from the page, the browser or storage: the app decides the
  * locale and passes it in. Instances share no state, so an embedded app has its own.
+ *
+ * Its keys are those of the registered dictionary. An app that shares a page, and so a type check, with
+ * another one registers nothing and names its dictionary here instead, so neither sees the other's keys:
+ *
+ * ```ts
+ * import en from './locales/en.json';
+ *
+ * const whisper = createWhisper<typeof en>();
+ * ```
  */
-export function createWhisper(): Whisper;
+export function createWhisper<Dictionary = Registered>(): Whisper<Dictionary>;
 
 /** `Intl.NumberFormat` for `locale` (the platform's own when omitted), built once and reused. */
 export function formatNumber(value: number | bigint, options?: Intl.NumberFormatOptions, locale?: string): string;

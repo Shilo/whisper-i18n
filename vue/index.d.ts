@@ -1,5 +1,5 @@
 import type { ComputedRef } from 'vue';
-import type { Translate, Whisper } from '../index.js';
+import type { Translate, Whisper, WhisperKeys } from '../index.js';
 
 /**
  * Make templates, computeds and watchers follow an instance.
@@ -12,4 +12,4 @@ import type { Translate, Whisper } from '../index.js';
  * computed that calls it updates when the locale or a dictionary changes. `locale` is the active locale
  * as a ref, for `formatNumber(n, options, locale.value)` and the like.
  */
-export function useWhisper(whisper: Whisper): { t: Translate; locale: ComputedRef<string> };
+export function useWhisper<Dictionary>(whisper: Whisper<Dictionary>): { t: Translate<WhisperKeys<Dictionary>>; locale: ComputedRef<string> };

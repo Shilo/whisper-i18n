@@ -103,3 +103,28 @@ solid.t('items', { count: 1 }) satisfies string;
 // @ts-expect-error typed keys apply through the primitive
 solid.t('nav.hmoe');
 solid.locale() satisfies string;
+
+// --- An instance with a dictionary of its own ---
+// An app embedded in this one has other keys. It names its dictionary instead of registering it,
+// so the two do not see each other's keys.
+
+const embedded = createWhisper<{ canvas: { clear: string }; layers: { one: string; other: string } }>();
+embedded.t('canvas.clear') satisfies string;
+embedded.t('layers', { count: 2 });
+// @ts-expect-error a key of the registered dictionary is not a key of this one
+embedded.t('nav.home');
+// @ts-expect-error and its keys are not keys of the registered one
+whisper.t('canvas.clear');
+// @ts-expect-error so the two instances are not interchangeable
+const mixed: Whisper = embedded;
+useReact(embedded).t('canvas.clear');
+useVue(embedded).t('canvas.clear');
+useSolid(embedded).t('canvas.clear');
+// @ts-expect-error the adapter keeps the instance's keys
+useReact(embedded).t('nav.home');
+// @ts-expect-error
+useVue(embedded).t('nav.home');
+// @ts-expect-error
+useSolid(embedded).t('nav.home');
+// Any string again, for an instance whose keys are built at runtime.
+createWhisper<unknown>().t('built.' + stored);

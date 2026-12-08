@@ -76,14 +76,14 @@ whisper.subscribe(render); // called after every change of the locale or a dicti
 - An instance has `init`, `addDictionary`, `registerLoader`, `loadLocale`, `setLocale`, `getLocale`, `getLocales`, `t`, `subscribe` and `missing` (the keys reported so far, by locale). They behave as in the Svelte entry, minus reactivity, storage and detection. `init` options: `fallback`, `initial` (an id or a list), `onMissing`, `warn`.
 - `registerLoader(id => …)` with a function alone registers one loader for every locale that has neither a loader of its own nor a dictionary.
 - The core's `formatNumber`, `formatPercent`, `formatDate` are plain functions: pass the locale third, `formatNumber(n, options, whisper.getLocale())`.
-- Embedded app (an editor in a host page): one instance per editor, the host passes its locale in and calls the editor's own `setLocale` when it changes; the editor sets `lang`/`dir` on its own element only, shows no picker and stores nothing.
+- Embedded app (an editor in a host page): one instance per editor, the host passes its locale in and calls the editor's own `setLocale` when it changes; the editor sets `lang`/`dir` on its own element only, shows no picker and stores nothing. Its typed keys come from `createWhisper<typeof en>()`, never from `Register`, which belongs to the host.
 - React, Vue, Solid: `import { useWhisper } from 'svelte-whisper/react'` (or `/vue`, `/solid`), then `const { t, locale } = useWhisper(whisper)` in a component. `locale` is a string in React, a ref in Vue, an accessor in Solid. In React `t` changes identity on each change, so list it in dependency arrays. In Vue and Solid it may also be called once in a module for the whole app. Switch with `whisper.setLocale(id)`.
 
 ## Exports
 
 `svelte-whisper/svelte`: `init`, `registerLoader`, `addDictionary`, `loadLocale`, `setLocale`, `resetLocale`, `getLocale`, `getLocales`, `detectLocale`, `localeName`, `t`, `locale`, `formatNumber`, `formatPercent`, `formatDate`. Types: `WhisperOptions`, `WhisperKey`, `WhisperVars`, `WhisperDictionary`, `WhisperLoader`, `Translate`, `MissingKeyEntry`, `Register`.
 
-`svelte-whisper`: `createWhisper`, `formatNumber`, `formatPercent`, `formatDate`, `localeName`, `matchLocale`, `localeDir`. Types: the same, and `Whisper`.
+`svelte-whisper`: `createWhisper`, `formatNumber`, `formatPercent`, `formatDate`, `localeName`, `matchLocale`, `localeDir`. Types: the same, and `Whisper`, `WhisperKeys`.
 
 `svelte-whisper/react`, `svelte-whisper/vue`, `svelte-whisper/solid`: `useWhisper`.
 

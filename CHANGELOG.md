@@ -16,6 +16,7 @@ The library is now a framework-free core with adapters. The Svelte API is unchan
 - **Core helpers.** `formatNumber`, `formatPercent`, `formatDate` and `localeName` as plain functions of an explicit locale; `matchLocale(languages, locales)`, the matching behind `detectLocale()`; `localeDir(id)`, the direction behind `<html dir>`.
 - **`svelte-whisper/react`, `/vue` and `/solid`.** One function each, `useWhisper(whisper)`, returning `{ t, locale }` in the framework's own reactivity: `useSyncExternalStore` in React, a ref in Vue, a signal in Solid. Tested with React 18.3 and 19, Vue 3.2 and 3.5, Solid 1.9 and 2.0.
 - **`registerLoader(loader)`** with a function alone registers one loader for every locale that has neither a loader of its own nor a dictionary, and every loader is given the locale id. In the Svelte entry it replaces the fetch by convention.
+- **Typed keys for one instance.** `createWhisper<typeof en>()` types the keys of that instance from its own dictionary and leaves `Register` alone, so an app embedded in another one and its host do not see each other's keys. `useWhisper` keeps the instance's keys.
 - **`svelte-whisper check --usage` reads `.vue` files.**
 
 ### Changed

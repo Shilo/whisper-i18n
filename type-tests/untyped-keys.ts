@@ -16,3 +16,11 @@ whisper.t('free.form', { count: 1 });
 useReact(whisper).t('free.form');
 useVue(whisper).t('free.form');
 useSolid(whisper).t('free.form');
+
+// An instance may still name its dictionary.
+const own = createWhisper<{ title: string }>();
+own.t('title');
+// @ts-expect-error not a key of its dictionary
+own.t('free.form');
+// @ts-expect-error
+useReact(own).t('free.form');

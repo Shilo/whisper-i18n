@@ -1,4 +1,4 @@
-import type { Translate, Whisper } from '../index.js';
+import type { Translate, Whisper, WhisperKeys } from '../index.js';
 
 /**
  * Make a component follow an instance: it re-renders when the locale or a dictionary changes.
@@ -11,4 +11,4 @@ import type { Translate, Whisper } from '../index.js';
  * `t` is a new function after each change, so `useMemo`, `useEffect` and the React Compiler follow it.
  * `locale` is the active locale, for `formatNumber(n, options, locale)` and the like.
  */
-export function useWhisper(whisper: Whisper): { t: Translate; locale: string };
+export function useWhisper<Dictionary>(whisper: Whisper<Dictionary>): { t: Translate<WhisperKeys<Dictionary>>; locale: string };

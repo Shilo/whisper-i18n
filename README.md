@@ -371,6 +371,8 @@ export function createEditor(target, { locale }) {
 
 The host, on any entry, forwards its language: in Svelte, `$effect(() => { editor.setLocale(getLocale()); })`. The embedded app has no picker, stores nothing and never detects; run standalone, the same code gets a picker and a stored choice from the page that mounts it. Host and editor may each bundle their own copy of the core, of different versions: all they exchange is a locale id.
 
+An embedded app in TypeScript names its dictionary where it creates the instance, `createWhisper<typeof en>()`, and registers nothing. A [registration](#typed-keys) is one per program, and it belongs to the host: an embedded app that also registered would have its keys checked against the host's dictionary wherever the two are type-checked together.
+
 ## React, Vue and Solid
 
 Create the instance as in [Without Svelte](#without-svelte), then make components follow it with `useWhisper(whisper)`. It returns `t` and the active locale, and is the adapter's only export.
