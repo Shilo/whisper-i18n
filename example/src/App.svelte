@@ -2,7 +2,7 @@
     import {
         t, getLocale, setLocale, resetLocale,
         localeName, formatNumber, formatDate,
-    } from 'svelte-whisper';
+    } from 'svelte-whisper/svelte';
     import { greeting } from './greeting.js';
     import LanguageGates from './lib/LanguageGates.svelte';
     import DownloadBoard from './lib/DownloadBoard.svelte';

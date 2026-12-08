@@ -1,4 +1,4 @@
-import { t } from 'svelte-whisper';
+import { t } from 'svelte-whisper/svelte';
 
 // A plain module can translate too. Called from markup, it re-runs when the locale changes.
 export function greeting(date = new Date()) {

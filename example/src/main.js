@@ -1,5 +1,5 @@
 import { mount } from 'svelte';
-import { init, registerLoader } from 'svelte-whisper';
+import { init, registerLoader } from 'svelte-whisper/svelte';
 import App from './App.svelte';
 import './app.css';
 
