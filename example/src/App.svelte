@@ -32,7 +32,7 @@
         <!-- setLocale() remembers the choice, because init() was given a persistKey. -->
         <LanguageGates onchoose={setLocale} />
     </nav>
-    <p class="size" dir="ltr">{t('nav.size', { size: formatNumber(1.8) })}</p>
+    <p class="size" dir="ltr">{t('nav.size', { size: formatNumber(2.1) })}</p>
 </header>
 
 <main>
