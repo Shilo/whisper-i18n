@@ -5,15 +5,17 @@ description: Add svelte-whisper i18n to a Svelte 5 single-page app, or move hard
 
 # Set up svelte-whisper
 
-svelte-whisper is a runtime i18n library for client-side Svelte 5 apps. The app does not need runes switched on. It keeps state in the module, so do not use it for server-side rendering. Call its functions (`t('key')`, `getLocale()`), except in legacy components: one that still uses `export let`, `$:`, `$$props` or `$$restProps`, or has runes switched off (`runes: false`), only follows stores, so put `$` in front there: `$t('key')`, `$locale`, `$formatNumber(n)`. Only `t`, `locale` and the formatters have a `$` form; a helper of your own stays a plain call, so hand it `$t` or `$locale`. Match whichever kind the component already is; do not convert components as part of adding translations.
+svelte-whisper is a runtime i18n library for client-side apps. This skill sets up a Svelte 5 app, which imports everything from `svelte-whisper/svelte`; the package root, `svelte-whisper`, is the framework-free core, with no `t` or `init` export of its own. For an app without Svelte (plain JavaScript, React, Vue, Solid, or an editor embedded in another app), follow "Without Svelte" in the package's `llms.txt` instead of steps 3 and 4: the locale files, the typed keys and the tools are the same.
+
+The app does not need runes switched on. It keeps state in the module, so do not use it for server-side rendering. Call its functions (`t('key')`, `getLocale()`), except in legacy components: one that still uses `export let`, `$:`, `$$props` or `$$restProps`, or has runes switched off (`runes: false`), only follows stores, so put `$` in front there: `$t('key')`, `$locale`, `$formatNumber(n)`. Only `t`, `locale` and the formatters have a `$` form; a helper of your own stays a plain call, so hand it `$t` or `$locale`. Match whichever kind the component already is; do not convert components as part of adding translations.
 
 ## 1. Install
 
 ```bash
-npm install github:Shilo/svelte-whisper#v2.3.0
+npm install github:Shilo/svelte-whisper#v3.0.0
 ```
 
-The package is distributed from GitHub, not the npm registry. Pin a release tag as above rather than the default branch. Requires Svelte 5 (any 5.x; Svelte 4 is not supported). The package is a runes module that the app's Svelte plugin compiles. Vite, Rollup and esbuild need nothing else. With webpack, make the `svelte-loader` rule also match `.svelte.js` files (`test: /\.svelte(\.js)?$/`). For Vitest component tests, set `resolve: { conditions: ['browser'] }`.
+The package is distributed from GitHub, not the npm registry. Pin a release tag as above rather than the default branch. Requires Svelte 5 (any 5.x; Svelte 4 is not supported). The Svelte entry is a runes module that the app's Svelte plugin compiles. Vite, Rollup and esbuild need nothing else. With webpack, make the `svelte-loader` rule also match `.svelte.js` files (`test: /\.svelte(\.js)?$/`). For Vitest component tests, set `resolve: { conditions: ['browser'] }`.
 
 ## 2. Create the source locale
 
@@ -34,7 +36,7 @@ Add one file per additional language next to it (`fr.json`, `pt-BR.json`). The f
 `src/lib/i18n.js`:
 
 ```js
-import { init, registerLoader } from 'svelte-whisper';
+import { init, registerLoader } from 'svelte-whisper/svelte';
 
 export function setupI18n() {
     // Each locale becomes its own lazily loaded chunk. Only the active one is downloaded.
@@ -59,7 +61,7 @@ mount(App, { target: document.getElementById('app') });
 To skip the extra request for the main language, bundle it and lazy-load the rest. The whole of `src/lib/i18n.js` then reads:
 
 ```js
-import { init, addDictionary, registerLoader } from 'svelte-whisper';
+import { init, addDictionary, registerLoader } from 'svelte-whisper/svelte';
 import en from '../locales/en.json';
 
 export function setupI18n() {
@@ -75,7 +77,7 @@ With the main language bundled, it is the active locale while the user's own fil
 
 ```svelte
 <script>
-    import { t, getLocale, setLocale, getLocales, localeName, formatNumber, formatDate } from 'svelte-whisper';
+    import { t, getLocale, setLocale, getLocales, localeName, formatNumber, formatDate } from 'svelte-whisper/svelte';
     let { name, count, total } = $props();
 </script>
 
@@ -112,7 +114,7 @@ declare module 'svelte-whisper' {
 }
 ```
 
-Keys now autocomplete, and a mistyped key is a type error. Needs `"resolveJsonModule": true`.
+The module to augment is `'svelte-whisper'`, the core, even though the app imports from `svelte-whisper/svelte`. Keys now autocomplete, and a mistyped key is a type error. Needs `"resolveJsonModule": true`.
 
 ## 6. Moving hard-coded text into the dictionary
 

@@ -10,6 +10,7 @@
         "types": []
     },
     "include": [
-        "typed-keys.ts"
+        "typed-keys.ts",
+        "typed-entries.ts"
     ]
 }

@@ -29,14 +29,18 @@ jobs:
       # Tests, type declarations and the bundle size budget.
       - run: npm run check
 
-  svelte:
-    name: Library tests (Svelte ${{ matrix.svelte }})
+  frameworks:
+    name: Library tests (${{ matrix.name }} frameworks)
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        # The floor of the peer range, and the newest release.
-        svelte: ['5.0.0', latest]
+        include:
+          # The oldest release of each framework that an adapter supports, and the newest.
+          - name: oldest
+            packages: svelte@5.0.0 react@18.3.1 react-dom@18.3.1 vue@3.2.0 solid-js@1.9.9
+          - name: newest
+            packages: svelte@latest react@latest react-dom@latest vue@latest solid-js@latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -44,9 +48,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Swap in that Svelte for this run only. The size budget and type checks stay on the locked toolchain.
-      - run: npm install --no-save --package-lock=false svelte@${{ matrix.svelte }}
-      - run: node -p "'svelte ' + require('svelte/package.json').version"
+      # Swap in those releases for this run only. The size budget and type checks stay on the locked toolchain.
+      - run: npm install --no-save --package-lock=false ${{ matrix.packages }}
+      - run: npm ls svelte react react-dom vue solid-js
       - run: npm test
 
   editor:

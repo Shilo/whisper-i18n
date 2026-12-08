@@ -1,6 +1,18 @@
 // Without a registered dictionary, any string is a key.
-import { t, type WhisperKey } from 'svelte-whisper';
+import { createWhisper, type WhisperKey } from 'svelte-whisper';
+import { t } from 'svelte-whisper/svelte';
+import { useWhisper as useReact } from 'svelte-whisper/react';
+import { useWhisper as useVue } from 'svelte-whisper/vue';
+import { useWhisper as useSolid } from 'svelte-whisper/solid';
 
 const key: WhisperKey = 'anything.at.all';
 t(key);
 t('free.form', { count: 1 });
+
+// The same in the core and in every adapter.
+const whisper = createWhisper();
+whisper.t(key);
+whisper.t('free.form', { count: 1 });
+useReact(whisper).t('free.form');
+useVue(whisper).t('free.form');
+useSolid(whisper).t('free.form');

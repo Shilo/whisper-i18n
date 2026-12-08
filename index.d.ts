@@ -1,5 +1,5 @@
 /**
- * Register your source dictionary to get autocompleted, type-checked keys.
+ * Register your source dictionary to get autocompleted, type-checked keys, in the core and in every adapter.
  * Costs nothing at runtime.
  *
  * ```ts
@@ -34,7 +34,8 @@ export type WhisperDictionary = Record<string, unknown>;
 /** Values for named placeholders (`{ user: 'Ada' }` for `{user}`) or indexed ones (`['Ada']` for `{0}`). */
 export type WhisperVars = Record<string, unknown> | readonly unknown[];
 
-export type WhisperLoader = () => Promise<unknown>;
+/** Resolves to a dictionary, or to the module of one (`() => import('./fr.json')`). It is given the locale id. */
+export type WhisperLoader = (locale: string) => Promise<unknown>;
 
 export type Translate = (key: WhisperKey, vars?: WhisperVars) => string;
 
@@ -46,109 +47,86 @@ export interface MissingKeyEntry {
 export interface WhisperOptions {
     /** Locale used when a key is missing from the active one. Default `'en'`. */
     fallback?: string;
-    /** Starting locale when nothing is stored and nothing is detected. */
-    initial?: string;
-    /** localStorage key that remembers the user's explicit choice. */
-    persistKey?: string;
-    /** Start in the browser's language when one of your locales matches it. Default `true`. */
-    detect?: boolean;
+    /**
+     * Starting locale, or several in order of preference: the first that loads becomes active, and the
+     * fallback when none does. Empty entries are skipped, so `[stored, detected]` needs no checks.
+     */
+    initial?: string | readonly (string | false | null | undefined)[];
     /** Called once per locale + key that is missing from the active locale. */
     onMissing?: (entry: MissingKeyEntry) => void;
     /** `console.warn` on missing keys. Default `true` unless `onMissing` is set. */
     warn?: boolean;
-    /** Missing-key panel in Vite dev mode. Default `true`; never part of a production build. */
-    devOverlay?: boolean;
+}
+
+/** One independent set of dictionaries with one active locale. */
+export interface Whisper {
+    /**
+     * Set the options, choose the starting locale (`initial` → `fallback`) and load its dictionary.
+     * Until it arrives, a fallback that is already in memory is the active locale.
+     */
+    init(options?: WhisperOptions): Promise<void>;
+
+    /** Merge translations into a locale that is already in memory, such as a bundled default. */
+    addDictionary(locale: string, dict: WhisperDictionary): void;
+
+    /** Register a lazy loader for one locale. It runs the first time the locale is needed. */
+    registerLoader(locale: string, loader: WhisperLoader): void;
+    /**
+     * Register every file of a glob, using each file name as the locale id:
+     * `registerLoader(import.meta.glob('./locales/*.json'))`.
+     */
+    registerLoader(loaders: Record<string, WhisperLoader>): void;
+    /**
+     * Register one loader for every locale that has none of its own:
+     * ``registerLoader(locale => fetch(`/locales/${locale}.json`).then(response => response.json()))``.
+     */
+    registerLoader(loader: WhisperLoader): void;
+
+    /** Load a locale without switching to it. Resolves `false` if it could not be loaded. */
+    loadLocale(locale: string): Promise<boolean>;
+
+    /**
+     * Switch locale, loading it first if needed. Synchronous when its dictionary is in memory.
+     * Resolves `true` once active, `false` if loading failed or a newer call won.
+     */
+    setLocale(locale: string): Promise<boolean>;
+
+    /** The active locale, or `''` before the first one is. */
+    getLocale(): string;
+
+    /** Every locale with a loader or a dictionary. */
+    getLocales(): string[];
+
+    /** Translate. Always returns a string: the message, or the key itself when there is none. */
+    t: Translate;
+
+    /**
+     * Call `run` after every change of the locale or of a dictionary in use: a key that `t` resolved
+     * may now resolve to other text. Returns the function that stops it.
+     */
+    subscribe(run: () => void): () => void;
+
+    /** The missing keys reported so far, by locale. Delete a locale to have its keys reported again. */
+    readonly missing: Record<string, Set<string>>;
 }
 
 /**
- * Choose the starting locale (stored choice → browser language → `initial` → `fallback`)
- * and load its dictionary. Until it arrives, a fallback that is already in memory is the active locale.
+ * Create an instance. It reads nothing from the page, the browser or storage: the app decides the
+ * locale and passes it in. Instances share no state, so an embedded app has its own.
  */
-export function init(options?: WhisperOptions): Promise<void>;
+export function createWhisper(): Whisper;
 
-/** Merge translations into a locale that is already in memory, such as a bundled default. */
-export function addDictionary(locale: string, dict: WhisperDictionary): void;
-
-/**
- * Register a lazy loader: it resolves to a dictionary, or to the module of one
- * (`() => import('./fr.json')`). It runs the first time the locale is needed.
- */
-export function registerLoader(locale: string, loader: WhisperLoader): void;
-/**
- * Register every file of a glob, using each file name as the locale id:
- * `registerLoader(import.meta.glob('./locales/*.json'))`.
- */
-export function registerLoader(loaders: Record<string, WhisperLoader>): void;
-
-/** Load a locale without switching to it. Resolves `false` if it could not be loaded. */
-export function loadLocale(locale: string): Promise<boolean>;
-
-/**
- * Switch locale, loading it first if needed, and remember the choice when `persistKey` is set.
- * Resolves `true` once active, `false` if loading failed or a newer call won.
- */
-export function setLocale(locale: string): Promise<boolean>;
-
-/** Forget the stored choice and choose again as `init` did. */
-export function resetLocale(): Promise<void>;
-
-/** The active locale. Reactive: use it in markup, `$derived` and `$effect`. */
-export function getLocale(): string;
-
-/** Every locale with a loader or a dictionary. */
-export function getLocales(): string[];
-
-/** The known locale that best matches the browser's languages, or `''`. */
-export function detectLocale(): string;
-
-interface Subscribable<T> {
-    subscribe(run: (value: T) => void): () => void;
-}
-
-/**
- * Translate. Always returns a string: the message, or the key itself when there is none.
- * Reactive: `{t('key', vars)}` in markup, or inside `$derived` and `$effect`, updates when the
- * locale or a dictionary changes.
- *
- * In a legacy component (one that uses `export let`, `$:`, `$$props` or `$$restProps`, or has runes switched off),
- * Svelte only follows stores, so write `{$t('key', vars)}`: `t` is also a store of itself.
- */
-export const t: Translate & Subscribable<Translate>;
-
-/**
- * The active locale as a store, for legacy components (`export let`, `$:`): `{$locale}`,
- * `bind:value={$locale}`, or `helper($locale)` for a function of your own. In runes code use
- * `getLocale()` and `setLocale()`.
- */
-export const locale: Subscribable<string> & { set: (locale: string) => Promise<boolean> };
-
-type FormatNumber = (value: number | bigint, options?: Intl.NumberFormatOptions, locale?: string) => string;
-type FormatPercent = (value: number, precision?: number, locale?: string) => string;
-type FormatDate = (value: Date | number, options?: Intl.DateTimeFormatOptions, locale?: string) => string;
-
-/**
- * `Intl.NumberFormat` for the active locale (or `locale`). Reactive unless `locale` is given:
- * `{formatNumber(n)}` in markup, or inside `$derived` and `$effect`.
- *
- * In a legacy component (see `t`), write `{$formatNumber(n)}`: it is also a store of itself.
- */
-export const formatNumber: FormatNumber & Subscribable<FormatNumber>;
+/** `Intl.NumberFormat` for `locale` (the platform's own when omitted), built once and reused. */
+export function formatNumber(value: number | bigint, options?: Intl.NumberFormatOptions, locale?: string): string;
 
 /**
  * A fraction as a percentage: `formatPercent(0.256)` → `26%`, `formatPercent(0.256, 1)` → `25.6%`.
- * `precision` is the maximum number of decimals. Reactive unless `locale` is given.
- *
- * In a legacy component (see `t`), write `{$formatPercent(n)}`: it is also a store of itself.
+ * `precision` is the maximum number of decimals.
  */
-export const formatPercent: FormatPercent & Subscribable<FormatPercent>;
+export function formatPercent(value: number, precision?: number, locale?: string): string;
 
-/**
- * `Intl.DateTimeFormat` for the active locale (or `locale`). Reactive unless `locale` is given:
- * `{formatDate(date)}` in markup, or inside `$derived` and `$effect`.
- *
- * In a legacy component (see `t`), write `{$formatDate(date)}`: it is also a store of itself.
- */
-export const formatDate: FormatDate & Subscribable<FormatDate>;
+/** `Intl.DateTimeFormat` for `locale` (the platform's own when omitted), built once and reused. */
+export function formatDate(value: Date | number, options?: Intl.DateTimeFormatOptions, locale?: string): string;
 
 /**
  * The language name of a locale id, in its own language by default
@@ -161,3 +139,13 @@ export const formatDate: FormatDate & Subscribable<FormatDate>;
  * (`localeName('es', 'es', true)` → `español`).
  */
 export function localeName(locale: string, displayLocale?: string, inSentence?: boolean): string;
+
+/**
+ * The id in `locales` that best serves a reader who prefers `languages`, in their order, or `''`:
+ * `matchLocale(navigator.languages, whisper.getLocales())`. A language matches in the same script only,
+ * so `zh-TW` finds `zh-Hant` and never `zh-Hans`.
+ */
+export function matchLocale(languages: Iterable<string>, locales: Iterable<string>): string;
+
+/** The direction a locale is written in, from its script, for a `dir` attribute. */
+export function localeDir(locale: string): 'ltr' | 'rtl';

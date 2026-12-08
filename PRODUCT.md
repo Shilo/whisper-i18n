@@ -22,7 +22,7 @@ Success means: a translator can find and fill missing strings in minutes without
 
 ## Positioning
 
-svelte-whisper is a pure-runtime i18n library of under 2 kB for Svelte 5 client-side SPAs: simplicity-first, performance-first, lazy-loaded, low network traffic. The name means quiet, small, unobtrusive. Competing i18n stacks (and their editors, such as inlang's Fink, which inspired this one) are robust but heavy. The editor carries the same promise: no backend, no database, no account beyond GitHub, a small bundle, and a single job done well.
+svelte-whisper is a pure-runtime i18n library of about 2 kB for client-side SPAs, with a framework-free core and adapters for Svelte 5, React, Vue and Solid: simplicity-first, performance-first, lazy-loaded, low network traffic. The name means quiet, small, unobtrusive. Competing i18n stacks (and their editors, such as inlang's Fink, which inspired this one) are robust but heavy. The editor carries the same promise: no backend, no database, no account beyond GitHub, a small bundle, and a single job done well.
 
 ## Operating Context
 
@@ -49,7 +49,7 @@ svelte-whisper is a pure-runtime i18n library of under 2 kB for Svelte 5 client-
 
 ## Evidence on Hand
 
-- The library itself (`index.svelte.js`, under 2 kB) and its README.
+- The library itself (`index.js`, the core, and `svelte/index.svelte.js`; about 2 kB together) and its README.
 - Example locale files in `example/src/locales/{en,es,fr,ja,ar}.json` showing nested keys, `{user}` and `{0}` placeholders and plural groups.
 - No testimonials, user counts, benchmarks for the editor, or customer logos exist. Do not invent them.
 

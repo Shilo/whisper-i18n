@@ -10,6 +10,7 @@
         "types": []
     },
     "include": [
-        "untyped-keys.ts"
+        "untyped-keys.ts",
+        "../test/fixtures/embedded/editor.ts"
     ]
 }

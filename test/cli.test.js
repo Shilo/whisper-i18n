@@ -81,6 +81,23 @@ describe('check', () => {
         assert.equal(p.run('check').code, 0);
     });
 
+    test('scans the components of every adapter, with t taken from an instance or from a hook', t => {
+        const p = project({
+            'src/locales/en.json': { ...en, orphan: 'Orphan' },
+            'src/i18n.ts': `export const whisper = createWhisper();
+export const { t } = whisper;
+t('nav.home');`,
+            'src/Page.tsx': `const { t } = useWhisper(whisper);
+return <h1>{t('hello', { name })}</h1>;`,
+            'src/Page.vue': `<template>
+<p>{{ t('items', { count }) }} {{ t('nav.typo') }}</p>
+</template>`,
+        }, t);
+        const report = p.json('check', '--usage', 'src');
+        assert.deepEqual(report.undefined.map(({ key, file, line }) => [key, file.split('/').pop(), line]), [['nav.typo', 'Page.vue', 2]]);
+        assert.ok(!report.unused.includes('items') && report.unused.includes('orphan'));
+    });
+
     test('scans code for unused and undefined keys', t => {
         const p = project({
             'src/locales/en.json': { ...en, skills: { fire: 'Fire', ice: 'Ice' }, orphan: 'Orphan' },

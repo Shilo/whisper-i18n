@@ -1,0 +1,105 @@
+// Compile-time checks for the core (index.d.ts) and the React, Vue and Solid adapters, with the dictionary
+// that typed-keys.ts registers: one registration types the keys of every entry.
+import {
+    createWhisper, formatNumber, formatPercent, formatDate, localeName, matchLocale, localeDir,
+    type Whisper, type WhisperKey, type WhisperOptions, type Translate,
+} from 'svelte-whisper';
+import { useWhisper as useReact } from 'svelte-whisper/react';
+import { useWhisper as useVue } from 'svelte-whisper/vue';
+import { useWhisper as useSolid } from 'svelte-whisper/solid';
+import { t as svelteT } from 'svelte-whisper/svelte';
+
+// --- Core ---
+
+const whisper: Whisper = createWhisper();
+// @ts-expect-error an instance is configured by init, not when it is created
+createWhisper({ fallback: 'en' });
+
+whisper.init() satisfies Promise<void>;
+whisper.init({
+    fallback: 'en', initial: 'fr', warn: false,
+    onMissing: ({ locale, key }) => { locale satisfies string; key satisfies string; },
+});
+const stored: string | null = null;
+whisper.init({ initial: [stored, matchLocale(['fr'], whisper.getLocales()), false, undefined, 'en'] });
+// @ts-expect-error storage is the app's business
+whisper.init({ persistKey: 'key' });
+// @ts-expect-error and so is detection
+whisper.init({ detect: false });
+({ fallback: 'en' }) satisfies WhisperOptions;
+
+whisper.t('greeting', { name: 'Ada' }) satisfies string;
+whisper.t('items', { count: 3 });
+whisper.t('rules.0');
+// @ts-expect-error a mistyped key is rejected
+whisper.t('nav.hmoe');
+// @ts-expect-error a group of messages is not itself a message
+whisper.t('nav');
+const translate: Translate = whisper.t;
+translate('nav.home');
+// One type of key everywhere.
+const key: WhisperKey = 'nav.home';
+svelteT(key);
+
+whisper.addDictionary('fr', { greeting: 'Bonjour' });
+whisper.registerLoader('fr', () => import('./en.json'));
+whisper.registerLoader({ './locales/fr.json': () => import('./en.json') });
+whisper.registerLoader(async locale => ({ greeting: locale satisfies string }));
+// @ts-expect-error a loader must return a promise
+whisper.registerLoader('fr', () => ({}));
+whisper.loadLocale('fr') satisfies Promise<boolean>;
+whisper.setLocale('fr') satisfies Promise<boolean>;
+// @ts-expect-error one locale at a time
+whisper.setLocale(['fr', 'en']);
+whisper.getLocale() satisfies string;
+whisper.getLocales() satisfies string[];
+const stop: () => void = whisper.subscribe(() => { });
+stop();
+// @ts-expect-error a subscriber is told that something changed, not what
+whisper.subscribe((locale: string) => { });
+whisper.missing.en?.has('greeting') satisfies boolean | undefined;
+delete whisper.missing.en;
+// @ts-expect-error the report is the instance's own
+whisper.missing = {};
+
+formatNumber(1) satisfies string;
+formatNumber(10n, { style: 'currency', currency: 'EUR' }, whisper.getLocale()) satisfies string;
+formatPercent(0.5, 1, 'fr') satisfies string;
+formatDate(new Date(), { dateStyle: 'long' }, 'fr') satisfies string;
+formatDate(0) satisfies string;
+// @ts-expect-error not a number
+formatNumber('1');
+// @ts-expect-error the core's formatters are plain functions, not stores
+formatNumber.subscribe(() => { });
+localeName('ja', 'en', true) satisfies string;
+matchLocale(['fr-CA', 'en'], ['en', 'fr']) satisfies string;
+matchLocale(new Set(['fr']), whisper.getLocales()) satisfies string;
+localeDir('ar') satisfies 'ltr' | 'rtl';
+
+// --- React ---
+
+const react = useReact(whisper);
+react.t('greeting', { name: 'Ada' }) satisfies string;
+// @ts-expect-error typed keys apply through the hook
+react.t('nav.hmoe');
+react.locale satisfies string;
+// @ts-expect-error the instance is passed in
+useReact();
+
+// --- Vue ---
+
+const vue = useVue(whisper);
+vue.t('nav.settings.title') satisfies string;
+// @ts-expect-error typed keys apply through the composable
+vue.t('nav.hmoe');
+vue.locale.value satisfies string;
+// @ts-expect-error the locale is changed with setLocale
+vue.locale.value = 'fr';
+
+// --- Solid ---
+
+const solid = useSolid(whisper);
+solid.t('items', { count: 1 }) satisfies string;
+// @ts-expect-error typed keys apply through the primitive
+solid.t('nav.hmoe');
+solid.locale() satisfies string;

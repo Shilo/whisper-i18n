@@ -1,6 +1,6 @@
 <script>
     // Legacy syntax on purpose: `export let` and `$:` put this component in legacy mode.
-    import { t, locale, formatNumber, formatPercent, formatDate } from 'svelte-whisper';
+    import { t, locale, formatNumber, formatPercent, formatDate } from 'svelte-whisper/svelte';
 
     export let label = '';
     const date = Date.UTC(2026, 2, 5, 12);

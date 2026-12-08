@@ -1,5 +1,35 @@
 # Changelog
 
+## 3.0.0
+
+The library is now a framework-free core with adapters. The Svelte API is unchanged and has moved to `svelte-whisper/svelte`.
+
+### Breaking
+
+- **Svelte apps import from `svelte-whisper/svelte`.** Replace `from 'svelte-whisper'` with `from 'svelte-whisper/svelte'` in every file; nothing else changes. Every export is there with the behaviour of 2.3: `init`, `t`, `locale`, the formatters and their `$` forms, detection, `persistKey`, `<html lang>`, the fetch by convention and the dev overlay. There is no alias at the old path: the package root is the core, which has no `t` or `init` export, so a missed file fails at build time.
+- **The typed-keys registration does not move.** `declare module 'svelte-whisper' { interface Register { … } }` stays as it is: the core owns `Register`, and every entry reads it.
+- **`svelte` is an optional peer dependency.** Installing the package installs no framework. An app on the Svelte entry still needs Svelte 5.
+
+### Added
+
+- **The core, `svelte-whisper`.** `createWhisper()` returns an independent instance with `init`, `addDictionary`, `registerLoader`, `loadLocale`, `setLocale`, `getLocale`, `getLocales`, `t`, `subscribe` and `missing`. It is plain JavaScript with no imports, and it reads nothing from the page, the browser or storage: the app passes the starting locale in (`initial`, one id or a list in order of preference) and is told about changes through `subscribe`. Instances share no state, so an app embedded in another one, or several on one page, each have their own language.
+- **Core helpers.** `formatNumber`, `formatPercent`, `formatDate` and `localeName` as plain functions of an explicit locale; `matchLocale(languages, locales)`, the matching behind `detectLocale()`; `localeDir(id)`, the direction behind `<html dir>`.
+- **`svelte-whisper/react`, `/vue` and `/solid`.** One function each, `useWhisper(whisper)`, returning `{ t, locale }` in the framework's own reactivity: `useSyncExternalStore` in React, a ref in Vue, a signal in Solid. Tested with React 18.3 and 19, Vue 3.2 and 3.5, Solid 1.9 and 2.0.
+- **`registerLoader(loader)`** with a function alone registers one loader for every locale that has none of its own, and every loader is given the locale id. In the Svelte entry it replaces the fetch by convention.
+- **`svelte-whisper check --usage` reads `.vue` files.**
+
+### Changed
+
+- **`resetLocale()` and `setLocale()` in the Svelte entry store the choice a microtask after the switch**, when the switch has been confirmed, instead of during it. Code that awaits them sees no difference.
+- **Benchmarks run each entry in a process of its own**, and report the core and the Svelte entry.
+
+### Size
+
+- Core: 1,341 B gzip for `createWhisper`, 1,795 B with every export.
+- Svelte entry, core included: 2,047 B gzip for a typical app (was 1,779), 2,368 B with every export (was 2,106). The split costs a Svelte app about 270 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were. The budgets go to 2,060 and 2,380.
+- React, Vue and Solid adapters: 206 to 221 B gzip on top of the core.
+- Speed is unchanged for Svelte (10.6 ns for a repeated key, was 11.0) and the core alone is faster (6.5 ns).
+
 ## 2.3.0
 
 ### Changed
