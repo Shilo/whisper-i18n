@@ -146,7 +146,15 @@ export function createWhisper() {
     function refresh() {
         active = dictionaries[current];
         backup = current === fallback ? undefined : dictionaries[fallback];
-        for (const run of subscribers) run();
+        // A copy: a subscriber may stop itself or add another, which then waits for the next change.
+        // One that throws does not keep the change from the others, such as an adapter.
+        for (const run of [...subscribers]) {
+            try {
+                run();
+            } catch (error) {
+                console.error(error);
+            }
+        }
     }
 
     // true: applied · false: could not load · undefined: superseded by a newer call
@@ -156,7 +164,9 @@ export function createWhisper() {
         // While the first language downloads, a fallback already in memory is the active locale,
         // so an app that mounts before the file arrives has a real locale and switches when it comes.
         if (!current && ready(fallback)) apply(fallback);
-        return loadLocale(next).then(ok => id === request ? ok && apply(next) : undefined);
+        // A locale that cannot be loaded leaves the active one. With none yet, as when it took over from
+        // an init() that was still loading, the fallback is: keys render as they are, never under no locale.
+        return loadLocale(next).then(ok => id === request ? ok ? apply(next) : (current || apply(fallback), false) : undefined);
     }
 
     function apply(next) {

@@ -1,6 +1,6 @@
 # svelte-whisper
 
-> Tiny runtime i18n for single-page apps. The package root, `svelte-whisper`, is a framework-free core (1.3 kB gzipped, no imports); `svelte-whisper/svelte` is the Svelte 5 API on top of it (2.1 kB with the core), for components with or without runes; `svelte-whisper/react`, `/vue` and `/solid` are one function each. Locale files load on demand. No dependencies, no extra build plugin. Client-side only: the Svelte entry keeps state in the module, so do not use it for server-side rendering.
+> Tiny runtime i18n for single-page apps. The package root, `svelte-whisper`, is a framework-free core (1.4 kB gzipped, no imports); `svelte-whisper/svelte` is the Svelte 5 API on top of it (2.1 kB with the core), for components with or without runes; `svelte-whisper/react`, `/vue` and `/solid` are one function each. Locale files load on demand. No dependencies, no extra build plugin. Client-side only: the Svelte entry keeps state in the module, so do not use it for server-side rendering.
 
 Install with `npm install github:Shilo/svelte-whisper`; it installs no framework. In a Svelte app import everything from `svelte-whisper/svelte`, never from the package root: the root has no `t` or `init` export. Most of this file is about the Svelte entry; see "Without Svelte" for the rest.
 

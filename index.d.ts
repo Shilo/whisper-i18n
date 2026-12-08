@@ -164,9 +164,9 @@ export function localeName(locale: string, displayLocale?: string, inSentence?: 
 /**
  * The id in `locales` that best serves a reader who prefers `languages`, in their order, or `''`:
  * `matchLocale(navigator.languages, whisper.getLocales())`. A language matches in the same script only,
- * so `zh-TW` finds `zh-Hant` and never `zh-Hans`.
+ * so `zh-TW` finds `zh-Hant` and never `zh-Hans`. Both are lists: for one tag, `matchLocale([tag], locales)`.
  */
-export function matchLocale(languages: Iterable<string>, locales: Iterable<string>): string;
+export function matchLocale(languages: Iterable<string> & object, locales: Iterable<string> & object): string;
 
 /** The direction a locale is written in, from its script, for a `dir` attribute. */
 export function localeDir(locale: string): 'ltr' | 'rtl';

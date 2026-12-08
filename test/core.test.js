@@ -204,6 +204,36 @@ describe('subscribe', () => {
         assert.equal(w.getLocale(), 'en');
     });
 
+    test('a subscriber added during a change waits for the next one, and one may replace itself', async () => {
+        const w = await english();
+        w.addDictionary('fr', {});
+        const calls = [];
+        // The plain-JavaScript way to follow the language: build the view again, which subscribes again.
+        let stop = w.subscribe(function rebuild() {
+            calls.push('rebuilt');
+            stop();
+            stop = w.subscribe(rebuild);
+        });
+        w.subscribe(() => { w.subscribe(() => calls.push('late')); });
+        await w.setLocale('fr');
+        assert.deepEqual(calls, ['rebuilt'], 'once, and the late subscriber has not run');
+        await w.setLocale('en');
+        assert.deepEqual(calls, ['rebuilt', 'rebuilt', 'late']);
+    });
+
+    test('a subscriber that throws does not keep the change from the others', async () => {
+        const w = await english();
+        w.addDictionary('fr', {});
+        const seen = [];
+        w.subscribe(() => { throw new Error('app bug'); });
+        w.subscribe(() => seen.push(w.getLocale())); // an adapter, subscribed after the app's faulty code
+        const errors = await captureConsole('error', async () => {
+            assert.equal(await w.setLocale('fr'), true);
+        });
+        assert.deepEqual(seen, ['fr']);
+        assert.match(String(errors[0]), /app bug/);
+    });
+
     test('a load that lands after the last subscriber left is harmless', async () => {
         const w = await english({ hello: 'Hello' });
         const file = deferred();
@@ -269,6 +299,25 @@ describe('init', () => {
         slow.resolve({});
         assert.deepEqual(await Promise.all([starting, first, second]), [undefined, false, true]);
         assert.equal(w.getLocale(), 'ja');
+    });
+
+    test('a setLocale that takes over from init and fails still leaves a locale: the fallback', async () => {
+        const w = createWhisper();
+        const en = deferred();
+        const fr = deferred();
+        w.registerLoader('en', () => en.promise);
+        w.registerLoader('fr', () => fr.promise);
+        const starting = w.init({ initial: 'fr', warn: false });
+        // A locale from the address bar, say, that has no file: init has given way to it.
+        const taken = w.setLocale('xx');
+        fr.resolve({ hello: 'Bonjour' });
+        assert.deepEqual(await Promise.all([starting, taken]), [undefined, false]);
+        assert.equal(w.getLocale(), 'en', 'never no locale at all');
+        assert.equal(w.t('hello'), 'hello');
+        en.resolve({ hello: 'Hello' });
+        await en.promise;
+        await Promise.resolve();
+        assert.equal(w.t('hello'), 'Hello', 'the first miss asked for the fallback, as after any init');
     });
 });
 

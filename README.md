@@ -1,6 +1,6 @@
 # Svelte Whisper 🤫
 
-Tiny runtime i18n for single-page apps. Locales load on demand, the API is a handful of functions, and the whole thing adds about **2.1 kB** to a Svelte 5 app, or **1.3 kB** to an app without a framework. React, Vue and Solid apps use the same core through an adapter of one function.
+Tiny runtime i18n for single-page apps. Locales load on demand, the API is a handful of functions, and the whole thing adds about **2.1 kB** to a Svelte 5 app, or **1.4 kB** to an app without a framework. React, Vue and Solid apps use the same core through an adapter of one function.
 
 ```svelte
 <script>
@@ -26,10 +26,10 @@ Only `t`, `locale` and the formatters have a `$` form; a helper of your own stay
 | Import | For | Gzipped |
 |---|---|---|
 | `svelte-whisper/svelte` | Svelte 5 single-page apps. Most of this page. | 2.1 kB, core included |
-| `svelte-whisper` | The core: plain JavaScript for any app, with or without a framework. See [Without Svelte](#without-svelte). | 1.3 kB |
+| `svelte-whisper` | The core: plain JavaScript for any app, with or without a framework. See [Without Svelte](#without-svelte). | 1.4 kB |
 | `svelte-whisper/react`, `/vue`, `/solid` | One function that makes components follow the core. See [React, Vue and Solid](#react-vue-and-solid). | 0.2 kB on top of the core |
 
-- **Small.** 2.1 kB gzipped for a typical Svelte app, 1.3 kB for the core alone. No dependencies. No extra build plugin, no code generation.
+- **Small.** 2.1 kB gzipped for a typical Svelte app, 1.4 kB for the core alone. No dependencies. No extra build plugin, no code generation.
 - **Lazy.** Each language is its own chunk, downloaded when it is first needed. Users never pay for a language they do not read.
 - **Complete enough.** Interpolation, plurals, number, date and percent formatting, browser language detection, persistence, fallbacks, typed keys, and tooling for missing translations.
 - **Fast.** A lookup is one property read, about 7 ns; in Svelte one signal read more, about 11 ns. See [Size and speed](#size-and-speed).
@@ -337,7 +337,7 @@ An instance has the functions this page describes for Svelte, with the same beha
 | Fetches `locales/<id>.json` when nothing is registered | `` whisper.registerLoader(id => fetch(`/locales/${id}.json`).then(r => r.json())) `` |
 | Dev overlay | `onMissing`, and `whisper.missing` lists what was reported |
 
-`initial` takes one locale or a list in order of preference; empty entries are skipped and the first that loads wins, then `fallback`. `subscribe(run)` calls `run` after each change, not at once, and returns the function that stops that subscription. There is nothing to dispose of: an instance that is no longer referenced is garbage, including a download still on its way.
+`initial` takes one locale or a list in order of preference; empty entries are skipped and the first that loads wins, then `fallback`. `subscribe(run)` calls `run` after each change, not at once, and returns the function that stops that subscription. A subscriber added while a change is being told waits for the next one, and one that throws is logged and does not keep the change from the others. There is nothing to dispose of: an instance that is no longer referenced is garbage, including a download still on its way.
 
 ### Embedding
 
@@ -371,7 +371,7 @@ export function createEditor(target, { locale }) {
 
 The host, on any entry, forwards its language: in Svelte, `$effect(() => { editor.setLocale(getLocale()); })`. The embedded app has no picker, stores nothing and never detects; run standalone, the same code gets a picker and a stored choice from the page that mounts it. Host and editor may each bundle their own copy of the core, of different versions: all they exchange is a locale id.
 
-An embedded app in TypeScript names its dictionary where it creates the instance, `createWhisper<typeof en>()`, and registers nothing. A [registration](#typed-keys) is one per program, and it belongs to the host: an embedded app that also registered would have its keys checked against the host's dictionary wherever the two are type-checked together.
+An embedded app in TypeScript names its dictionary where it creates the instance, `createWhisper<typeof en>()`, and registers nothing. Its instance is a `Whisper<typeof en>`; a helper that takes any instance is generic, `<D>(whisper: Whisper<D>)`. A [registration](#typed-keys) is one per program, and it belongs to the host: an embedded app that also registered would have its keys checked against the host's dictionary wherever the two are type-checked together.
 
 ## React, Vue and Solid
 
@@ -618,8 +618,8 @@ Measured with `npm run size` (the Svelte entry compiled as an app's Svelte plugi
 
 | Imports | Minified | Gzip | Brotli |
 |---|---|---|---|
-| Core: `createWhisper` | 2.5 kB | 1.3 kB | 1.2 kB |
-| Core, every export | 3.5 kB | 1.8 kB | 1.7 kB |
+| Core: `createWhisper` | 2.6 kB | 1.4 kB | 1.2 kB |
+| Core, every export | 3.6 kB | 1.8 kB | 1.7 kB |
 | Typical Svelte app: `init`, `t`, `getLocale`, `setLocale`, `registerLoader`, core included | 4.2 kB | 2.1 kB | 1.9 kB |
 | Svelte, every export, core included | 5.1 kB | 2.4 kB | 2.2 kB |
 | `useWhisper` for React, Vue or Solid, on top of the core | 0.2–0.3 kB | 0.2 kB | 0.2 kB |

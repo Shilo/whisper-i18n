@@ -10,10 +10,10 @@ const frameworks = ['svelte', 'react', 'vue', 'solid-js'];
 // Gzipped bytes. Raise deliberately, never by accident.
 // `typical` is what a typical app imports; everything else is tree-shaken away.
 const entries = [
-    ['core', 'typical', 1360, `export { createWhisper } from 'svelte-whisper';`],
-    ['core', 'everything', 1820, `export * from 'svelte-whisper';`],
-    ['svelte', 'typical', 2110, `export { init, t, getLocale, setLocale, registerLoader } from 'svelte-whisper/svelte';`],
-    ['svelte', 'everything', 2430, `export * from 'svelte-whisper/svelte';`],
+    ['core', 'typical', 1380, `export { createWhisper } from 'svelte-whisper';`],
+    ['core', 'everything', 1840, `export * from 'svelte-whisper';`],
+    ['svelte', 'typical', 2120, `export { init, t, getLocale, setLocale, registerLoader } from 'svelte-whisper/svelte';`],
+    ['svelte', 'everything', 2440, `export * from 'svelte-whisper/svelte';`],
     // What an adapter adds to the core, which the app imports as well to create its instance.
     ['react', 'adapter only', 240, `export * from 'svelte-whisper/react';`],
     ['vue', 'adapter only', 240, `export * from 'svelte-whisper/vue';`],

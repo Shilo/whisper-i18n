@@ -1,7 +1,7 @@
 {
   "name": "svelte-whisper",
   "version": "3.0.0",
-  "description": "Tiny runtime i18n: lazy-loaded locales, plurals and Intl formatting in a 1.3 kB framework-free core, with adapters for Svelte 5, React, Vue and Solid.",
+  "description": "Tiny runtime i18n: lazy-loaded locales, plurals and Intl formatting in a 1.4 kB framework-free core, with adapters for Svelte 5, React, Vue and Solid.",
   "keywords": [
     "i18n",
     "l10n",

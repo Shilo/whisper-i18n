@@ -38,7 +38,7 @@ jobs:
         include:
           # The oldest release of each framework that an adapter supports, and the newest.
           - name: oldest
-            packages: svelte@5.0.0 react@18.3.1 react-dom@18.3.1 vue@3.2.0 solid-js@1.9.9
+            packages: svelte@5.0.0 react@18.3.1 react-dom@18.3.1 vue@3.2.0 solid-js@1.9.0
           - name: newest
             packages: svelte@latest react@latest react-dom@latest vue@latest solid-js@latest
     steps:

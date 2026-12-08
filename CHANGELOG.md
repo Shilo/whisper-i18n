@@ -23,10 +23,16 @@ The library is now a framework-free core with adapters. The Svelte API is unchan
 
 - **Benchmarks run each entry in a process of its own**, and report the core and the Svelte entry.
 
+### Fixed
+
+- **A `setLocale` that takes over from an `init` still loading, and then fails, no longer leaves the app without a locale.** The fallback becomes the active one, as after an `init` that could load nothing. 2.3 had the same gap.
+- **A subscriber may stop itself, or subscribe again, while a change is being told**, as a plain view does when it rebuilds itself; the one it adds waits for the next change. One that throws is logged and no longer keeps the change from the subscribers after it.
+- **`matchLocale('fr', locales)` is a type error.** A string is a list of letters, so it matched nothing; one tag is `matchLocale(['fr'], locales)`.
+
 ### Size
 
-- Core: 1,348 B gzip for `createWhisper`, 1,803 B with every export.
-- Svelte entry, core included: 2,093 B gzip for a typical app (was 1,779), 2,414 B with every export (was 2,106). The split costs a Svelte app about 310 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,110 and 2,430.
+- Core: 1,371 B gzip for `createWhisper`, 1,825 B with every export.
+- Svelte entry, core included: 2,112 B gzip for a typical app (was 1,779), 2,434 B with every export (was 2,106). The split costs a Svelte app about 330 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,120 and 2,440.
 - React, Vue and Solid adapters: 208 to 221 B gzip on top of the core.
 - Speed is unchanged for Svelte (10.6 ns for a repeated key, was 11.0) and the core alone is faster (6.5 ns).
 

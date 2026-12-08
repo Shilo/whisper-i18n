@@ -74,6 +74,8 @@ formatNumber.subscribe(() => { });
 localeName('ja', 'en', true) satisfies string;
 matchLocale(['fr-CA', 'en'], ['en', 'fr']) satisfies string;
 matchLocale(new Set(['fr']), whisper.getLocales()) satisfies string;
+// @ts-expect-error one tag is a list of one: a string would be read letter by letter
+matchLocale('fr', ['fr']);
 localeDir('ar') satisfies 'ltr' | 'rtl';
 
 // --- React ---
