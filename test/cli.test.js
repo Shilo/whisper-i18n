@@ -105,14 +105,16 @@ return <h1>{t('hello', { name })}</h1>;`,
                 `<h1>{t('hello', { name })}</h1>`,
                 `<p>{t("nav.typo")}</p>`,
                 `<p>{t(\`skills.\${id}\`)}</p>`,
-                `<p>{t('items', { count })} {t('rules.0')} {format('not.a.key')} {obj.t('nor.this')}</p>`,
+                `<p>{t('items', { count })} {t('rules.0')} {format('not.a.key')} {get('nor.this')}</p>`,
+                `<p>{whisper.t('nav.home')} {whisper.t('nav.gone')} {t('nav.home' in x ? a : b)} {t("brand" === y)}</p>`,
             ].join('\n'),
             'src/menu.js': `export const menu = [{ label: 'nav.home' }, { label: "nav.about" }, 'brand', 'rules.1'];`,
             'src/node_modules/x/index.js': `t('orphan')`,
         }, t);
         const report = p.json('check', '--usage', 'src');
         assert.deepEqual(report.unused, ['orphan']);
-        assert.deepEqual(report.undefined, [{ key: 'nav.typo', file: report.undefined[0].file, line: 2 }]);
+        // A method call is a call: an app on the core writes `whisper.t('key')`. A string that is only part of the argument is no key.
+        assert.deepEqual(report.undefined.map(({ key, line }) => [key, line]), [['nav.typo', 2], ['nav.gone', 5]]);
         assert.match(report.undefined[0].file, /App\.svelte$/);
         assert.deepEqual(report.dynamic, ['skills.*']);
     });

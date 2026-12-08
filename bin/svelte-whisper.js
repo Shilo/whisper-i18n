@@ -317,7 +317,8 @@ function usage(project, dir, source) {
     // `t('key')`, `$t('key')` in components without runes, or `whisper.t('key')` on an instance of the core.
     // The last group catches `t('nav.' + section)`: a key that is only the start of one.
     // A string with a backslash in it is left alone: reading escapes is not worth being wrong about.
-    const call = /(?<![\w$.])\$?t\(\s*(?:'([^'\\\n]*)'|"([^"\\\n]*)"|`([^`\\\n]*)`)(\s*\+)?/g;
+    // The string is the whole argument or the start of a sum: in `t('id' in item ? a : b)` it is no key.
+    const call = /(?:(?<![\w$.])\$t|(?<![\w$])t)\(\s*(?:'([^'\\\n]*)'|"([^"\\\n]*)"|`([^`\\\n]*)`)\s*(?:(\+)|(?=[,)]))/g;
     const literal = /'([^'\n]+)'|"([^"\n]+)"|`([^`\n]+)`/g;
 
     // The source keys that `t(key)` returns text from, as the library resolves it. None: users see the key.
