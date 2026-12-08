@@ -545,6 +545,51 @@ describe('persistence', () => {
         });
     });
 
+    test('a choice is stored the moment it is active, before anything that follows the change runs', async () => {
+        const w = await app();
+        const file = deferred();
+        w.registerLoader('de', () => file.promise);
+        await withGlobals({ navigator: browser('ja-JP'), localStorage: storage() }, async () => {
+            await w.init({ persistKey: 'key' });
+            const seen = [];
+            const stop = w.locale.subscribe(id => seen.push([id, localStorage.data.key]));
+
+            w.setLocale('fr'); // in memory: no await
+            assert.equal(localStorage.data.key, 'fr');
+            w.setLocale('fr'); // already active
+            assert.equal(localStorage.data.key, 'fr');
+
+            const switching = w.setLocale('de');
+            assert.equal(localStorage.data.key, 'fr', 'not while it downloads');
+            file.resolve({});
+            await switching;
+            stop();
+            assert.deepEqual(seen, [['ja', undefined], ['fr', 'fr'], ['de', 'de']]);
+        });
+    });
+
+    test('a choice that is given up before it is active is never stored', async () => {
+        const w = await app();
+        const file = deferred();
+        w.registerLoader('de', () => file.promise);
+        await withGlobals({ navigator: browser('ja-JP'), localStorage: storage() }, async () => {
+            await w.init({ persistKey: 'key' });
+            w.setLocale('fr');
+            await w.resetLocale(); // in the same tick as the choice
+            assert.deepEqual([w.getLocale(), localStorage.data.key], ['ja', undefined]);
+
+            const switching = w.setLocale('de');
+            const resetting = w.resetLocale();
+            file.resolve({});
+            await Promise.all([switching, resetting]);
+            assert.deepEqual([w.getLocale(), localStorage.data.key], ['ja', undefined]);
+
+            // The language it was about to store may still be loaded and shown later, by detection: not a choice.
+            await withGlobals({ navigator: browser('de-DE') }, () => w.resetLocale());
+            assert.deepEqual([w.getLocale(), localStorage.data.key], ['de', undefined]);
+        });
+    });
+
     test('works when localStorage is unavailable or throws', async () => {
         const w = await app();
         const broken = {
@@ -1182,6 +1227,19 @@ describe('review round 4', () => {
 });
 
 describe('one loader for every locale', () => {
+    test('a call that registers no loader leaves the fetch by convention on', async () => {
+        const w = await load();
+        const requested = [];
+        const fetch = async url => (requested.push(url), { ok: true, json: async () => ({ hello: 'Bonjour' }) });
+        w.registerLoader({}); // a glob that matched no file
+        await withGlobals({ fetch }, async () => {
+            assert.equal(await w.setLocale('fr'), true);
+            w.registerLoader('es', async () => ({}));
+            assert.equal(await w.setLocale('ja'), false, 'and the first real loader ends it');
+        });
+        assert.deepEqual(requested, ['/locales/fr.json']);
+    });
+
     test('replaces the fetch by convention', async () => {
         const w = await load();
         const asked = [];

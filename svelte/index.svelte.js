@@ -19,6 +19,7 @@ let stamp = 0;
 
 let options = {};
 let shown = '';
+let chosen;
 let conventional = true;
 
 // Vite replaces import.meta.env.* at build time; elsewhere the lookup throws and '/' stays.
@@ -35,6 +36,7 @@ whisper.registerLoader(async locale => {
 
 // First of all subscribers, so the signal and the page are current before a store calls back.
 whisper.subscribe(() => {
+    store();
     const next = whisper.getLocale();
     if (next !== shown && typeof document !== 'undefined') {
         const root = document.documentElement;
@@ -73,7 +75,8 @@ export const { addDictionary, loadLocale, getLocales } = whisper;
  * registerLoader(import.meta.glob('./locales/*.json'))
  */
 export function registerLoader(locale, loader) {
-    conventional = false;
+    // The fetch by convention ends with the first loader. A glob that matched no file registers none.
+    conventional &&= !loader && !Object.keys(locale).length;
     whisper.registerLoader(locale, loader);
 }
 
@@ -81,10 +84,9 @@ export function registerLoader(locale, loader) {
 
 /** Resolves true once `locale` is active, false if it could not be loaded or a newer call won. */
 export function setLocale(locale) {
-    return whisper.setLocale(locale).then(ok => {
-        if (ok) persisted('setItem', locale);
-        return ok;
-    });
+    const done = whisper.setLocale(chosen = locale);
+    store(); // a choice that is already the active locale
+    return done;
 }
 
 export function resetLocale() {
@@ -151,6 +153,7 @@ function storeOf(value, read = () => value) {
 // Choose as the core does, from what the browser knows: stored choice → browser language → initial → fallback.
 // Nothing chosen here is persisted; only explicit setLocale() calls are.
 function start(stored) {
+    chosen = undefined; // a choice still on its way is given up
     const config = { ...options, initial: [stored, options.detect !== false && detectLocale(), options.initial] };
     try {
         if (import.meta.env.DEV) {
@@ -168,6 +171,15 @@ function start(stored) {
 // Starts a fresh report: a key that is still missing is reported again.
 function forget() {
     for (const id in whisper.missing) delete whisper.missing[id];
+}
+
+// Only an explicit choice is stored, and only once it is the active locale: at once when its dictionary
+// is in memory, and otherwise when the download lands, before anything that follows the change runs.
+function store() {
+    if (chosen === whisper.getLocale()) {
+        persisted('setItem', chosen);
+        chosen = undefined;
+    }
 }
 
 // localStorage can be missing or throw (private mode, sandboxed iframes): persistence is best-effort.

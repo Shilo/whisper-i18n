@@ -77,7 +77,8 @@ export interface Whisper {
      */
     registerLoader(loaders: Record<string, WhisperLoader>): void;
     /**
-     * Register one loader for every locale that has none of its own:
+     * Register one loader for every locale that has neither a loader of its own nor a dictionary,
+     * so a language you bundle with `addDictionary` is never requested:
      * ``registerLoader(locale => fetch(`/locales/${locale}.json`).then(response => response.json()))``.
      */
     registerLoader(loader: WhisperLoader): void;
@@ -106,7 +107,10 @@ export interface Whisper {
      */
     subscribe(run: () => void): () => void;
 
-    /** The missing keys reported so far, by locale. Delete a locale to have its keys reported again. */
+    /**
+     * The missing keys reported so far, by locale. Delete a locale to have its keys reported again;
+     * nothing else clears it, not even another `init`.
+     */
     readonly missing: Record<string, Set<string>>;
 }
 

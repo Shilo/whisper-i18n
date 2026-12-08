@@ -37,6 +37,13 @@ test('ships the core, the adapters and the tools, and nothing else', () => {
     }
 });
 
+test('names every framework an adapter imports as an optional peer', () => {
+    const { peerDependencies, peerDependenciesMeta, dependencies } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    assert.deepEqual(Object.keys(peerDependencies), ['react', 'solid-js', 'svelte', 'vue']);
+    for (const name in peerDependencies) assert.equal(peerDependenciesMeta[name]?.optional, true, name);
+    assert.equal(dependencies, undefined);
+});
+
 test('installing it installs no framework', () => {
     assert.deepEqual(readdirSync(join(project, 'node_modules')).filter(name => !name.startsWith('.')), ['svelte-whisper']);
 });

@@ -7,7 +7,8 @@ import { createSignal, getOwner, onCleanup } from 'solid-js';
  * Call it in a component, or once in a module for the whole app. `t(key, vars)` and `locale()` are reactive.
  */
 export function useWhisper(whisper) {
-    const [version, changed] = createSignal(0, { equals: false });
+    // A change may be made from a component or a computation, where Solid 2 allows no write unless the signal says so.
+    const [version, changed] = createSignal(0, { equals: false, ownedWrite: true });
     const stop = whisper.subscribe(() => { changed(0); });
     // In a component it ends with the component; in a module it lasts as long as the app.
     if (getOwner()) onCleanup(stop);

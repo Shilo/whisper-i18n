@@ -34,7 +34,7 @@ export function registerLoader(locale: string, loader: WhisperLoader): void;
  * `registerLoader(import.meta.glob('./locales/*.json'))`.
  */
 export function registerLoader(loaders: Record<string, WhisperLoader>): void;
-/** Register one loader for every locale that has none of its own. It replaces the fetch by convention. */
+/** Register one loader for every locale that has neither a loader of its own nor a dictionary. It replaces the fetch by convention. */
 export function registerLoader(loader: WhisperLoader): void;
 
 /** Load a locale without switching to it. Resolves `false` if it could not be loaded. */

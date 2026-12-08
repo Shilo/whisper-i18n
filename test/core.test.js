@@ -167,6 +167,19 @@ describe('subscribe', () => {
         assert.deepEqual(seen, ['fr Bonjour']);
     });
 
+    test('one function subscribed twice is two subscriptions', async () => {
+        const w = await english();
+        w.addDictionary('fr', {});
+        let calls = 0;
+        const run = () => calls++;
+        const first = w.subscribe(run);
+        w.subscribe(run);
+        first();
+        first(); // stopping twice stops once
+        await w.setLocale('fr');
+        assert.equal(calls, 1);
+    });
+
     test('a dictionary change calls back for the active and the fallback locale only', async () => {
         const w = await english();
         w.addDictionary('fr', {});
@@ -287,6 +300,24 @@ describe('loaders', () => {
     });
 });
 
+describe('a bundled language and the loader for every locale', () => {
+    test('a locale that has a dictionary is complete as it is: the shared loader is not asked for it', async () => {
+        const w = createWhisper();
+        const asked = [];
+        w.addDictionary('en', { hello: 'Hello' });
+        w.registerLoader(async id => (asked.push(id), { hello: 'Bonjour', more: 'Plus' }));
+        await w.init({ initial: 'en', warn: false });
+        assert.equal(w.t('hello'), 'Hello');
+        assert.equal(await w.setLocale('fr'), true);
+        assert.deepEqual(asked, ['fr']);
+        // Translations added on top of a file that is still to load need a loader of the locale's own.
+        w.addDictionary('ja', { extra: 'おまけ' });
+        w.registerLoader('ja', async () => ({ hello: 'こんにちは' }));
+        await w.setLocale('ja');
+        assert.deepEqual([w.t('hello'), w.t('extra')], ['こんにちは', 'おまけ']);
+    });
+});
+
 describe('missing keys', () => {
     test('are reported once, listed on the instance, and reported again once forgotten', async () => {
         const seen = [];
@@ -307,6 +338,16 @@ describe('missing keys', () => {
         assert.deepEqual(warnings, [['svelte-whisper: Missing "a.b" for locale "en"']]);
         const quiet = await english({}, { warn: undefined, onMissing() { } });
         assert.equal((await captureConsole('warn', () => quiet.t('a'))).length, 0);
+    });
+
+    test('the report outlives a second init', async () => {
+        const seen = [];
+        const options = { warn: false, onMissing: entry => seen.push(entry.key) };
+        const w = await english({}, options);
+        w.t('a');
+        await w.init(options);
+        w.t('a');
+        assert.deepEqual(seen, ['a']);
     });
 
     test('are not collected when nobody listens', async () => {

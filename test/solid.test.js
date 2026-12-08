@@ -3,6 +3,7 @@
 import { counted } from './counted.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import * as solid from 'solid-js';
 import { createWhisper } from '../index.js';
 import { useWhisper } from '../solid/index.js';
@@ -47,6 +48,13 @@ test('effects and memos follow the locale and the dictionaries, and a disposed r
         'fr: Bonjour · 2 items · BONJOUR',
         'fr: Bonjour · 2 articles · BONJOUR',
     ]);
+});
+
+test('a change made inside a component or a computation is allowed in Solid\'s development build', () => {
+    // The development build is the one that checks, and a process loads one build: the fixture runs in its own.
+    const fixture = new URL('./fixtures/solid-owned-write.js', import.meta.url);
+    const result = spawnSync(process.execPath, ['--conditions=browser', '--conditions=development', fixture.pathname.slice(process.platform === 'win32' ? 1 : 0)], { encoding: 'utf8' });
+    assert.equal(result.stdout.trim(), 'en Hello → fr Bonjour → fr Salut', result.stderr);
 });
 
 test('used once in a module, outside any root, it serves the whole app', async () => {

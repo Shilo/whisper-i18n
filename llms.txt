@@ -1,6 +1,6 @@
 # svelte-whisper
 
-> Tiny runtime i18n for single-page apps. The package root, `svelte-whisper`, is a framework-free core (1.3 kB gzipped, no imports); `svelte-whisper/svelte` is the Svelte 5 API on top of it (2.0 kB with the core), for components with or without runes; `svelte-whisper/react`, `/vue` and `/solid` are one function each. Locale files load on demand. No dependencies, no extra build plugin. Client-side only: the Svelte entry keeps state in the module, so do not use it for server-side rendering.
+> Tiny runtime i18n for single-page apps. The package root, `svelte-whisper`, is a framework-free core (1.3 kB gzipped, no imports); `svelte-whisper/svelte` is the Svelte 5 API on top of it (2.1 kB with the core), for components with or without runes; `svelte-whisper/react`, `/vue` and `/solid` are one function each. Locale files load on demand. No dependencies, no extra build plugin. Client-side only: the Svelte entry keeps state in the module, so do not use it for server-side rendering.
 
 Install with `npm install github:Shilo/svelte-whisper`; it installs no framework. In a Svelte app import everything from `svelte-whisper/svelte`, never from the package root: the root has no `t` or `init` export. Most of this file is about the Svelte entry; see "Without Svelte" for the rest.
 
@@ -74,7 +74,7 @@ whisper.subscribe(render); // called after every change of the locale or a dicti
 
 - The core never reads or writes the page, `localStorage`, `navigator` or the network. The app does detection (`matchLocale`), storage (after `await whisper.setLocale(id)` resolved `true`) and `lang`/`dir` (`localeDir(id)` gives `'rtl'` or `'ltr'`).
 - An instance has `init`, `addDictionary`, `registerLoader`, `loadLocale`, `setLocale`, `getLocale`, `getLocales`, `t`, `subscribe` and `missing` (the keys reported so far, by locale). They behave as in the Svelte entry, minus reactivity, storage and detection. `init` options: `fallback`, `initial` (an id or a list), `onMissing`, `warn`.
-- `registerLoader(id => …)` with a function alone registers one loader for every locale without its own.
+- `registerLoader(id => …)` with a function alone registers one loader for every locale that has neither a loader of its own nor a dictionary.
 - The core's `formatNumber`, `formatPercent`, `formatDate` are plain functions: pass the locale third, `formatNumber(n, options, whisper.getLocale())`.
 - Embedded app (an editor in a host page): one instance per editor, the host passes its locale in and calls the editor's own `setLocale` when it changes; the editor sets `lang`/`dir` on its own element only, shows no picker and stores nothing.
 - React, Vue, Solid: `import { useWhisper } from 'svelte-whisper/react'` (or `/vue`, `/solid`), then `const { t, locale } = useWhisper(whisper)` in a component. `locale` is a string in React, a ref in Vue, an accessor in Solid. In React `t` changes identity on each change, so list it in dependency arrays. In Vue and Solid it may also be called once in a module for the whole app. Switch with `whisper.setLocale(id)`.

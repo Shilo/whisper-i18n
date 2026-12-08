@@ -60,7 +60,7 @@ export function createWhisper() {
      */
     function registerLoader(locale, loader) {
         if (loader) loaders[locale] = loader;
-        // A function alone loads every locale that has no loader of its own.
+        // A function alone loads every locale that has neither a loader of its own nor a dictionary.
         else if (typeof locale === 'function') anyLoader = locale;
         else if (typeof locale === 'object') {
             for (const path in locale) loaders[path.replace(/^.*\/|\.[^.]*$/g, '')] = locale[path];
@@ -107,8 +107,10 @@ export function createWhisper() {
 
     /** Calls `run` after every change of the locale or of a dictionary in use. Returns the way to stop. */
     function subscribe(run) {
-        subscribers.add(run);
-        return () => { subscribers.delete(run); };
+        // A subscription of its own, so one function subscribed twice is stopped once at a time.
+        const own = () => run();
+        subscribers.add(own);
+        return () => { subscribers.delete(own); };
     }
 
     // --- Translation ---
@@ -134,8 +136,9 @@ export function createWhisper() {
 
     // --- Internals ---
 
-    // A locale with a loader is ready once the loader has delivered: translations added with
-    // addDictionary() sit on top of it and never stand in for it. Without a loader, having a dictionary is enough.
+    // A locale with a loader of its own is ready once the loader has delivered: translations added with
+    // addDictionary() sit on top of it and never stand in for it. Without one, having a dictionary is
+    // enough, so a language the app bundles is never asked of the loader for every locale.
     function ready(locale) {
         return loaders[locale] ? loaded[locale] : dictionaries[locale];
     }
