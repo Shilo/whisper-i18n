@@ -83,6 +83,7 @@
 		"badRepo": "Gunakan format pemilik/repositori, misalnya {example}.",
 		"noneFound": "Tidak ada file bahasa di {branch}. Ketik folder yang berisi file tersebut.",
 		"tooLarge": "Repositori ini terlalu besar untuk dicari. Ketik folder yang berisi file bahasa.",
+		"folderMissing": "{dir} tidak ditemukan.",
 		"pickFolder": "Beberapa folder berisi file bahasa. Pilih folder yang akan dibuka."
 	},
 	"loading": {
@@ -100,6 +101,7 @@
 		"lostNewKey": "kunci baru {key}",
 		"andMore": "{list} dan {count} lainnya",
 		"skipped": "Dilewati: {files}. Nama berkas bahasa harus berupa kode bahasa, seperti fr.json atau pt-BR.json.",
+		"folderMoved": "{missing} tidak ditemukan, jadi {dir} yang dibuka.",
 		"noFiles": "Tidak ada berkas bahasa (seperti en.json atau pt-BR.json) di {dir} pada branch {branch}.",
 		"sessionExpired": "Sesi GitHub Anda kedaluwarsa. Silakan masuk lagi.",
 		"discarded": "Suntingan dibuang.",
@@ -276,7 +278,7 @@
 		"duplicate": "{file} mendefinisikan {key} dua kali, sekali bersarang dan sekali sebagai kunci bertitik. Perbaiki dulu di repositori.",
 		"token": "GitHub menolak token. Silakan masuk lagi.",
 		"rateLimit": "Batas permintaan GitHub tercapai. Tunggu beberapa menit lalu coba lagi.",
-		"folderNotFound": "Folder atau branch itu tidak ditemukan. Periksa kedua nama, atau kosongkan folder agar ditemukan otomatis.",
+		"folderNotFound": "Folder atau branch itu tidak ditemukan. Periksa kedua nama.",
 		"branchNotFound": "Branch itu tidak ditemukan. Periksa namanya.",
 		"repoNotFound": "Repositori tidak ditemukan. Periksa pemilik/nama dan branch, serta pastikan akun GitHub yang Anda gunakan untuk masuk (atau token Anda) dapat melihat repositori ini.",
 		"conflict": "Orang lain mengubah branch saat Anda mengirim. Muat ulang untuk mendapatkan berkas terbaru, lalu kirim lagi; suntingan Anda tetap tersimpan sebagai draf.",

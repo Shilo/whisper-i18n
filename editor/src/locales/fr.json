@@ -83,6 +83,7 @@
 		"badRepo": "Utilisez la forme propriétaire/dépôt, par exemple {example}.",
 		"noneFound": "Aucun fichier de langue trouvé sur {branch}. Saisissez le dossier qui les contient.",
 		"tooLarge": "Ce dépôt est trop volumineux pour être parcouru. Saisissez le dossier qui contient les fichiers de langue.",
+		"folderMissing": "{dir} est introuvable.",
 		"pickFolder": "Plusieurs dossiers contiennent des fichiers de langue. Choisissez celui à ouvrir."
 	},
 	"loading": {
@@ -102,6 +103,7 @@
 		"lostNewKey": "nouvelle clé {key}",
 		"andMore": "{list} et {count} de plus",
 		"skipped": "Fichiers ignorés : {files}. Un fichier de langue porte le nom d’une langue, comme fr.json ou pt-BR.json.",
+		"folderMoved": "{missing} est introuvable : {dir} a été ouvert à la place.",
 		"noFiles": "Aucun fichier de langue (comme en.json ou pt-BR.json) dans {dir} sur {branch}.",
 		"sessionExpired": "Votre session GitHub a expiré. Reconnectez-vous.",
 		"discarded": "Modifications abandonnées.",
@@ -296,7 +298,7 @@
 		"duplicate": "{file} définit {key} deux fois, une fois imbriquée et une fois en clé avec points. Corrigez-le d’abord dans le dépôt.",
 		"token": "GitHub a refusé le jeton. Reconnectez-vous.",
 		"rateLimit": "Limite de requêtes GitHub atteinte. Attendez quelques minutes et réessayez.",
-		"folderNotFound": "Ce dossier ou cette branche est introuvable. Vérifiez les deux noms, ou videz le dossier pour le trouver automatiquement.",
+		"folderNotFound": "Ce dossier ou cette branche est introuvable. Vérifiez les deux noms.",
 		"branchNotFound": "Cette branche est introuvable. Vérifiez son nom.",
 		"repoNotFound": "Dépôt introuvable. Vérifiez le propriétaire/nom et la branche, et que le compte GitHub avec lequel vous êtes connecté (ou votre jeton) peut voir ce dépôt.",
 		"conflict": "Quelqu’un d’autre a modifié la branche pendant votre envoi. Rechargez pour obtenir les derniers fichiers, puis renvoyez ; vos modifications sont conservées comme brouillon.",

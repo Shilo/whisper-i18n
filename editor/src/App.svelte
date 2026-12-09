@@ -103,14 +103,15 @@
 	/**
 	 * @param {import('./lib/doc.svelte.js').SourceFile[]} files
 	 * @param {string[]} [skipped]  .json files in the folder that are not named like a language
+	 * @param {string} [lead]  a note to show first, such as which folder was opened instead
 	 */
-	async function open(files, skipped = []) {
+	async function open(files, skipped = [], lead = '') {
 		await loadUI();
 		const d = new LocaleDoc(files, config.dir, config.source);
 		const raw = readDraft();
 		const lost = raw ? d.applyDraft(raw) : [];
 		const n = d.changeCount();
-		const notes = [];
+		const notes = lead ? [lead] : [];
 		if (n) notes.push(t('notes.restored', { count: n }));
 		if (lost.length) notes.push(t('notes.lost', { items: describeLost(lost) }));
 		if (skipped.length) {
@@ -120,7 +121,7 @@
 		dismiss('pinned');
 		dismiss();
 		// A message that names files or lost edits stays until it is closed.
-		if (notes.length) notify(notes.join(' '), 'info', n ? { label: t('common.discard'), run: () => (discardOpen = true) } : undefined, !!(lost.length || skipped.length));
+		if (notes.length) notify(notes.join(' '), 'info', n ? { label: t('common.discard'), run: () => (discardOpen = true) } : undefined, !!(lost.length || skipped.length || lead));
 		const langs = d.langs;
 		hidden = focusLang && langs.includes(focusLang) ? langs.filter((l) => l !== d.source && l !== focusLang) : [];
 		query = '';
@@ -155,16 +156,26 @@
 		loadUI();
 		try {
 			const token = auth.token;
-			const detect = !config.dir;
+			// A folder that is not there (moved, mistyped, or remembered from another time) is
+			// looked for instead, the same way as an empty one.
+			/** @param {string} b */
+			const listFolder = (b) =>
+				listLocaleFiles(token, config.repo, b, config.dir).catch((e) => {
+					if (e.status !== 404) throw e;
+					const missing = config.dir;
+					saveConfig({ dir: '' });
+					return findFolder(token, missing);
+				});
 			// With no folder given, one listing of every file finds it ("HEAD" is the default branch).
 			// With no branch given, a folder can only be listed once the default branch is known.
 			const repoInfo = getRepo(token, config.repo);
-			const listing = detect ? findFolder(token) : config.branch ? listLocaleFiles(token, config.repo, config.branch, config.dir) : null;
+			const listing = !config.dir ? findFolder(token) : config.branch ? listFolder(config.branch) : undefined;
 			// A repository that cannot be read explains the failure better than its folder or branch.
 			const [repo, listed] = await Promise.all([repoInfo, listing?.catch((e) => repoInfo.then(() => Promise.reject(e)))]);
-			if (!listed && detect) return;
 			const b = config.branch || repo.defaultBranch;
-			const { files: list, skipped } = listed ?? (await listLocaleFiles(token, config.repo, b, config.dir));
+			const found = listed === undefined ? await listFolder(b) : listed;
+			if (!found) return; // several folders: the form asks which
+			const { files: list, skipped } = found;
 			if (!list.length) throw new Error(t('notes.noFiles', { dir: config.dir, branch: b }));
 			savePlace(config.repo, { branch: config.branch, dir: config.dir });
 			branch = b;
@@ -173,7 +184,8 @@
 			const texts = await Promise.all(list.map((f) => readFile(token, config.repo, b, f.path)));
 			await open(
 				list.map((f, i) => ({ ...f, text: texts[i] })),
-				skipped
+				skipped,
+				/** @type {{ note?: string }} */ (found).note ?? ''
 			);
 		} catch (e) {
 			if (e.status === 401) {
@@ -190,10 +202,10 @@
 	/**
 	 * Find the locales folder from one listing of the repository's files. Opens the only folder, or
 	 * one with more languages than the others; with several as good, it lists them in the form
-	 * and resolves to null.
-	 * @param {string} token
+	 * and resolves to null. `missing` names the folder that was asked for and is not there.
+	 * @param {string} token @param {string} [missing]
 	 */
-	async function findFolder(token) {
+	async function findFolder(token, missing = '') {
 		const { tree, truncated } = await listTree(token, config.repo, config.branch || 'HEAD');
 		const folders = localeFolders(tree, config.source);
 		const branchName = config.branch || t('connect.defaultBranch');
@@ -201,13 +213,14 @@
 		savePlace(config.repo, { folders: folders.map((f) => f.dir) });
 		const pick = clearWinner(folders);
 		if (!pick) {
-			loadError = t('connect.pickFolder');
+			loadError = missing ? `${t('connect.folderMissing', { dir: missing })} ${t('connect.pickFolder')}` : t('connect.pickFolder');
 			pickFolder = true;
 			view = 'connect';
 			return null;
 		}
 		saveConfig({ dir: pick.dir });
-		return { files: pick.files, skipped: pick.skipped };
+		const note = missing ? t('notes.folderMoved', { missing, dir: pick.dir }) : '';
+		return { files: pick.files, skipped: pick.skipped, note };
 	}
 
 	async function openDemo(large = false) {

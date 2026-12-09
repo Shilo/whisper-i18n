@@ -83,6 +83,7 @@
 		"badRepo": "Biçim sahip/depo olmalı, örneğin {example}.",
 		"noneFound": "{branch} üzerinde dil dosyası bulunamadı. Dosyaları içeren klasörü yazın.",
 		"tooLarge": "Bu depo aranamayacak kadar büyük. Dil dosyalarını içeren klasörü yazın.",
+		"folderMissing": "{dir} bulunamadı.",
 		"pickFolder": "Birden fazla klasörde dil dosyası var. Açılacak olanı seçin."
 	},
 	"loading": {
@@ -101,6 +102,7 @@
 		"lostNewKey": "yeni anahtar {key}",
 		"andMore": "{list} ve {count} tane daha",
 		"skipped": "Atlananlar: {files}. Dil dosyasının adı bir dil kodudur, örneğin fr.json veya pt-BR.json.",
+		"folderMoved": "{missing} bulunamadı, bu yüzden onun yerine {dir} açıldı.",
 		"noFiles": "{branch} dalındaki {dir} klasöründe dil dosyası (en.json veya pt-BR.json gibi) yok.",
 		"sessionExpired": "GitHub oturumunuzun süresi doldu. Tekrar giriş yapın.",
 		"discarded": "Düzenlemeler atıldı.",
@@ -286,7 +288,7 @@
 		"duplicate": "{file} dosyası {key} anahtarını iki kez tanımlıyor: bir kez iç içe, bir kez noktalı anahtar olarak. Önce depoda düzeltin.",
 		"token": "GitHub token'ı reddetti. Tekrar giriş yapın.",
 		"rateLimit": "GitHub istek sınırına ulaşıldı. Birkaç dakika bekleyip tekrar deneyin.",
-		"folderNotFound": "Bu klasör veya dal bulunamadı. İki adı da kontrol edin ya da otomatik bulunması için klasörü boş bırakın.",
+		"folderNotFound": "Bu klasör veya dal bulunamadı. İki adı da kontrol edin.",
 		"branchNotFound": "Bu dal bulunamadı. Adını kontrol edin.",
 		"repoNotFound": "Depo bulunamadı. Sahip/ad ile dalı kontrol edin ve giriş yaptığınız GitHub hesabının (veya token'ınızın) bu depoyu görebildiğinden emin olun.",
 		"conflict": "Siz gönderirken başka biri dalı değiştirdi. En son dosyaları almak için yeniden yükleyin, sonra tekrar gönderin; düzenlemeleriniz taslak olarak saklanır.",

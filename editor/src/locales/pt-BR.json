@@ -83,6 +83,7 @@
 		"badRepo": "Use o formato dono/repositório, por exemplo {example}.",
 		"noneFound": "Nenhum arquivo de idioma foi encontrado em {branch}. Digite a pasta que os contém.",
 		"tooLarge": "Este repositório é grande demais para pesquisar. Digite a pasta que contém os arquivos de idioma.",
+		"folderMissing": "{dir} não foi encontrada.",
 		"pickFolder": "Várias pastas contêm arquivos de idioma. Escolha a que deseja abrir."
 	},
 	"loading": {
@@ -102,6 +103,7 @@
 		"lostNewKey": "nova chave {key}",
 		"andMore": "{list} e mais {count}",
 		"skipped": "Ignorado: {files}. Um arquivo de idioma tem o nome de um idioma, como fr.json ou pt-BR.json.",
+		"folderMoved": "{missing} não foi encontrada, então {dir} foi aberta no lugar.",
 		"noFiles": "Nenhum arquivo de idioma (como en.json ou pt-BR.json) em {dir} no branch {branch}.",
 		"sessionExpired": "Sua sessão do GitHub expirou. Entre novamente.",
 		"discarded": "Edições descartadas.",
@@ -296,7 +298,7 @@
 		"duplicate": "{file} define {key} duas vezes, uma aninhada e outra como chave com pontos. Corrija no repositório primeiro.",
 		"token": "O GitHub rejeitou o token. Entre novamente.",
 		"rateLimit": "Limite de requisições do GitHub atingido. Aguarde alguns minutos e tente novamente.",
-		"folderNotFound": "Essa pasta ou branch não foi encontrada. Confira os dois nomes ou esvazie a pasta para encontrá-la automaticamente.",
+		"folderNotFound": "Essa pasta ou branch não foi encontrado. Verifique os dois nomes.",
 		"branchNotFound": "Esse branch não foi encontrado. Verifique o nome.",
 		"repoNotFound": "Repositório não encontrado. Verifique o dono/nome e o branch, e se a conta do GitHub com que você entrou (ou seu token) tem acesso a este repositório.",
 		"conflict": "Outra pessoa alterou o branch enquanto você enviava. Recarregue para obter os arquivos mais recentes e envie de novo; suas edições ficam salvas como rascunho.",

@@ -83,6 +83,7 @@
 		"badRepo": "Usa la forma propietario/repositorio, por ejemplo {example}.",
 		"noneFound": "No se encontraron archivos de idioma en {branch}. Escribe la carpeta que los contiene.",
 		"tooLarge": "Este repositorio es demasiado grande para buscar en él. Escribe la carpeta que contiene los archivos de idioma.",
+		"folderMissing": "No se encontró {dir}.",
 		"pickFolder": "Varias carpetas contienen archivos de idioma. Elige la que quieres abrir."
 	},
 	"loading": {
@@ -102,6 +103,7 @@
 		"lostNewKey": "clave nueva {key}",
 		"andMore": "{list} y {count} más",
 		"skipped": "Sin abrir: {files}. Un archivo de idioma lleva el nombre de un idioma, como fr.json o pt-BR.json.",
+		"folderMoved": "No se encontró {missing}, así que se abrió {dir} en su lugar.",
 		"noFiles": "No hay archivos de idioma (como en.json o pt-BR.json) en {dir} en {branch}.",
 		"sessionExpired": "Tu sesión de GitHub caducó. Vuelve a iniciar sesión.",
 		"discarded": "Cambios descartados.",
@@ -296,7 +298,7 @@
 		"duplicate": "{file} define {key} dos veces, una anidada y otra como clave con puntos. Corrígelo primero en el repositorio.",
 		"token": "GitHub rechazó el token. Vuelve a iniciar sesión.",
 		"rateLimit": "Se alcanzó el límite de peticiones de GitHub. Espera unos minutos e inténtalo de nuevo.",
-		"folderNotFound": "No se encontró esa carpeta o rama. Revisa ambos nombres o vacía la carpeta para buscarla automáticamente.",
+		"folderNotFound": "No se encontró esa carpeta o rama. Comprueba ambos nombres.",
 		"branchNotFound": "No se encontró esa rama. Comprueba su nombre.",
 		"repoNotFound": "No se encontró el repositorio. Comprueba el propietario/nombre y la rama, y que la cuenta de GitHub con la que iniciaste sesión (o tu token) pueda ver este repositorio.",
 		"conflict": "Otra persona cambió la rama mientras enviabas. Recarga para obtener los archivos más recientes y vuelve a enviar; tus cambios se guardan como borrador.",

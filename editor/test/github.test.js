@@ -116,7 +116,7 @@ test('GitHub errors map to messages a translator can act on', async () => {
 		[401, '', '/user', 'GitHub rejected the token. Sign in again.'],
 		[403, 'API rate limit exceeded', '/user', 'GitHub rate limit reached. Wait a few minutes and try again.'],
 		[403, 'Resource not accessible by integration', '/repos/o/app/pulls', 'GitHub returned 403: Resource not accessible by integration.'],
-		[404, '', '/repos/o/app/contents/src', 'That folder or branch was not found. Check both names, or clear the folder to find it automatically.'],
+		[404, '', '/repos/o/app/contents/src', 'That folder or branch was not found. Check both names.'],
 		[404, '', '/repos/o/app/git/ref/heads/x', 'That branch was not found. Check its name.'],
 		[404, '', '/repos/o/app', /^Repository not found\./],
 		[409, '', '/repos/o/app/git/refs/heads/main', /^Someone else changed the branch/],
