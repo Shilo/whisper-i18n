@@ -1,48 +1,102 @@
 {
-  "name": "svelte-whisper",
-  "version": "2.3.0",
-  "description": "Tiny runtime i18n for Svelte 5 single-page apps, with or without runes: lazy-loaded locales, plurals and Intl formatting in about 2 kB.",
+  "name": "whisper-i18n",
+  "version": "3.0.0",
+  "description": "Tiny runtime i18n for single-page apps: lazy-loaded locales, plurals and Intl formatting in a 1.4 kB framework-free core, with adapters for React, Vue, Angular, Svelte, Preact, Solid and Lit.",
   "keywords": [
-    "svelte",
-    "svelte5",
-    "runes",
     "i18n",
     "l10n",
     "internationalization",
     "localization",
     "translation",
+    "translations",
+    "locale",
     "lazy-loading",
-    "spa"
+    "plural",
+    "intl",
+    "spa",
+    "typescript",
+    "framework-agnostic",
+    "vanilla-js",
+    "react",
+    "preact",
+    "vue",
+    "angular",
+    "svelte",
+    "svelte5",
+    "solid",
+    "solid-js",
+    "lit",
+    "web-components"
   ],
   "license": "MIT",
   "author": "Shilo",
-  "homepage": "https://github.com/Shilo/svelte-whisper#readme",
+  "homepage": "https://github.com/Shilo/whisper-i18n#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Shilo/svelte-whisper.git"
+    "url": "git+https://github.com/Shilo/whisper-i18n.git"
   },
   "bugs": {
-    "url": "https://github.com/Shilo/svelte-whisper/issues"
+    "url": "https://github.com/Shilo/whisper-i18n/issues"
   },
   "type": "module",
   "sideEffects": false,
-  "main": "./index.svelte.js",
+  "main": "./index.js",
   "types": "./index.d.ts",
   "exports": {
     ".": {
       "types": "./index.d.ts",
-      "svelte": "./index.svelte.js",
-      "default": "./index.svelte.js"
+      "default": "./index.js"
+    },
+    "./svelte": {
+      "types": "./svelte/index.d.ts",
+      "svelte": "./svelte/index.svelte.js",
+      "default": "./svelte/index.svelte.js"
+    },
+    "./browser": {
+      "types": "./browser/index.d.ts",
+      "default": "./browser/index.js"
+    },
+    "./react": {
+      "types": "./react/index.d.ts",
+      "default": "./react/index.js"
+    },
+    "./preact": {
+      "types": "./preact/index.d.ts",
+      "default": "./preact/index.js"
+    },
+    "./vue": {
+      "types": "./vue/index.d.ts",
+      "default": "./vue/index.js"
+    },
+    "./solid": {
+      "types": "./solid/index.d.ts",
+      "default": "./solid/index.js"
+    },
+    "./lit": {
+      "types": "./lit/index.d.ts",
+      "default": "./lit/index.js"
+    },
+    "./angular": {
+      "types": "./angular/index.d.ts",
+      "default": "./angular/index.js"
     },
     "./package.json": "./package.json"
   },
   "bin": {
-    "svelte-whisper": "./bin/svelte-whisper.js"
+    "whisper-i18n": "./bin/whisper-i18n.js"
   },
   "files": [
-    "index.svelte.js",
+    "index.js",
     "index.d.ts",
     "dev-overlay.js",
+    "browser",
+    "svelte",
+    "react",
+    "preact",
+    "vue",
+    "solid",
+    "lit",
+    "angular",
     "bin",
     "skills",
     "llms.txt"
@@ -55,12 +109,52 @@
     "check": "npm test && npm run check:types && npm run size"
   },
   "peerDependencies": {
-    "svelte": "^5.0.0"
+    "@angular/core": ">=17.0.0",
+    "preact": "^10.4.0 || ^11.0.0",
+    "react": "^18.3.0 || ^19.0.0",
+    "solid-js": "^1.9.0 || ^2.0.0",
+    "svelte": "^5.0.0",
+    "vue": "^3.2.0"
   },
   "devDependencies": {
+    "@angular/common": "^21.2.27",
+    "@angular/compiler": "^21.2.27",
+    "@angular/core": "^21.2.27",
+    "@angular/platform-browser": "^21.2.27",
+    "alpinejs": "^3.17.6",
     "esbuild": "^0.28.2",
     "happy-dom": "^21.0.4",
-    "svelte": "^5.58.0",
-    "typescript": "^7.0.2"
+    "lit": "^3.3.3",
+    "preact": "^11.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rxjs": "^7.8.2",
+    "solid-js": "^2.0.5",
+    "svelte": "^5.60.2",
+    "typescript": "^7.0.2",
+    "vue": "^3.5.47"
+  },
+  "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
+    "preact": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

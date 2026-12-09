@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { main, flatten } from '../bin/svelte-whisper.js';
+import { main, flatten } from '../bin/whisper-i18n.js';
 
 /** A throwaway project: `{ 'src/locales/en.json': {...}, 'src/App.svelte': '...' }`. */
 function project(files, t) {
@@ -81,6 +81,23 @@ describe('check', () => {
         assert.equal(p.run('check').code, 0);
     });
 
+    test('scans the components of every adapter, with t taken from an instance or from a hook', t => {
+        const p = project({
+            'src/locales/en.json': { ...en, orphan: 'Orphan' },
+            'src/i18n.ts': `export const whisper = createWhisper();
+export const { t } = whisper;
+t('nav.home');`,
+            'src/Page.tsx': `const { t } = useWhisper(whisper);
+return <h1>{t('hello', { name })}</h1>;`,
+            'src/Page.vue': `<template>
+<p>{{ t('items', { count }) }} {{ t('nav.typo') }}</p>
+</template>`,
+        }, t);
+        const report = p.json('check', '--usage', 'src');
+        assert.deepEqual(report.undefined.map(({ key, file, line }) => [key, file.split('/').pop(), line]), [['nav.typo', 'Page.vue', 2]]);
+        assert.ok(!report.unused.includes('items') && report.unused.includes('orphan'));
+    });
+
     test('scans code for unused and undefined keys', t => {
         const p = project({
             'src/locales/en.json': { ...en, skills: { fire: 'Fire', ice: 'Ice' }, orphan: 'Orphan' },
@@ -88,21 +105,23 @@ describe('check', () => {
                 `<h1>{t('hello', { name })}</h1>`,
                 `<p>{t("nav.typo")}</p>`,
                 `<p>{t(\`skills.\${id}\`)}</p>`,
-                `<p>{t('items', { count })} {t('rules.0')} {format('not.a.key')} {obj.t('nor.this')}</p>`,
+                `<p>{t('items', { count })} {t('rules.0')} {format('not.a.key')} {get('nor.this')}</p>`,
+                `<p>{whisper.t('nav.home')} {whisper.t('nav.gone')} {t('nav.home' in x ? a : b)} {t("brand" === y)}</p>`,
             ].join('\n'),
             'src/menu.js': `export const menu = [{ label: 'nav.home' }, { label: "nav.about" }, 'brand', 'rules.1'];`,
             'src/node_modules/x/index.js': `t('orphan')`,
         }, t);
         const report = p.json('check', '--usage', 'src');
         assert.deepEqual(report.unused, ['orphan']);
-        assert.deepEqual(report.undefined, [{ key: 'nav.typo', file: report.undefined[0].file, line: 2 }]);
+        // A method call is a call: an app on the core writes `whisper.t('key')`. A string that is only part of the argument is no key.
+        assert.deepEqual(report.undefined.map(({ key, line }) => [key, line]), [['nav.typo', 2], ['nav.gone', 5]]);
         assert.match(report.undefined[0].file, /App\.svelte$/);
         assert.deepEqual(report.dynamic, ['skills.*']);
     });
 
     test('reads the folder and source locale from package.json', t => {
         const p = project({
-            'package.json': { 'svelte-whisper': { locales: 'i18n', source: 'de' } },
+            'package.json': { 'whisper-i18n': { locales: 'i18n', source: 'de' } },
             'i18n/de.json': { hallo: 'Hallo' },
             'i18n/en.json': { hallo: 'Hello' },
         }, t);
@@ -219,7 +238,7 @@ describe('diff', () => {
 describe('cli', () => {
     test('prints help and rejects unknown commands', t => {
         const p = project({ 'src/locales/en.json': {} }, t);
-        assert.match(main(['--help']).out, /svelte-whisper — locale tools/);
+        assert.match(main(['--help']).out, /whisper-i18n — locale tools/);
         assert.equal(main([]).code, 1);
         assert.throws(() => p.run('nope'), /Unknown command "nope"/);
         assert.equal(p.run('keys').code, 0);
@@ -227,7 +246,7 @@ describe('cli', () => {
 
     test('runs as an executable', t => {
         const p = project({ 'src/locales/en.json': { a: 'A' }, 'src/locales/fr.json': {} }, t);
-        const bin = join(import.meta.dirname, '../bin/svelte-whisper.js');
+        const bin = join(import.meta.dirname, '../bin/whisper-i18n.js');
         assert.throws(
             () => execFileSync(process.execPath, [bin, 'check'], { cwd: p.cwd, encoding: 'utf8', stdio: 'pipe' }),
             error => error.status === 1 && /✖ fr: 1 missing/.test(error.stdout),

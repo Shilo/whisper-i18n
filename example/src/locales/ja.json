@@ -1,5 +1,5 @@
 {
-    "meta": { "title": "svelte-whisper · ライブデモ" },
+    "meta": { "title": "Whisper i18n · ライブデモ" },
     "nav": { "languages": "言語", "size": "{size} kB gzip" },
     "day": { "morning": "おはようございます。", "afternoon": "こんにちは。", "evening": "こんばんは。" },
     "hero": {
@@ -49,5 +49,5 @@
         "note": "このカードは、export let を使い、runes を無効にした従来のコンポーネントです。各呼び出しの先頭に $ を付けます。言語の切り替えやカウンターの値の変更は、このカードにも反映されます。",
         "locale": "現在のロケール：{locale}"
     },
-    "footer": { "source": "ソースコードを読む", "repo": "GitHub の svelte-whisper" }
+    "footer": { "source": "ソースコードを読む", "repo": "GitHub の Whisper i18n" }
 }

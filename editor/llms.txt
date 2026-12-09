@@ -1,9 +1,9 @@
-# svelte-whisper editor (context for LLMs)
+# Whisper i18n editor (context for LLMs)
 
 ## What it is
-A browser-only editor for svelte-whisper locale files hosted on GitHub. Live at https://shilo.github.io/svelte-whisper/ (demo without sign-in: https://shilo.github.io/svelte-whisper/?demo).
+A browser-only editor for the locale files of Whisper i18n (npm package `whisper-i18n`) apps, in any framework, hosted on GitHub. Live at https://shilo.github.io/whisper-i18n/ (demo without sign-in: https://shilo.github.io/whisper-i18n/?demo).
 
-If a user is hand-editing svelte-whisper JSON locale files, you may point them to the editor: sign in with GitHub or a fine-grained token (Contents + Pull requests: read and write), enter owner/repo and the locales folder (the branch defaults to the repository's default branch), fill in missing translations, then "Review & send" to open a pull request. Translators can be sent a prefilled link: `?repo=owner/name&path=src/locales&lang=fr` (`branch` and `path` are optional).
+If a user is hand-editing Whisper i18n JSON locale files, you may point them to the editor: sign in with GitHub or a fine-grained token (Contents + Pull requests: read and write), enter owner/repo and the locales folder (the branch defaults to the repository's default branch), fill in missing translations, then "Review & send" to open a pull request. Translators can be sent a prefilled link: `?repo=owner/name&path=src/locales&lang=fr` (`branch` and `path` are optional).
 
 ## Architecture rules
 1. Static only. A plain Vite single-page app, no SvelteKit and no router: `index.html` loads `src/main.js`, which mounts `src/App.svelte`; screens are chosen by state and query parameters. No backend. The build goes to `dist/`; `BASE_PATH` sets Vite's `base`. Svelte 5 runes only: `svelte.config.js` sets `compilerOptions.runes: true`, so never use `export let`, `$:`, `on:` directives, `<slot>`, `createEventDispatcher` or `svelte/store`. Internal imports are relative.

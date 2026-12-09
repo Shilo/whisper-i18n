@@ -1,52 +1,90 @@
-// Reports what svelte-whisper adds to a production bundle, and fails when it outgrows its budget.
-// Run: npm run size
+// Reports what whisper-i18n adds to a production bundle, and fails when an entry outgrows its budget
+// or pulls in something it must not. Run: npm run size
 import { build } from 'esbuild';
 import { gzipSync, brotliCompressSync } from 'node:zlib';
+import { join } from 'node:path';
 import { compile } from './compile.js';
 
+const frameworks = ['svelte', 'react', 'preact', 'vue', 'solid-js', '@angular/core', 'lit'];
+// The package each adapter may import, where it is not the adapter's own name. Lit's imports nothing.
+const packages = { solid: 'solid-js', angular: '@angular/core' };
+
 // Gzipped bytes. Raise deliberately, never by accident.
-const BUDGET = { typical: 1800, everything: 2150 };
+// `typical` is what a typical app imports; everything else is tree-shaken away.
+const entries = [
+    ['core', 'typical', 1410, `export { createWhisper } from 'whisper-i18n';`],
+    ['core', 'everything', 1920, `export * from 'whisper-i18n';`],
+    ['svelte', 'typical', 2200, `export { init, t, getLocale, setLocale, registerLoader } from 'whisper-i18n/svelte';`],
+    ['svelte', 'everything', 2530, `export * from 'whisper-i18n/svelte';`],
+    // With matchLocale and localeDir, which it uses and an app may not have imported otherwise.
+    ['browser', 'helper', 780, `export * from 'whisper-i18n/browser';`],
+    // What an adapter adds to the core, which the app imports as well to create its instance.
+    ['react', 'adapter only', 240, `export * from 'whisper-i18n/react';`],
+    ['vue', 'adapter only', 240, `export * from 'whisper-i18n/vue';`],
+    ['preact', 'adapter only', 260, `export * from 'whisper-i18n/preact';`],
+    ['solid', 'adapter only', 240, `export * from 'whisper-i18n/solid';`],
+    ['lit', 'adapter only', 220, `export * from 'whisper-i18n/lit';`],
+    ['angular', 'adapter only', 260, `export * from 'whisper-i18n/angular';`],
+];
 
-const entries = {
-    // What a typical app imports. Everything else is tree-shaken away.
-    typical: `export { init, t, getLocale, setLocale, registerLoader } from 'whisper';`,
-    everything: `export * from 'whisper';`,
-};
-
-// The module as an app's Svelte plugin compiles it for production.
-const compiled = {
-    name: 'compiled-whisper',
+// The package's own entries, resolved as an app's bundler resolves them. The Svelte adapter is
+// compiled first, as an app's Svelte plugin compiles it for production.
+const whisper = {
+    name: 'whisper-i18n',
     setup(build) {
-        build.onResolve({ filter: /^whisper$/ }, () => ({ path: 'whisper', namespace: 'whisper' }));
-        build.onLoad({ filter: /.*/, namespace: 'whisper' }, () => ({ contents: compile(), resolveDir: process.cwd() }));
+        build.onResolve({ filter: /^whisper-i18n(\/\w+)?$/ }, ({ path }) => {
+            const entry = path.split('/')[1];
+            return entry === 'svelte'
+                ? { path: 'svelte', namespace: 'whisper' }
+                : { path: join(process.cwd(), entry || '', 'index.js') };
+        });
+        build.onLoad({ filter: /.*/, namespace: 'whisper' }, () => (
+            { contents: compile({ link: false }), resolveDir: join(process.cwd(), 'svelte') }
+        ));
     },
 };
 
 let failed = false;
-console.log('svelte-whisper bundle size (compiled, minified, production build)\n');
+const fail = message => { failed = true; console.log(`  ✖ ${message}`); };
+console.log('whisper-i18n bundle size (minified, production build)\n');
 
-for (const [name, contents] of Object.entries(entries)) {
+for (const [entry, name, budget, contents] of entries) {
     const result = await build({
         stdin: { contents, resolveDir: process.cwd() },
-        plugins: [compiled],
+        plugins: [whisper],
         bundle: true,
         minify: true,
         format: 'esm',
         write: false,
-        // Svelte's runtime is already in every Svelte app, so it is not counted here.
-        external: ['svelte', 'svelte/*'],
+        metafile: true,
+        // A framework's runtime is already in every app that uses it, so it is not counted here.
+        external: frameworks.flatMap(name => [name, `${name}/*`]),
         // What Vite substitutes in a production build; this removes the dev overlay branch.
         define: { 'import.meta.env.DEV': 'false', 'import.meta.env.BASE_URL': '"/"' },
     });
     const code = result.outputFiles[0].contents;
     const gzip = gzipSync(code, { level: 9 }).length;
     const brotli = brotliCompressSync(code).length;
-    const over = gzip > BUDGET[name];
-    failed ||= over;
+    const over = gzip > budget;
     console.log(
-        `${name.padEnd(11)} ${String(code.length).padStart(5)} B min  ${String(gzip).padStart(5)} B gzip  ` +
-        `${String(brotli).padStart(5)} B brotli  budget ${BUDGET[name]} B gzip ${over ? '✖ over budget' : '✔'}`,
+        `${entry.padEnd(8)}${name.padEnd(13)} ${String(code.length).padStart(5)} B min  ${String(gzip).padStart(5)} B gzip  ` +
+        `${String(brotli).padStart(5)} B brotli  budget ${String(budget).padStart(4)} B gzip ${over ? '✖ over budget' : '✔'}`,
     );
+    if (over) failed = true;
+
+    // What the entry may load: itself, the core, and for an adapter its own framework and nothing else.
+    const { inputs, outputs } = result.metafile;
+    const files = Object.keys(inputs).filter(file => file !== '<stdin>').map(file => file.replaceAll('\\', '/'));
+    const allowed = entry === 'core' ? ['index.js'] : ['index.js', `${entry}/index.js`, 'whisper:svelte'];
+    for (const file of files) if (!allowed.includes(file)) fail(`${entry} bundles ${file}`);
+    const own = packages[entry] ?? entry;
+    for (const { path, external } of Object.values(outputs)[0].imports) {
+        if (external && path !== own && !path.startsWith(`${own}/`)) fail(`${entry} imports ${path}`);
+    }
+    const text = result.outputFiles[0].text;
+    if (text.includes('dev-overlay')) fail(`${entry} carries the dev overlay into production`);
+    // Only the Svelte adapter, made for standalone apps, may touch the page, storage or the browser's languages.
+    if (entry !== 'svelte' && /(document|navigator|localStorage|fetch)/.test(text)) fail(`${entry} touches the browser`);
 }
 
 if (failed) process.exit(1);

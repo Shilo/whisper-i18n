@@ -1,7 +1,7 @@
 {
   "greeting": "Bonjour {user}!",
   "app": {
-    "title": "Démo Svelte Whisper",
+    "title": "Démo Whisper i18n",
     "description": "La bibliothèque i18n minimaliste pour Svelte 5",
     "features": "Prend en charge {}, {}, et {}."
   },

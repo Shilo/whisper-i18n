@@ -1,8 +1,8 @@
-# svelte-whisper editor
+# Whisper i18n editor
 
-A small, browser-only editor for the locale files of apps that use [svelte-whisper](../README.md). Open a repository, fill in what is missing, and send the result back as a pull request or a commit. There is no server and no database: the page talks to the GitHub API directly from your browser.
+A small, browser-only editor for the locale files of apps that use [Whisper i18n](../README.md), in any framework. Open a repository, fill in what is missing, and send the result back as a pull request or a commit. There is no server and no database: the page talks to the GitHub API directly from your browser.
 
-**Live:** https://shilo.github.io/svelte-whisper/ · **Try it without signing in:** https://shilo.github.io/svelte-whisper/?demo
+**Live:** https://shilo.github.io/whisper-i18n/ · **Try it without signing in:** https://shilo.github.io/whisper-i18n/?demo
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
@@ -11,16 +11,16 @@ A small, browser-only editor for the locale files of apps that use [svelte-whisp
 
 ## What it does
 
-- Reads the locale files in a folder (default `src/locales`), one file per language. Only files named like a language tag count (`en.json`, `pt-BR.json`, `zh-Hant.json`), the same rule as the `svelte-whisper` command line tool, so `tsconfig.json` or `notes.json` in the same folder are skipped. After loading, the editor names any `.json` file it skipped (`pt_BR.json` is not a language tag; `pt-BR.json` is), in a message that stays until you close it.
-- Shows one row per key and one column per language. Nested objects appear as dotted keys, the same way svelte-whisper resolves them.
-- Marks untranslated boxes (a missing key, or a `null` value, which svelte-whisper also reads as "not translated yet"), counts what is missing per language, and filters to **Missing** or **Edited** keys. **Next missing** (<kbd>Alt</kbd>+<kbd>N</kbd>) jumps to the next gap.
-- Warns when a translation drops or invents a placeholder that the source language uses: named `{name}` or indexed `{0}`. Empty braces `{}` are plain text, as in svelte-whisper.
+- Reads the locale files in a folder (default `src/locales`), one file per language. Only files named like a language tag count (`en.json`, `pt-BR.json`, `zh-Hant.json`), the same rule as the `whisper-i18n` command line tool, so `tsconfig.json` or `notes.json` in the same folder are skipped. After loading, the editor names any `.json` file it skipped (`pt_BR.json` is not a language tag; `pt-BR.json` is), in a message that stays until you close it.
+- Shows one row per key and one column per language. Nested objects appear as dotted keys, the same way Whisper i18n resolves them.
+- Marks untranslated boxes (a missing key, or a `null` value, which Whisper i18n also reads as "not translated yet"), counts what is missing per language, and filters to **Missing** or **Edited** keys. **Next missing** (<kbd>Alt</kbd>+<kbd>N</kbd>) jumps to the next gap.
+- Warns when a translation drops or invents a placeholder that the source language uses: named `{name}` or indexed `{0}`. Empty braces `{}` are plain text, as in Whisper i18n.
 - Understands plural groups: sibling keys ending in `one`, `few`, `many`, `other` and so on, or an exact number such as `0`. Only `other` is required in each language; the other categories are marked optional, because languages use different sets.
 - Adds, renames and deletes keys, and adds languages. Values that are not strings (numbers, arrays) are shown read-only and cannot be renamed or deleted here.
 - Shows every change, file by file, before anything is sent. Each change can be undone there, and each file can be downloaded as JSON.
 - Sends a **pull request** (default) or, for people with write access, a **commit** to the branch. Contributors without write access get a fork automatically, and the pull request goes to the original repository.
 - Writes files back in their own format. Kept: indentation, line endings, a byte order mark, the final newline (or its absence), nested or flat dotted keys, and key order. New keys go where the source language has them. A file you did not edit is not sent at all. A renamed key that is `null` (not translated yet) in a file stays `null` under its new name. Normalised, because the file is rewritten with `JSON.stringify`: escapes (`\/` becomes `/`, `\u00e9` becomes `é`), numbers (`1.0` becomes `1`), a minified file is indented with tabs, and numeric keys such as a plural `"0"` move to the top of their object (a JavaScript object rule). Usually the diff is just the changed lines; check the review if a file uses any of these.
-- Clearing a box removes the key from that file, so svelte-whisper falls back to the fallback language.
+- Clearing a box removes the key from that file, so Whisper i18n falls back to the fallback language.
 - Keeps unsent edits as a draft in your browser (per repository, branch and folder) and warns before you close a tab with unsent edits. See [Drafts](#drafts).
 - Refuses to overwrite a file that changed on the branch after you loaded it.
 - Refuses to open a file that defines the same key twice, once nested and once as a dotted key (`{"a.b": …, "a": {"b": …}}`), as the command line tool does: only the file's author can say which value is right.
@@ -49,7 +49,7 @@ Keyboard: <kbd>/</kbd> search, <kbd>Enter</kbd> next row, <kbd>Shift</kbd>+<kbd>
 Pre-fill the repository and show only one language next to the source:
 
 ```
-https://shilo.github.io/svelte-whisper/?repo=owner/name&path=src/locales&lang=fr
+https://shilo.github.io/whisper-i18n/?repo=owner/name&path=src/locales&lang=fr
 ```
 
 `branch` and `path` are optional: without them the link opens the repository's default branch and `src/locales`. Add `&branch=…` to point at another branch.
@@ -73,7 +73,7 @@ The editor uses the [device flow](https://docs.github.com/en/apps/oauth-apps/bui
 ### 1. Register an OAuth App
 
 1. Go to [github.com/settings/developers](https://github.com/settings/developers) → **New OAuth App**.
-2. Homepage URL: your Pages URL, for example `https://your-name.github.io/svelte-whisper/`. Authorization callback URL: the same URL (the device flow does not use it, but GitHub requires one).
+2. Homepage URL: your Pages URL, for example `https://your-name.github.io/whisper-i18n/`. Authorization callback URL: the same URL (the device flow does not use it, but GitHub requires one).
 3. Register, then on the app's page tick **Enable Device Flow** and copy the **Client ID**. Do not create a client secret.
 
 ### 2. Deploy the CORS proxy (Cloudflare Worker)
@@ -143,7 +143,7 @@ npm test         # data-layer tests: file round trips, drafts, placeholders, plu
 npm run build    # static site in editor/dist
 ```
 
-The editor is a plain Vite single-page app: `index.html` loads `src/main.js`, which mounts `src/App.svelte`. There is no router; the screens are driven by state and query parameters (`?demo`, `?repo=…`), so the build is one `index.html` plus hashed assets, with no fallback page. The Content-Security-Policy is added to the built `index.html` as a `<meta>` tag by a small plugin in `vite.config.js`; the dev server runs without it, because hot reload needs inline styles and a websocket. The Pages workflow builds with `BASE_PATH=/<repository name>`; to preview that locally, run `BASE_PATH=/svelte-whisper npm run build && BASE_PATH=/svelte-whisper npm run preview` and open `http://localhost:4173/svelte-whisper/`.
+The editor is a plain Vite single-page app: `index.html` loads `src/main.js`, which mounts `src/App.svelte`. There is no router; the screens are driven by state and query parameters (`?demo`, `?repo=…`), so the build is one `index.html` plus hashed assets, with no fallback page. The Content-Security-Policy is added to the built `index.html` as a `<meta>` tag by a small plugin in `vite.config.js`; the dev server runs without it, because hot reload needs inline styles and a websocket. The Pages workflow builds with `BASE_PATH=/<repository name>`; to preview that locally, run `BASE_PATH=/whisper-i18n npm run build && BASE_PATH=/whisper-i18n npm run preview` and open `http://localhost:4173/whisper-i18n/`.
 
 Built with Svelte 5 and Vite 8, without SvelteKit. `svelte.config.js` turns on runes mode for every component, so legacy syntax (`export let`, `$:`, `on:` and so on) does not compile. There are no runtime dependencies, no CSS framework and no web fonts. About 33 KB of gzipped JavaScript and 4 KB of CSS load on first visit; the grid and dialogs (about 9 KB of JavaScript and 3 KB of CSS) load once a document is open, and the demo's sample files (1.5 KB) only for the demo.
 

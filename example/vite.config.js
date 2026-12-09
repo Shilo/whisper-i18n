@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 export default defineConfig({
-    // Deploying under a sub-path? `BASE_PATH=/svelte-whisper/ npm run build`
+    // Deploying under a sub-path? `BASE_PATH=/whisper-i18n/ npm run build`
     base: process.env.BASE_PATH || '/',
     plugins: [svelte()],
     build: {

@@ -1,9 +1,10 @@
-// Compile-time checks for index.d.ts. Run with `npm run check:types`; nothing here executes.
+// Compile-time checks for svelte/index.d.ts, with a registered dictionary. Run with `npm run check:types`;
+// nothing here executes. The dictionary is registered on the core, 'whisper-i18n': every entry sees it.
 import {
     t, locale, init, registerLoader, addDictionary, setLocale, loadLocale, resetLocale,
     getLocale, getLocales, detectLocale, localeName, formatNumber, formatPercent, formatDate,
-    type WhisperKey, type Translate,
-} from 'svelte-whisper';
+    type WhisperKey, type Translate, type WhisperOptions,
+} from 'whisper-i18n/svelte';
 import type en from './en.json';
 
 // Optional groups and readonly arrays must still expose their paths.
@@ -14,7 +15,7 @@ interface Extra {
     pending: { other: null };
 }
 
-declare module 'svelte-whisper' {
+declare module 'whisper-i18n' {
     interface Register {
         dictionary: typeof en & Extra;
     }
@@ -57,7 +58,7 @@ t('greeting') satisfies string;
 // Stores, for components without runes.
 const stopT: () => void = t.subscribe(translate => { translate('nav.home') satisfies string; });
 const stopLocale: () => void = locale.subscribe(id => { id satisfies string; });
-locale.set('fr') satisfies Promise<boolean>;
+locale.set('fr') satisfies Promise<boolean | undefined>;
 stopT();
 stopLocale();
 const translate: Translate = t;
@@ -70,15 +71,19 @@ init({
 });
 // @ts-expect-error unknown option
 init({ fallbackLocale: 'en' });
+// @ts-expect-error a Svelte app starts in one locale; the list of candidates is the core's
+init({ initial: ['fr', 'en'] });
+({ persistKey: 'key', detect: false }) satisfies WhisperOptions;
 
 registerLoader('fr', () => import('./en.json'));
 registerLoader('fr', async () => ({ greeting: 'Bonjour' }));
 registerLoader({ './locales/fr.json': () => import('./en.json') });
+registerLoader(async locale => ({ greeting: locale satisfies string }));
 // @ts-expect-error a loader must return a promise
 registerLoader('fr', () => ({}));
 addDictionary('fr', { greeting: 'Bonjour' });
 
-setLocale('fr') satisfies Promise<boolean>;
+setLocale('fr') satisfies Promise<boolean | undefined>;
 loadLocale('fr') satisfies Promise<boolean>;
 resetLocale() satisfies Promise<void>;
 getLocale() satisfies string;

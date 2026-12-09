@@ -1,5 +1,5 @@
 <script>
-    import { t } from 'svelte-whisper';
+    import { t } from 'whisper-i18n/svelte';
     import Runes from './Runes.svelte';
 
     export let name = 'legacy parent';

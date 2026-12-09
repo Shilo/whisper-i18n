@@ -1,5 +1,5 @@
 <script>
-    import { getLocales, localeName, getLocale } from 'svelte-whisper';
+    import { getLocales, localeName, getLocale } from 'whisper-i18n/svelte';
     import { downloads } from './downloads.svelte.js';
 
     let { onchoose } = $props();

@@ -20,7 +20,7 @@ export const emit = (name, code) => {
     files.push(file);
     return pathToFileURL(file).href;
 };
-const whisper = emit('whisper', compile());
+const compiled = compile();
 const runes = await import(emit('runes', compileModule(`
     export function watch(fn) {
         return $effect.root(() => {
@@ -37,13 +37,18 @@ process.on('exit', () => { for (const file of files) rmSync(file, { force: true 
 let instance = 0;
 
 /**
- * The URL of a fresh, isolated copy of the library: its state is module-level, so every test gets its own.
+ * The URL of a fresh, isolated copy of the Svelte adapter: its instance is module-level, so every test gets its own,
+ * and its own copy of the core with it, since the core keeps the Intl objects that some tests replace.
  * With `options`, the copy is compiled with them (see scripts/compile.js) instead.
  */
 export function fresh(options) {
-    const url = options ? emit(`whisper-${instance + 1}`, compile(options)) : whisper;
-    return `${url}?instance=${++instance}`;
+    const id = ++instance;
+    const code = options ? compile(options) : compiled;
+    return emit(`whisper-${id}`, code.replaceAll('/index.js"', `/index.js?instance=${id}"`));
 }
+
+/** A fresh copy of the core, for the same reason. */
+export const core = () => import(`${new URL('../index.js', import.meta.url)}?core=${++instance}`);
 
 /** Import a fresh copy of the library. */
 export const load = options => import(fresh(options));

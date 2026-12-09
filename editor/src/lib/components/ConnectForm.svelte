@@ -34,7 +34,7 @@
 	function submit(e) {
 		e.preventDefault();
 		const r = normaliseRepo(repo);
-		if (!/^[\w.-]+\/[\w.-]+$/.test(r)) return (error = 'Use the form owner/repository, for example Shilo/svelte-whisper.');
+		if (!/^[\w.-]+\/[\w.-]+$/.test(r)) return (error = 'Use the form owner/repository, for example Shilo/whisper-i18n.');
 		error = '';
 		repo = r;
 		onsubmit({ repo: r, branch: branch.trim(), dir: dir.trim().replace(/^\/+|\/+$/g, '') || 'src/locales' });

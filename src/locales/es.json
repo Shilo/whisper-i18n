@@ -1,7 +1,7 @@
 {
   "greeting": "¡Hola {user}!",
   "app": {
-    "title": "Demostración de Svelte Whisper",
+    "title": "Demostración de Whisper i18n",
     "description": "La biblioteca i18n minimalista para Svelte 5",
     "features": "Soporta {}, {}, y {}."
   },

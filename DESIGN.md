@@ -1,5 +1,5 @@
 ---
-name: svelte-whisper editor
+name: Whisper i18n editor
 description: A multilingual postal declaration form for editing locale files and sending them back to the repository.
 colors:
   form-ink: "oklch(0.43 0.075 165)"
@@ -146,7 +146,7 @@ components:
     padding: "0.5rem 0.5rem 0.5rem 1.25rem"
 ---
 
-# Design System: svelte-whisper editor
+# Design System: Whisper i18n editor
 
 ## Overview
 

@@ -1,5 +1,5 @@
 {
-    "meta": { "title": "svelte-whisper · demostración en vivo" },
+    "meta": { "title": "Whisper i18n · demostración en vivo" },
     "nav": { "languages": "Idioma", "size": "{size} kB gzip" },
     "day": { "morning": "Buenos días.", "afternoon": "Buenas tardes.", "evening": "Buenas noches." },
     "hero": {
@@ -49,5 +49,5 @@
         "note": "Esta tarjeta usa un componente en modo heredado, con export let y runes desactivadas. El componente antepone $ a cada llamada y responde al mismo selector de idioma y al mismo contador.",
         "locale": "Idioma activo: {locale}"
     },
-    "footer": { "source": "Leer el código fuente", "repo": "svelte-whisper en GitHub" }
+    "footer": { "source": "Leer el código fuente", "repo": "Whisper i18n en GitHub" }
 }

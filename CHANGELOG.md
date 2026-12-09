@@ -1,5 +1,54 @@
 # Changelog
 
+## 3.0.0
+
+The library is now Whisper i18n, the npm package `whisper-i18n` (it was `svelte-whisper`, installed from GitHub): a framework-free core with adapters for React, Vue, Angular, Svelte, Preact, Solid and Lit. The Svelte API is unchanged and has moved to `whisper-i18n/svelte`.
+
+### Breaking
+
+- **A new name, on npm.** `npm uninstall svelte-whisper && npm install whisper-i18n`. Every import path, the `declare module` of typed keys, the `whisper-i18n` command, the `"whisper-i18n"` key in `package.json` for its config, and the console prefix use the new name. Nothing answers to the old one.
+- **Svelte apps import from `whisper-i18n/svelte`.** Replace `from 'svelte-whisper'` with `from 'whisper-i18n/svelte'` in every file; nothing else changes. Every export is there with the behaviour of 2.3: `init`, `t`, `locale`, the formatters and their `$` forms, detection, `persistKey`, `<html lang>`, the fetch by convention and the dev overlay. There is no alias at the old path: the package root is the core, which has no `t` or `init` export, so a missed file fails at build time.
+- **The typed-keys registration names the package root.** `declare module 'whisper-i18n' { interface Register { … } }`: the core owns `Register`, and every entry reads it.
+- **Frameworks are optional peer dependencies.** Installing the package installs no framework. An app on the Svelte entry still needs Svelte 5; React 18.3 or 19, Preact 10.4 or newer, Vue 3.2 or newer, Solid 1.9 or 2 and Angular 17 or newer are declared the same way for their adapters. The Lit adapter imports nothing, so Lit is not declared.
+
+### Added
+
+- **The core, `whisper-i18n`.** `createWhisper()` returns an independent instance with `init`, `addDictionary`, `registerLoader`, `loadLocale`, `setLocale`, `getLocale`, `getLocales`, `t`, `subscribe` and `missing`. It is plain JavaScript with no imports, and it reads nothing from the page, the browser or storage: the app passes the starting locale in (`initial`, one id or a list in order of preference) and is told about changes through `subscribe`. Instances share no state, so an app embedded in another one, or several on one page, each have their own language.
+- **Core helpers.** `formatNumber`, `formatPercent`, `formatDate` and `localeName` as plain functions of an explicit locale; `matchLocale(languages, locales)`, the matching behind `detectLocale()`; `localeDir(id)`, the direction behind `<html dir>`.
+- **`whisper-i18n/react`, `/vue` and `/solid`.** One function each, `useWhisper(whisper)`, returning `{ t, locale }` in the framework's own reactivity: `useSyncExternalStore` in React, a ref in Vue, a signal in Solid. Tested with React 18.3 and 19, Vue 3.2 and 3.5, Solid 1.9 and 2.0.
+- **`whisper-i18n/preact`.** The same `useWhisper(whisper)` written with `preact/hooks` alone, for apps that do not ship `preact/compat`; an app that aliases React to `preact/compat` may use `whisper-i18n/react`, which is tested that way too. Tested with Preact 10.4 and 11.
+- **`whisper-i18n/angular`.** `useWhisper(whisper)` returns `{ t, locale }` on a signal, so templates, `computed` and `effect` follow, in `OnPush` components, and without zone.js where Angular can run without it. Called where `inject()` works it ends with its owner. Tested with Angular 17, 21 and 22.
+- **`whisper-i18n/lit`.** `new WhisperController(element, whisper)`, a reactive controller with `t` and `locale`: the element renders again on a change while it is connected, and catches up when it comes back. Tested with Lit 2.0 and 3.
+- **`whisper-i18n/browser`.** `browser(whisper, { persistKey })` gives an instance of the core what the Svelte entry gives a Svelte app: detection of the reader's language, the remembered choice, `<html lang>` and `dir`. Its `getChoice()` is the locale the reader chose, or `undefined` while the app follows the browser, for a picker with an "Automatic" entry. Optional, 0.8 kB with the `matchLocale` and `localeDir` it uses, and only in the bundle of an app that imports it.
+- **`whisper.has(key)`**: whether there is a message for a key that comes from data, without reporting it missing or fetching the fallback.
+- **`intl(type, options, locale)`**, the cache behind the formatters, for the `Intl` classes that have no function of their own: `ListFormat`, `RelativeTimeFormat`, ordinal `PluralRules`, `Collator`.
+- **An Alpine recipe** in the README, run as written by the test suite.
+- **A quick start for every framework** in the README, under Frameworks.
+- **`registerLoader(loader)`** with a function alone registers one loader for every locale that has neither a loader of its own nor a dictionary, and every loader is given the locale id. In the Svelte entry it replaces the fetch by convention.
+- **Typed keys for one instance.** `createWhisper<typeof en>()` types the keys of that instance from its own dictionary and leaves `Register` alone, so an app embedded in another one and its host do not see each other's keys. `useWhisper` keeps the instance's keys.
+- **`whisper-i18n check --usage` reads `.vue` files**, and checks the key of a method call, `whisper.t('key')`, as it does `t('key')`: that is how the core is called.
+
+### Changed
+
+- **`setLocale` resolves `undefined`, not `false`, when a newer call overtook it.** `false` now means one thing, that the locale could not be loaded: `if (await setLocale(id) === false)` is where to tell the reader. Code that only tests the result for truth is unaffected.
+- **Detection tries each of the reader's languages whole before the next one.** `matchLocale` and `detectLocale()` used to match a language in the same script only, so a `zh-TW` reader of an app with `zh-Hans` got the fallback, usually English. Now the same script still wins (`zh-TW` finds `zh-Hant`), and without it the reader gets a script they can also read: Simplified for Traditional Chinese and the reverse, Latin for Cyrillic and the reverse. A script they cannot read (Punjabi in Arabic letters and in Gurmukhi) and another language never match. `no` and `nb` are read as the same Norwegian.
+- **Benchmarks run each entry in a process of its own**, and report the core and the Svelte entry.
+
+### Fixed
+
+- **A `setLocale` that takes over from an `init` still loading, and then fails, no longer leaves the app without a locale.** The fallback becomes the active one, as after an `init` that could load nothing. 2.3 had the same gap.
+- **A subscriber may stop itself, or subscribe again, while a change is being told**, as a plain view does when it rebuilds itself; the one it adds waits for the next change. One that throws is logged and no longer keeps the change from the subscribers after it.
+- **A brace of the text itself no longer takes the next placeholder with it.** `"Use { and {name}"` and `"a { color: {color} }"` were returned unfilled. The nearest brace opens a placeholder, so `{{name}}`, which is not this library's syntax and used to be left as it was, now reads `{Ada}`.
+- **A fallback that could not be fetched is asked for again after the next change of locale**, not only after a reload: an app that starts offline gets its fallback once it is back.
+- **`matchLocale('fr', locales)` is a type error.** A string is a list of letters, so it matched nothing; one tag is `matchLocale(['fr'], locales)`.
+
+### Size
+
+- Core: 1,402 B gzip for `createWhisper`, 1,918 B with every export.
+- Svelte entry, core included: 2,197 B gzip for a typical app (was 1,779), 2,522 B with every export (was 2,106); 48 B of that is detection trying a language whole (below). The split costs a Svelte app about 330 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,200 and 2,530.
+- Adapters, on top of the core: Lit 202 B gzip, Vue 208, Solid 216, React 221, Preact 249, Angular 250. Each has a budget of its own.
+- Speed is unchanged for Svelte (10.6 ns for a repeated key, was 11.0) and the core alone is faster (6.5 ns).
+
 ## 2.3.0
 
 ### Changed

@@ -81,7 +81,7 @@
 		<h1>Translate a Svelte app without touching JSON.</h1>
 		<p>
 			Open the locale files of any GitHub repository that uses
-			<a href="https://github.com/Shilo/svelte-whisper" target="_blank" rel="noopener noreferrer">svelte-whisper</a>, fill
+			<a href="https://github.com/Shilo/whisper-i18n" target="_blank" rel="noopener noreferrer">Whisper i18n</a>, fill
 			in what is missing, and send it back as a pull request. Everything runs in this tab; there is no server.
 		</p>
 		<figure class="specimen" aria-label="Example: one row per key, one box per language">

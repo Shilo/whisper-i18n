@@ -1,5 +1,5 @@
 // Every locale file the browser has actually downloaded, read from the Resource Timing API.
-// Not part of svelte-whisper: it only makes the library's network traffic visible.
+// Not part of whisper-i18n: it only makes the library's network traffic visible.
 // Dev serves `/src/locales/es.json?import`; a build serves `/assets/locales/es-<hash>.js`.
 const LOCALE_FILE = /\/locales\/([^/?]+?)(?:-[\w-]{8})?\.js(?:on)?(?:\?|$)/;
 

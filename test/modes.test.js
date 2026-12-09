@@ -4,20 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compile, VERSION } from 'svelte/compiler';
-import { Window } from 'happy-dom';
+// A DOM to mount into. Its globals go in before svelte loads.
+import { window } from './dom.js';
 
-// A DOM to mount into. Its globals go in before svelte loads: Svelte 5.0 reads requestAnimationFrame then.
-const window = new Window();
-for (const name of [
-    'window', 'document', 'Node', 'Element', 'HTMLElement', 'Text', 'Comment', 'Event', 'CustomEvent',
-    'DocumentFragment', 'HTMLTemplateElement', 'MutationObserver', 'getComputedStyle',
-    'requestAnimationFrame', 'cancelAnimationFrame',
-]) {
-    const value = name === 'window' ? window : window[name];
-    // Window methods need their window as `this`; classes are taken as they are.
-    const global = typeof value === 'function' && /^[a-z]/.test(name) ? value.bind(window) : value;
-    Object.defineProperty(globalThis, name, { configurable: true, writable: true, value: global });
-}
 const { mount, unmount } = await import('svelte');
 const { fresh, emit, deferred, flushSync } = await import('./helpers.js');
 
@@ -38,7 +27,7 @@ async function components(runes, library) {
             source = `<svelte:options runes={${syntax[name]}} />\n${source}`;
         }
         const code = compile(source, { filename: `${name}.svelte`, runes, generate: 'client' }).js.code
-            .replace(/(['"])svelte-whisper\1/g, JSON.stringify(library))
+            .replace(/(['"])whisper-i18n\/svelte\1/g, JSON.stringify(library))
             .replace(/(['"])\.\/(\w+)\.svelte\1/g, (_, quote, child) => JSON.stringify(url[child]));
         url[name] = emit(`${name}-${id}`, code);
     }
