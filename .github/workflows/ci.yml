@@ -54,8 +54,8 @@ jobs:
       - run: npm ci
       # Swap in those releases for this run only. The size budget and type checks stay on the locked toolchain.
       - run: npm install --no-save --package-lock=false ${{ matrix.packages }}
-      # Angular names an exact peer for each of its packages; they are swapped together, and npm ls may still object.
-      - run: npm ls svelte react react-dom preact vue solid-js lit @angular/core || true
+      # Proves the swap: the installed version of each, which must be the release asked for.
+      - run: node scripts/versions.js ${{ matrix.packages }}
       - run: npm test
 
   editor:

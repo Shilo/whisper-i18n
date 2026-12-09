@@ -14,7 +14,7 @@ import type { Translate, Whisper, WhisperKeys } from '../index.js';
  * Call it where `inject()` works (a field initializer or the constructor of a component, a directive or
  * a service) and the subscription ends with its owner; or once in a module, for the whole app.
  * `t(key, vars)` reads a signal, so whatever calls it updates when the locale or a dictionary changes,
- * with or without zone.js. `locale` is the active locale as a signal, for
- * `formatNumber(n, options, locale())` and the like.
+ * in `OnPush` components too, and without zone.js where Angular can run without it. `locale` is the
+ * active locale as a signal, for `formatNumber(n, options, locale())` and the like.
  */
 export function useWhisper<Dictionary>(whisper: Whisper<Dictionary>): { t: Translate<WhisperKeys<Dictionary>>; locale: Signal<string> };

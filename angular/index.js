@@ -1,5 +1,5 @@
 // svelte-whisper/angular — makes templates, computeds and effects follow an instance of the core.
-import { DestroyRef, computed, inject, signal } from '@angular/core';
+import { DestroyRef, computed, inject, signal, untracked } from '@angular/core';
 
 /**
  * readonly i18n = useWhisper(whisper);          // in a component, a directive or a service
@@ -11,11 +11,14 @@ import { DestroyRef, computed, inject, signal } from '@angular/core';
  */
 export function useWhisper(whisper) {
     const version = signal(0);
-    const stop = whisper.subscribe(() => { version.update(n => n + 1); });
+    // Untracked: an effect of the app may be what changes the locale, and before Angular 19 a signal
+    // written inside an effect throws.
+    const stop = whisper.subscribe(() => { untracked(() => version.update(n => n + 1)); });
     try {
         inject(DestroyRef).onDestroy(stop);
-    } catch {
-        // No injection context: a module-level call, which lives as long as the app.
+    } catch (error) {
+        // No injection context (NG0203): a module-level call, which lives as long as the app.
+        if (error.code !== -203) throw (stop(), error);
     }
     return {
         t: (key, vars) => version() < 0 ? '' : whisper.t(key, vars),

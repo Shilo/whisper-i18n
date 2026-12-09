@@ -535,6 +535,7 @@ import { whisper } from './i18n';
 
 @Component({
     selector: 'shop-cart',
+    standalone: true,   // the default since Angular 19
     template: `
         <p [lang]="i18n.locale()">{{ i18n.t('cart.items', { count: 3 }) }}</p>
         <button (click)="whisper.setLocale('fr')">Français</button>
@@ -546,7 +547,7 @@ export class ShopCart {
 }
 ```
 
-`t(key, vars)` reads a signal, so templates, `computed` and `effect` follow it, in `OnPush` components and without zone.js too. Call `useWhisper` where `inject()` works (a field initializer or a constructor) and it ends with its owner, or once in a module for the whole app. The Angular CLI has no `import.meta.glob`: register each file instead, `whisper.registerLoader('fr', () => import('./locales/fr.json'))`, and start the app when the first language is there, `whisper.init({ … }).then(() => bootstrapApplication(App))`.
+`t(key, vars)` reads a signal, so templates, `computed` and `effect` follow it, in `OnPush` components too, and without zone.js where Angular can run without it (18 and newer). An `effect` of yours may call `whisper.setLocale`. Call `useWhisper` where `inject()` works (a field initializer or a constructor) and it ends with its owner, or once in a module for the whole app. The Angular CLI has no `import.meta.glob`: register each file instead, `whisper.registerLoader('fr', () => import('./locales/fr.json'))`, and start the app when the first language is there, `whisper.init({ … }).then(() => bootstrapApplication(App))`.
 
 </details>
 

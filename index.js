@@ -321,11 +321,11 @@ function intl(type, opts, locale = '') {
     return formatter;
 }
 
-// What a language tag implies, from the platform: `pt` is pt-Latn-BR, `fa` is fa-Arab-IR.
-// Undefined for an id that is not a language tag.
 // A locale's language. `no` is Norwegian as most of it is written, Bokmål: the same language as `nb`.
 const norwegian = locale => locale.language.replace(/^no$/, 'nb');
 
+// What a language tag implies, from the platform: `pt` is pt-Latn-BR, `fa` is fa-Arab-IR.
+// Undefined for an id that is not a language tag.
 function expand(tag) {
     try {
         return new Intl.Locale(tag).maximize();

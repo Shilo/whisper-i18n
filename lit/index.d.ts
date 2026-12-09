@@ -25,6 +25,7 @@ export class WhisperController<Dictionary = unknown> {
     constructor(host: WhisperHost, whisper: Whisper<Dictionary>);
     readonly t: Translate<WhisperKeys<Dictionary>>;
     readonly locale: string;
-    hostConnected(): void;
-    hostDisconnected(): void;
+    /** Called by the element. Properties of the controller, not methods: a subclass cannot override them. */
+    readonly hostConnected: () => void;
+    readonly hostDisconnected: () => void;
 }

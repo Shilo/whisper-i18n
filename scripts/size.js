@@ -22,7 +22,7 @@ const entries = [
     ['preact', 'adapter only', 260, `export * from 'svelte-whisper/preact';`],
     ['solid', 'adapter only', 240, `export * from 'svelte-whisper/solid';`],
     ['lit', 'adapter only', 220, `export * from 'svelte-whisper/lit';`],
-    ['angular', 'adapter only', 240, `export * from 'svelte-whisper/angular';`],
+    ['angular', 'adapter only', 260, `export * from 'svelte-whisper/angular';`],
 ];
 
 // The package's own entries, resolved as an app's bundler resolves them. The Svelte adapter is

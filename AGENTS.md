@@ -33,7 +33,7 @@ In this order: simplicity, runtime speed, bundle size, and as little network tra
 | `skills/` | Agent skills shipped to consumers; they drive the CLI |
 | `test/` | `node --test` suites, one per entry (`core`, `svelte`, `react`, `preact`, `vue`, `solid`, `lit`, `angular`), each mounting real components of its framework in happy-dom; `recipes.test.js` runs the README's Alpine recipe against Alpine; `modes.test.js` mounts the components in `fixtures/modes/` in happy-dom; `embedded.test.js` runs a Svelte host with framework-free editors from `fixtures/embedded/`; `package.test.js` packs and installs the package |
 | `type-tests/` | Compile-time checks of every entry's `index.d.ts`, with and without a registered dictionary |
-| `scripts/` | `compile.js` (compiles the Svelte adapter for tests and measurements), `size.js`, `bench.js` |
+| `scripts/` | `compile.js` (compiles the Svelte adapter for tests and measurements), `size.js`, `bench.js`, `versions.js` (CI: fails unless the requested release of each framework is the one installed) |
 | `editor/` | Companion locale editor, deployed to GitHub Pages (its own `package.json`); it does not use the library |
 | `example/` | Demo app and reference setup (its own `package.json`) |
 
