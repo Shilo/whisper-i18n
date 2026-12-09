@@ -90,7 +90,6 @@ Most i18n libraries are either a large runtime, or small because a compiler does
 - [Size and speed](#size-and-speed)
 - [How it compares](#how-it-compares)
 - [Used by](#used-by)
-- [Changes from 2.x](#changes-from-2x)
 
 ## Install
 
@@ -936,10 +935,6 @@ Choose something else when you need:
 - [Run! Goddess Backpack Planner](https://rgbp.app): plan and share Backpack Tech builds for Run! Goddess. Svelte.
 
 Using it in your app? Open a pull request to add it here.
-
-## Changes from 2.x
-
-Version 3 moves the Svelte API, unchanged, from `svelte-whisper` to `svelte-whisper/svelte`: replace the import path and a Svelte app is done. The package root is now the framework-free core. The typed-keys registration stays on `'svelte-whisper'`. The [changelog](CHANGELOG.md) has the details, and what version 2 replaced from 1.x.
 
 ## License
 
