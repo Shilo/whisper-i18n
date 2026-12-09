@@ -26,9 +26,9 @@ Only `t`, `locale` and the formatters have a `$` form; a helper of your own stay
 | Import | For | Supports | Gzipped |
 |---|---|---|---|
 | `svelte-whisper` | The core: plain JavaScript for any app, with or without a framework. See [Without Svelte](#without-svelte). | Any modern browser or runtime | 1.4 kB |
-| `svelte-whisper/svelte` | Svelte single-page apps: the full API, with detection, persistence and `<html lang>`. Most of this page. | Svelte 5 | 2.2 kB, core included |
 | `svelte-whisper/react` | `useWhisper`, which makes components follow the core. See [React, Vue and Solid](#react-vue-and-solid). | React 18.3 and 19 | 0.2 kB on top of the core |
 | `svelte-whisper/vue` | The same function for Vue. | Vue 3.2 and newer | 0.2 kB on top of the core |
+| `svelte-whisper/svelte` | Svelte single-page apps: the full API, with detection, persistence and `<html lang>`. Most of this page. | Svelte 5 | 2.2 kB, core included |
 | `svelte-whisper/solid` | The same function for Solid. | Solid 1.9 and 2 | 0.2 kB on top of the core |
 
 - **Small.** 2.2 kB gzipped for a typical Svelte app, 1.4 kB for the core alone. No dependencies. No extra build plugin, no code generation.
