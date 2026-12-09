@@ -57,6 +57,20 @@
 		"lookingHint": "可以用示例文件试用编辑器，不会发送任何内容。",
 		"privacy": "你的令牌只会发送到 api.github.com。它保存在此标签页中（session storage），关闭标签页即被清除，除非你选择在此设备上保持登录。"
 	},
+	"invite": {
+		"kicker": "翻译",
+		"title": "帮助翻译 {name}",
+		"intro": "使用 GitHub 登录，补全你所用语言中缺少的内容，然后以拉取请求的形式发送给 {owner} 审核。",
+		"languages": {
+			"one": "{count} 种语言",
+			"other": "{count} 种语言"
+		},
+		"source": "源语言",
+		"notFound": "找不到 {repo}",
+		"notFoundHint": "它可能是私有仓库：请使用能看到它的账号登录。否则请向发送链接的人确认链接。",
+		"demo": "只是看看？{link}。",
+		"pageTitle": "翻译 {name} · Whisper i18n 编辑器"
+	},
 	"auth": {
 		"service": "登录服务返回了 {status}。",
 		"notConfigured": "此编辑器副本未配置 GitHub 登录。请改用令牌。",

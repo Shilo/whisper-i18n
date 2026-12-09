@@ -106,6 +106,23 @@ export async function getRepo(token, repo) {
 }
 
 /**
+ * What a shared link shows before sign-in: the repository as anyone can see it, with no token.
+ * @param {string} repo  "owner/name"
+ */
+export async function getRepoCard(repo) {
+	const r = await api('', `/repos/${repo}`);
+	return {
+		name: r.name,
+		fullName: r.full_name,
+		owner: r.owner.login,
+		avatar: r.owner.avatar_url,
+		description: r.description || '',
+		url: r.html_url,
+		defaultBranch: r.default_branch
+	};
+}
+
+/**
  * Every file of the repository on a branch ("HEAD" for the default branch), in one request.
  * `truncated` is true when GitHub cut a very large repository's listing short.
  * @param {string} token @param {string} repo @param {string} ref
