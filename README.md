@@ -1013,9 +1013,9 @@ Choose something else when you need:
 
 ## Used by
 
-- [PixelDoll](https://pixeldoll.app): dresses up 2D game characters with swappable, pixel-perfect equipment layers. Svelte, ten languages.
-- [Pixiful](https://pixiful.app): a minimalist pixel-art editor that embeds in any web app as a web component. The core alone, with no framework.
-- [Run! Goddess Backpack Planner](https://rgbp.app): plan and share Backpack Tech builds for Run! Goddess. Svelte.
+- [PixelDoll](https://github.com/Shilo/PixelDoll): dresses up 2D game characters with swappable, pixel-perfect equipment layers. Svelte, ten languages.
+- [Pixiful](https://github.com/Shilo/pixiful): a minimalist pixel-art editor that embeds in any web app as a web component. The core alone, with no framework.
+- [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner): plan and share Backpack Tech builds for Run! Goddess. Svelte.
 
 Using it in your app? Open a pull request to add it here.
 
