@@ -1,0 +1,290 @@
+{
+	"app": {
+		"title": "Whisper-i18n-Editor",
+		"mark": "Editor"
+	},
+	"common": {
+		"cancel": "Abbrechen",
+		"close": "Schließen",
+		"dismiss": "Ausblenden",
+		"keepEditing": "Weiter bearbeiten",
+		"optional": "optional",
+		"undo": "Rückgängig",
+		"openDemo": "Demo öffnen",
+		"exitDemo": "Demo beenden",
+		"signOut": "Abmelden",
+		"discard": "Verwerfen"
+	},
+	"language": {
+		"label": "Sprache der Oberfläche",
+		"automatic": "Automatisch ({name})"
+	},
+	"bar": {
+		"change": "Repository, Branch oder Ordner wechseln",
+		"where": "auf {branch} in {dir}",
+		"in": "in {dir}",
+		"demoSettings": "Demo-Einstellungen",
+		"sample": "Beispieldateien",
+		"demo": "Demo"
+	},
+	"signIn": {
+		"headline": "Übersetze eine App, ohne JSON anzufassen.",
+		"intro": "Öffne die Sprachdateien eines beliebigen GitHub-Repositorys, das {library} verwendet, ergänze, was fehlt, und schicke es als Pull Request zurück. Alles läuft in diesem Tab; es gibt keinen Server.",
+		"example": "Beispiel: eine Zeile pro Schlüssel, ein Feld pro Sprache",
+		"yourEdit": "deine Änderung",
+		"stillMissing": "fehlt noch",
+		"title": "Mit GitHub anmelden",
+		"why": "Nötig, um die Dateien zu lesen und einen Pull Request zu öffnen.",
+		"enterCode": "Gib diesen Code auf GitHub ein und komm dann hierher zurück.",
+		"code": "Gerätecode",
+		"copy": "Code kopieren",
+		"copied": "Kopiert",
+		"openDevice": "github.com/login/device öffnen",
+		"waiting": "Warte auf Freigabe",
+		"continue": "Weiter mit GitHub",
+		"scope": "GitHub bittet dich, den Zugriff auf deine öffentlichen und privaten Repositorys zu erlauben (OAuth-Apps lassen sich nicht auf eines beschränken). Für Zugriff auf ein einzelnes Repository verwende stattdessen ein Fine-grained Token.",
+		"useToken": "Stattdessen ein Personal Access Token verwenden",
+		"token": "Personal Access Token",
+		"tokenHint": "{link}, beschränkt auf das Repository, mit Lese- und Schreibzugriff für {contents} und {pulls}. Es funktioniert für private Repositorys und gewährt den geringsten Zugriff.",
+		"createToken": "Erstelle ein Fine-grained Token",
+		"checking": "Wird geprüft…",
+		"withToken": "Mit Token anmelden",
+		"pasteFirst": "Füge zuerst ein Token ein.",
+		"tokenRejected": "GitHub hat dieses Token nicht akzeptiert. Prüfe, ob es vollständig kopiert wurde und nicht abgelaufen ist.",
+		"lookingTitle": "Nur mal schauen?",
+		"lookingHint": "Probiere den Editor mit Beispieldateien aus. Nichts wird irgendwohin gesendet.",
+		"privacy": "Dein Token bleibt in diesem Browser-Tab (Session Storage), wird nur an api.github.com gesendet und beim Schließen des Tabs vergessen."
+	},
+	"auth": {
+		"service": "Der Anmeldedienst hat {status} zurückgegeben.",
+		"notConfigured": "Die GitHub-Anmeldung ist für diese Kopie des Editors nicht eingerichtet. Verwende stattdessen ein Token.",
+		"expired": "Der Code ist abgelaufen. Fang noch einmal an.",
+		"profile": "GitHub hat die Anmeldung freigegeben, aber dein Profil konnte nicht geladen werden: {error} Versuche es noch einmal.",
+		"declined": "Die Anmeldung wurde auf GitHub abgelehnt."
+	},
+	"connect": {
+		"title": "Sprachdateien öffnen",
+		"hint": "Wähle den Ordner, der pro Sprache eine {ext}-Datei enthält.",
+		"tour": "Erst eine kurze Tour? {link}.",
+		"repo": "Repository",
+		"repoPlaceholder": "besitzer/repository",
+		"repoHint": "Eine GitHub-URL geht auch.",
+		"repoSuggest": "Deine Repositorys werden beim Tippen vorgeschlagen. Jedes öffentliche Repository und jede GitHub-URL geht auch.",
+		"branch": "Branch",
+		"branchPlaceholder": "Standard-Branch",
+		"folder": "Ordner der Sprachdateien",
+		"load": "Dateien laden",
+		"loading": "Wird geladen…",
+		"openThese": "Diese Dateien öffnen",
+		"badRepo": "Verwende die Form besitzer/repository, zum Beispiel {example}."
+	},
+	"loading": {
+		"demo": "Beispieldateien werden geöffnet…",
+		"repo": "{dir} wird aus {repo} gelesen…",
+		"repoBranch": "{dir} wird aus {repo} auf {branch} gelesen…"
+	},
+	"notes": {
+		"restored": {
+			"one": "{count} nicht gesendete Änderung von deinem letzten Besuch wiederhergestellt.",
+			"other": "{count} nicht gesendete Änderungen von deinem letzten Besuch wiederhergestellt."
+		},
+		"lost": "Die Dateien haben sich seit deinem letzten Besuch auf GitHub geändert. Nicht wiederhergestellt: {items}.",
+		"lostRename": "Umbenennung {from} → {to}",
+		"lostNewKey": "neuer Schlüssel {key}",
+		"andMore": "{list} und {count} weitere",
+		"skipped": "Übersprungen: {files}. Eine Sprachdatei heißt wie eine Sprache, etwa fr.json oder pt-BR.json.",
+		"noFiles": "Keine Sprachdateien (wie en.json oder pt-BR.json) in {dir} auf {branch}.",
+		"sessionExpired": "Deine GitHub-Sitzung ist abgelaufen. Melde dich erneut an.",
+		"discarded": "Änderungen verworfen.",
+		"nothingMissing": "In {langs} fehlt nichts.",
+		"langAdded": "{lang} hinzugefügt. Die Datei wird beim Senden erstellt.",
+		"demoPr": {
+			"one": "Demo: Dies würde einen Pull Request mit {count} Änderung öffnen. Nichts wurde gesendet.",
+			"other": "Demo: Dies würde einen Pull Request mit {count} Änderungen öffnen. Nichts wurde gesendet."
+		},
+		"demoCommit": {
+			"one": "Demo: Dies würde {count} Änderung committen. Nichts wurde gesendet.",
+			"other": "Demo: Dies würde {count} Änderungen committen. Nichts wurde gesendet."
+		},
+		"prOpened": "Pull Request #{number} geöffnet.",
+		"viewOnGitHub": "Auf GitHub ansehen",
+		"committed": "In {branch} committet."
+	},
+	"empty": {
+		"noStrings": "Diese Dateien enthalten noch keine Texte.",
+		"addFirst": "Füge den ersten Schlüssel und seinen Text in {lang} hinzu.",
+		"addKey": "Schlüssel hinzufügen",
+		"noMatch": "Nichts passt zu „{query}“.",
+		"noneMissing": "In den angezeigten Sprachen fehlt nichts.",
+		"noEdits": "Noch keine Änderungen.",
+		"showAll": "Alle Schlüssel anzeigen"
+	},
+	"discard": {
+		"title": "Alle Änderungen verwerfen?",
+		"body": {
+			"one": "{count} Änderung wird verworfen, und die Dateien kehren zum Stand auf {branch} zurück. Das lässt sich nicht rückgängig machen.",
+			"other": "{count} Änderungen werden verworfen, und die Dateien kehren zum Stand auf {branch} zurück. Das lässt sich nicht rückgängig machen."
+		},
+		"bodyDemo": {
+			"one": "{count} Änderung wird verworfen, und die Beispieldateien kehren zu ihrem ursprünglichen Stand zurück. Das lässt sich nicht rückgängig machen.",
+			"other": "{count} Änderungen werden verworfen, und die Beispieldateien kehren zu ihrem ursprünglichen Stand zurück. Das lässt sich nicht rückgängig machen."
+		},
+		"confirm": "Änderungen verwerfen"
+	},
+	"settings": {
+		"title": "Repository",
+		"source": "Ausgangssprache",
+		"sourceHint": "Die anderen Sprachen werden an ihren Platzhaltern geprüft.",
+		"demoHint": "Die Demo verwendet eingebaute Beispieldateien. Melde dich an, um dein eigenes Repository zu öffnen.",
+		"draftKept": {
+			"one": "Deine {count} nicht gesendete Änderung bleibt als Entwurf für {repo} gespeichert, wenn du wechselst.",
+			"other": "Deine {count} nicht gesendeten Änderungen bleiben als Entwurf für {repo} gespeichert, wenn du wechselst."
+		}
+	},
+	"toolbar": {
+		"search": "Schlüssel und Texte durchsuchen",
+		"show": "Anzeigen",
+		"all": "Alle",
+		"missing": "Fehlend",
+		"edited": "Geändert",
+		"next": "Weiter",
+		"nextMissing": "Nächste Lücke",
+		"nextTitle": "Zum nächsten unübersetzten Feld springen (Alt+N)",
+		"addKey": "Schlüssel hinzufügen",
+		"key": "Schlüssel",
+		"languages": "Angezeigte Sprachen",
+		"langMissing": "{lang}: {count} fehlend",
+		"langComplete": "{lang}: vollständig",
+		"source": "Quelle",
+		"missingState": "fehlt",
+		"complete": "vollständig",
+		"language": "Sprache"
+	},
+	"status": {
+		"summary": "{edits} in {files}",
+		"edits": {
+			"one": "{count} Änderung",
+			"other": "{count} Änderungen"
+		},
+		"files": {
+			"one": "{count} Datei",
+			"other": "{count} Dateien"
+		},
+		"draft": "Entwurf in diesem Browser gespeichert",
+		"none": "Noch keine Änderungen",
+		"keys": "{enter} nächste Zeile {shiftEnter} neue Zeile {esc} Feld zurücksetzen",
+		"review": "Prüfen und senden"
+	},
+	"grid": {
+		"key": "Schlüssel",
+		"countOf": "{shown} von {total}",
+		"source": "Quelle",
+		"complete": "vollständig",
+		"missing": "{count} fehlend",
+		"renamed": "umbenannt",
+		"renamedFrom": "Umbenannt von {key}",
+		"new": "neu",
+		"restore": "Wiederherstellen",
+		"rename": "Umbenennen",
+		"renameKey": "{key} umbenennen",
+		"delete": "Löschen",
+		"deleteKey": "{key} löschen",
+		"edited": "geändert",
+		"notTranslatedState": "nicht übersetzt",
+		"fixed": "Hier kein Text; bearbeite es in der Datei",
+		"cell": "{lang} ({code}) für {key}",
+		"optionalPlural": "Optionale Pluralform",
+		"missingInSource": "Fehlt in der Ausgangssprache",
+		"notTranslated": "Nicht übersetzt",
+		"missingPlaceholders": "Fehlt: {placeholders}",
+		"extraPlaceholders": "Nicht in der Ausgangssprache: {placeholders}",
+		"showing": "{shown} von {total} Schlüsseln werden angezeigt…"
+	},
+	"key": {
+		"add": "Schlüssel hinzufügen",
+		"renameTitle": "Schlüssel umbenennen",
+		"key": "Schlüssel",
+		"hint": "Punkte bilden Gruppen. Dateien mit verschachtelten Objekten erhalten einen verschachtelten Eintrag; flache Dateien behalten den Schlüssel mit Punkten.",
+		"renameHint": "Der Schlüssel wird in jeder Sprachdatei umbenannt. Code, der den alten Schlüssel verwendet, muss angepasst werden.",
+		"text": "Text in {lang}",
+		"submitAdd": "Schlüssel hinzufügen",
+		"submitRename": "Umbenennen",
+		"enter": "Gib einen Schlüssel ein.",
+		"spaces": "Schlüssel dürfen keine Leerzeichen enthalten.",
+		"emptySegment": "Punkte trennen Pfadteile; ein Pfadteil darf nicht leer sein.",
+		"exists": "Diesen Schlüssel gibt es schon.",
+		"conflict": "Kollidiert mit „{key}“: Ein Schlüssel kann nicht zugleich Text und Gruppe sein."
+	},
+	"lang": {
+		"title": "Sprache hinzufügen",
+		"code": "Sprachcode",
+		"enter": "Gib einen Sprachcode ein.",
+		"pattern": "Verwende einen Code wie de, pt-BR oder zh-Hant.",
+		"exists": "Diese Sprache ist schon da.",
+		"creates": "Erstellt {file}, wenn du deine Änderungen sendest.",
+		"submit": "Sprache hinzufügen"
+	},
+	"review": {
+		"title": "Änderungen prüfen",
+		"nothing": "Nichts zu senden. Änderungen, die du im Raster machst, erscheinen hier.",
+		"summary": "Zusammenfassung",
+		"files": "Dateien",
+		"added": "Hinzugefügt",
+		"changed": "Geändert",
+		"removed": "Entfernt",
+		"issues": "Platzhalterprobleme",
+		"newFile": "neue Datei",
+		"changes": {
+			"one": "{count} Änderung",
+			"other": "{count} Änderungen"
+		},
+		"download": "{file} mit deinen Änderungen herunterladen",
+		"before": "Vorher:",
+		"after": "Nachher:",
+		"renamedTo": "umbenannt in {key}",
+		"removedValue": "entfernt",
+		"renamedFrom": "umbenannt von {key}",
+		"undoRename": "Umbenennung von {key} rückgängig machen",
+		"undoChange": "Diese Änderung an {key} rückgängig machen",
+		"sendTo": "An {repo} senden",
+		"pr": "Pull Request öffnen",
+		"prHint": "Ein neuer Branch von {branch}, zur Prüfung.",
+		"prForkHint": "Dein Fork erhält einen Branch; der Pull Request geht an {repo}.",
+		"commit": "In {branch} committen",
+		"commitHint": "Direkt in den Branch. Für Maintainer.",
+		"commitNeeds": "Erfordert Schreibzugriff auf das Repository.",
+		"prTitle": "Titel des Pull Requests",
+		"commitMessage": "Commit-Nachricht",
+		"note": "Notiz für die Prüfenden",
+		"declaration": "Erklärung",
+		"declPr": "{changes} an {langs} in {repo}, als Pull Request nach {branch}.",
+		"declPrIssues": "{changes} an {langs} in {repo}, als Pull Request nach {branch}, mit {issues}.",
+		"declCommit": "{changes} an {langs} in {repo}, direkt in {branch} committet.",
+		"declCommitIssues": "{changes} an {langs} in {repo}, direkt in {branch} committet, mit {issues}.",
+		"issueCount": {
+			"one": "{count} Platzhalterproblem",
+			"other": "{count} Platzhalterproblemen"
+		},
+		"demoNote": "Demo: Nichts verlässt diesen Tab.",
+		"sender": "Absender",
+		"demoVisitor": "Demo-Besucher",
+		"you": "du",
+		"sending": "Wird gesendet…",
+		"openPr": "Pull Request öffnen"
+	},
+	"errors": {
+		"invalidJson": "{file} ist kein gültiges JSON ({detail}). Korrigiere es zuerst im Repository.",
+		"notObject": "{file} muss ein JSON-Objekt enthalten. Korrigiere es zuerst im Repository.",
+		"duplicate": "{file} definiert {key} doppelt, einmal verschachtelt und einmal als Schlüssel mit Punkten. Korrigiere es zuerst im Repository.",
+		"token": "GitHub hat das Token abgelehnt. Melde dich erneut an.",
+		"rateLimit": "GitHub-Ratenlimit erreicht. Warte ein paar Minuten und versuche es erneut.",
+		"folderNotFound": "Dieser Ordner oder Branch wurde nicht gefunden. Prüfe beide Namen.",
+		"branchNotFound": "Dieser Branch wurde nicht gefunden. Prüfe seinen Namen.",
+		"repoNotFound": "Repository nicht gefunden. Prüfe Besitzer/Name und Branch und ob das GitHub-Konto, mit dem du angemeldet bist (oder dein Token), dieses Repository sehen kann.",
+		"conflict": "Jemand anderes hat den Branch geändert, während du gesendet hast. Lade neu, um die aktuellen Dateien zu holen, und sende dann erneut; deine Änderungen bleiben als Entwurf erhalten.",
+		"status": "GitHub hat {status} zurückgegeben.",
+		"statusMessage": "GitHub hat {status} zurückgegeben: {message}.",
+		"notFolder": "{dir} ist eine Datei, kein Ordner.",
+		"stale": "Seit dem Laden auf {branch} geändert: {files}. Lade neu, um den neuesten Stand zu holen; deine Änderungen bleiben als Entwurf erhalten."
+	}
+}

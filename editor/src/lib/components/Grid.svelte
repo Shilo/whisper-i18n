@@ -2,6 +2,7 @@
 	import { tick } from 'svelte';
 	import Icon from './Icon.svelte';
 	import { showPlaceholder } from '../json.js';
+	import { t } from 'whisper-i18n/svelte';
 	import { languageName } from '../lang.js';
 
 	/**
@@ -127,8 +128,8 @@
 	/** @param {{ missing: string[], extra: string[] }} w */
 	function describe(w) {
 		const parts = [];
-		if (w.missing.length) parts.push(`Missing ${w.missing.map(showPlaceholder).join(' ')}`);
-		if (w.extra.length) parts.push(`Not in source: ${w.extra.map(showPlaceholder).join(' ')}`);
+		if (w.missing.length) parts.push(t('grid.missingPlaceholders', { placeholders: w.missing.map(showPlaceholder).join(' ') }));
+		if (w.extra.length) parts.push(t('grid.extraPlaceholders', { placeholders: w.extra.map(showPlaceholder).join(' ') }));
 		return parts.join(' · ');
 	}
 </script>
@@ -139,15 +140,15 @@
 		<thead>
 			<tr>
 				<th scope="col" class="key-col">
-					<span class="caption">Key</span>
-					<span class="count">{keys.length === doc.keys.length ? keys.length : `${keys.length} of ${doc.keys.length}`}</span>
+					<span class="caption">{t('grid.key')}</span>
+					<span class="count">{keys.length === doc.keys.length ? keys.length : t('grid.countOf', { shown: keys.length, total: doc.keys.length })}</span>
 				</th>
 				{#each langs as lang (lang)}
 					{@const missing = doc.missingCount(lang)}
 					<th scope="col">
 						<span class="lang"><span class="code">{lang}</span> {languageName(lang)}</span>
 						<span class="count" class:done={missing === 0}>
-							{lang === doc.source ? 'source · ' : ''}{missing === 0 ? 'complete' : `${missing} missing`}
+							{lang === doc.source ? `${t('grid.source')} · ` : ''}{missing === 0 ? t('grid.complete') : t('grid.missing', { count: missing })}
 						</span>
 					</th>
 				{/each}
@@ -160,18 +161,19 @@
 				<tr class:gone>
 					<th scope="row" class="key-col">
 						<span class="key" title={key}><span class="prefix">{prefix}</span>{leaf}</span>
-						{#if doc.renamed[key]}<span class="tag" title="Renamed from {doc.renamed[key]}">renamed</span>{:else if doc.isNewKey(key)}<span class="tag">new</span>{/if}
+						{#if doc.renamed[key]}<span class="tag" title={t('grid.renamedFrom', { key: doc.renamed[key] })}>{t('grid.renamed')}</span
+							>{:else if doc.isNewKey(key)}<span class="tag">{t('grid.new')}</span>{/if}
 						{#if !doc.isFixedKey(key)}
 							<span class="row-actions">
 								{#if gone}
 									<button class="btn quiet mini" onclick={() => toggleDelete(key, r)}>
-										<Icon name="undo" size={15} /> Restore
+										<Icon name="undo" size={15} /> {t('grid.restore')}
 									</button>
 								{:else}
-									<button class="btn quiet icon mini" aria-label="Rename {key}" title="Rename" onclick={() => onrename(key)}>
+									<button class="btn quiet icon mini" aria-label={t('grid.renameKey', { key })} title={t('grid.rename')} onclick={() => onrename(key)}>
 										<Icon name="pencil" size={15} />
 									</button>
-									<button class="btn quiet icon mini" aria-label="Delete {key}" title="Delete" onclick={() => toggleDelete(key, r)}>
+									<button class="btn quiet icon mini" aria-label={t('grid.deleteKey', { key })} title={t('grid.delete')} onclick={() => toggleDelete(key, r)}>
 										<Icon name="trash" size={15} />
 									</button>
 								{/if}
@@ -184,9 +186,9 @@
 						{@const missing = !gone && doc.isMissing(lang, key)}
 						{@const warn = !gone && doc.warning(lang, key)}
 						<td class:src={lang === doc.source} class:changed class:missing class:warn={!!warn}>
-							<span class="cell-lang" aria-hidden="true"><span class="code">{lang}</span>{#if changed}<span class="edited">edited</span>{/if}</span>
+							<span class="cell-lang" aria-hidden="true"><span class="code">{lang}</span>{#if changed}<span class="edited">{t('grid.edited')}</span>{/if}</span>
 							{#if fixed}
-								<code class="fixed" title="Not text here; edit it in the file">{doc.fixed[lang][key]}</code>
+								<code class="fixed" title={t('grid.fixed')}>{doc.fixed[lang][key]}</code>
 							{:else}
 								<textarea
 									{@attach autosize}
@@ -196,9 +198,17 @@
 									{lang}
 									dir="auto"
 									spellcheck="true"
-									aria-label="{languageName(lang)} ({lang}) for {key}{changed ? ', edited' : ''}{missing ? ', not translated' : ''}"
+									aria-label={[t('grid.cell', { lang: languageName(lang), code: lang, key }), changed && t('grid.edited'), missing && t('grid.notTranslatedState')]
+										.filter(Boolean)
+										.join(', ')}
 									aria-invalid={!!warn}
-									placeholder={gone ? '' : doc.isOptional(lang, key) ? 'Optional plural form' : lang === doc.source ? 'Missing in source' : 'Not translated'}
+									placeholder={gone
+										? ''
+										: doc.isOptional(lang, key)
+											? t('grid.optionalPlural')
+											: lang === doc.source
+												? t('grid.missingInSource')
+												: t('grid.notTranslated')}
 									disabled={gone}
 									value={gone ? '' : doc.get(lang, key)}
 									oninput={(e) => doc.set(lang, key, e.currentTarget.value)}
@@ -213,7 +223,7 @@
 		</tbody>
 	</table>
 	{#if rows.length < keys.length}
-		<div class="more" bind:this={sentinel}>Showing {rows.length} of {keys.length} keys…</div>
+		<div class="more" bind:this={sentinel}>{t('grid.showing', { shown: rows.length, total: keys.length })}</div>
 	{/if}
 </div>
 </div>

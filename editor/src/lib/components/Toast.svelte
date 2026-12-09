@@ -1,5 +1,6 @@
 <script>
 	import { toast, dismiss } from '../toast.svelte.js';
+	import { t } from 'whisper-i18n/svelte';
 	import Icon from './Icon.svelte';
 
 	/** The pinned message, then the passing one. */
@@ -9,16 +10,16 @@
 <!-- The live region is always present so screen readers announce new messages. -->
 <div class="region" role={toast.current?.tone === 'error' ? 'alert' : 'status'} aria-live={toast.current?.tone === 'error' ? 'assertive' : 'polite'}>
 	{#each slots as which (which)}
-		{@const t = toast[which]}
-		{#if t}
-			<div class="toast {t.tone}">
-				<p>{t.text}</p>
-				{#if t.action?.href}
-					<a class="btn quiet" href={t.action.href} target="_blank" rel="noopener noreferrer">{t.action.label} <Icon name="external" size={14} /></a>
-				{:else if t.action?.run}
-					<button class="btn quiet" onclick={() => (t.action?.run?.(), dismiss(which))}>{t.action.label}</button>
+		{@const msg = toast[which]}
+		{#if msg}
+			<div class="toast {msg.tone}">
+				<p>{msg.text}</p>
+				{#if msg.action?.href}
+					<a class="btn quiet" href={msg.action.href} target="_blank" rel="noopener noreferrer">{msg.action.label} <Icon name="external" size={14} /></a>
+				{:else if msg.action?.run}
+					<button class="btn quiet" onclick={() => (msg.action?.run?.(), dismiss(which))}>{msg.action.label}</button>
 				{/if}
-				<button class="btn quiet icon" aria-label="Dismiss" onclick={() => dismiss(which)}><Icon name="x" size={16} /></button>
+				<button class="btn quiet icon" aria-label={t('common.dismiss')} onclick={() => dismiss(which)}><Icon name="x" size={16} /></button>
 			</div>
 		{/if}
 	{/each}

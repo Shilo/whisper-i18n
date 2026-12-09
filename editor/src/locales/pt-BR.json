@@ -1,0 +1,300 @@
+{
+	"app": {
+		"title": "Editor do Whisper i18n",
+		"mark": "editor"
+	},
+	"common": {
+		"cancel": "Cancelar",
+		"close": "Fechar",
+		"dismiss": "Dispensar",
+		"keepEditing": "Continuar editando",
+		"optional": "opcional",
+		"undo": "Desfazer",
+		"openDemo": "Abrir a demonstração",
+		"exitDemo": "Sair da demonstração",
+		"signOut": "Sair",
+		"discard": "Descartar"
+	},
+	"language": {
+		"label": "Idioma da interface",
+		"automatic": "Automático ({name})"
+	},
+	"bar": {
+		"change": "Trocar repositório, branch ou pasta",
+		"where": "no branch {branch}, em {dir}",
+		"in": "em {dir}",
+		"demoSettings": "Configurações da demonstração",
+		"sample": "Arquivos de exemplo",
+		"demo": "Demonstração"
+	},
+	"signIn": {
+		"headline": "Traduza um app sem mexer em JSON.",
+		"intro": "Abra os arquivos de idioma de qualquer repositório do GitHub que use {library}, preencha o que falta e envie de volta como pull request. Tudo roda nesta aba; não há servidor.",
+		"example": "Exemplo: uma linha por chave, uma caixa por idioma",
+		"yourEdit": "sua edição",
+		"stillMissing": "ainda faltando",
+		"title": "Entrar com o GitHub",
+		"why": "Necessário para ler os arquivos e abrir um pull request.",
+		"enterCode": "Digite este código no GitHub e depois volte aqui.",
+		"code": "Código do dispositivo",
+		"copy": "Copiar código",
+		"copied": "Copiado",
+		"openDevice": "Abrir github.com/login/device",
+		"waiting": "Aguardando aprovação",
+		"continue": "Continuar com o GitHub",
+		"scope": "O GitHub pede que você permita o acesso aos seus repositórios públicos e privados (apps OAuth não podem ser limitados a um só). Para acessar um único repositório, use um token de acesso refinado.",
+		"useToken": "Usar um token de acesso pessoal",
+		"token": "Token de acesso pessoal",
+		"tokenHint": "{link} limitado ao repositório, com {contents} e {pulls} definidos como leitura e escrita. Funciona com repositórios privados e concede o mínimo de acesso.",
+		"createToken": "Crie um token refinado",
+		"checking": "Verificando…",
+		"withToken": "Entrar com token",
+		"pasteFirst": "Cole um token primeiro.",
+		"tokenRejected": "O GitHub não aceitou esse token. Verifique se ele foi copiado por inteiro e se não expirou.",
+		"lookingTitle": "Só dando uma olhada?",
+		"lookingHint": "Experimente o editor com arquivos de exemplo. Nada é enviado.",
+		"privacy": "Seu token fica nesta aba do navegador (session storage), é enviado apenas para api.github.com e é esquecido quando a aba é fechada."
+	},
+	"auth": {
+		"service": "O serviço de login retornou {status}.",
+		"notConfigured": "O login com o GitHub não está configurado nesta cópia do editor. Use um token.",
+		"expired": "O código expirou. Comece de novo.",
+		"profile": "O GitHub aprovou o login, mas não foi possível carregar seu perfil: {error} Tente novamente.",
+		"declined": "O login foi recusado no GitHub."
+	},
+	"connect": {
+		"title": "Abrir arquivos de idioma",
+		"hint": "Indique ao editor a pasta que contém um arquivo {ext} por idioma.",
+		"tour": "Quer um tour rápido antes? {link}.",
+		"repo": "Repositório",
+		"repoPlaceholder": "dono/repositório",
+		"repoHint": "Uma URL do GitHub também funciona.",
+		"repoSuggest": "Seus repositórios são sugeridos enquanto você digita. Qualquer repositório público ou URL do GitHub também funciona.",
+		"branch": "Branch",
+		"branchPlaceholder": "branch padrão",
+		"folder": "Pasta de idiomas",
+		"load": "Carregar arquivos",
+		"loading": "Carregando…",
+		"openThese": "Abrir estes arquivos",
+		"badRepo": "Use o formato dono/repositório, por exemplo {example}."
+	},
+	"loading": {
+		"demo": "Abrindo arquivos de exemplo…",
+		"repo": "Lendo {dir} de {repo}…",
+		"repoBranch": "Lendo {dir} de {repo} no branch {branch}…"
+	},
+	"notes": {
+		"restored": {
+			"one": "{count} edição não enviada da sua última visita foi restaurada.",
+			"many": "{count} edições não enviadas da sua última visita foram restauradas.",
+			"other": "{count} edições não enviadas da sua última visita foram restauradas."
+		},
+		"lost": "Os arquivos mudaram no GitHub desde sua última visita. Não restaurado: {items}.",
+		"lostRename": "renomear {from} → {to}",
+		"lostNewKey": "nova chave {key}",
+		"andMore": "{list} e mais {count}",
+		"skipped": "Ignorado: {files}. Um arquivo de idioma tem o nome de um idioma, como fr.json ou pt-BR.json.",
+		"noFiles": "Nenhum arquivo de idioma (como en.json ou pt-BR.json) em {dir} no branch {branch}.",
+		"sessionExpired": "Sua sessão do GitHub expirou. Entre novamente.",
+		"discarded": "Edições descartadas.",
+		"nothingMissing": "Nada faltando em {langs}.",
+		"langAdded": "{lang} adicionado. O arquivo é criado quando você enviar.",
+		"demoPr": {
+			"one": "Demonstração: isto abriria um pull request com {count} alteração. Nada foi enviado.",
+			"many": "Demonstração: isto abriria um pull request com {count} alterações. Nada foi enviado.",
+			"other": "Demonstração: isto abriria um pull request com {count} alterações. Nada foi enviado."
+		},
+		"demoCommit": {
+			"one": "Demonstração: isto faria commit de {count} alteração. Nada foi enviado.",
+			"many": "Demonstração: isto faria commit de {count} alterações. Nada foi enviado.",
+			"other": "Demonstração: isto faria commit de {count} alterações. Nada foi enviado."
+		},
+		"prOpened": "Pull request #{number} aberto.",
+		"viewOnGitHub": "Ver no GitHub",
+		"committed": "Commit feito no branch {branch}."
+	},
+	"empty": {
+		"noStrings": "Estes arquivos ainda não têm textos.",
+		"addFirst": "Adicione a primeira chave e o texto em {lang}.",
+		"addKey": "Adicionar uma chave",
+		"noMatch": "Nada corresponde a “{query}”.",
+		"noneMissing": "Nada falta nos idiomas exibidos.",
+		"noEdits": "Nenhuma edição ainda.",
+		"showAll": "Mostrar todas as chaves"
+	},
+	"discard": {
+		"title": "Descartar todas as edições?",
+		"body": {
+			"one": "{count} edição será descartada e os arquivos voltam a ficar como estão no branch {branch}. Isso não pode ser desfeito.",
+			"many": "{count} edições serão descartadas e os arquivos voltam a ficar como estão no branch {branch}. Isso não pode ser desfeito.",
+			"other": "{count} edições serão descartadas e os arquivos voltam a ficar como estão no branch {branch}. Isso não pode ser desfeito."
+		},
+		"bodyDemo": {
+			"one": "{count} edição será descartada e os arquivos de exemplo voltam a ficar como eram. Isso não pode ser desfeito.",
+			"many": "{count} edições serão descartadas e os arquivos de exemplo voltam a ficar como eram. Isso não pode ser desfeito.",
+			"other": "{count} edições serão descartadas e os arquivos de exemplo voltam a ficar como eram. Isso não pode ser desfeito."
+		},
+		"confirm": "Descartar edições"
+	},
+	"settings": {
+		"title": "Repositório",
+		"source": "Idioma de origem",
+		"sourceHint": "Os outros idiomas são verificados com base nos marcadores dele.",
+		"demoHint": "A demonstração usa arquivos de exemplo embutidos. Entre para abrir seu próprio repositório.",
+		"draftKept": {
+			"one": "{count} edição não enviada fica salva como rascunho para {repo} se você trocar.",
+			"many": "{count} edições não enviadas ficam salvas como rascunho para {repo} se você trocar.",
+			"other": "{count} edições não enviadas ficam salvas como rascunho para {repo} se você trocar."
+		}
+	},
+	"toolbar": {
+		"search": "Buscar chaves e textos",
+		"show": "Mostrar",
+		"all": "Todas",
+		"missing": "Faltando",
+		"edited": "Editadas",
+		"next": "Próxima",
+		"nextMissing": "Próxima faltando",
+		"nextTitle": "Ir para a próxima caixa sem tradução (Alt+N)",
+		"addKey": "Adicionar uma chave",
+		"key": "Chave",
+		"languages": "Idiomas exibidos",
+		"langMissing": "{lang}: faltando {count}",
+		"langComplete": "{lang}: completo",
+		"source": "origem",
+		"missingState": "faltando",
+		"complete": "completo",
+		"language": "Idioma"
+	},
+	"status": {
+		"summary": "{edits} em {files}",
+		"edits": {
+			"one": "{count} edição",
+			"many": "{count} edições",
+			"other": "{count} edições"
+		},
+		"files": {
+			"one": "{count} arquivo",
+			"many": "{count} arquivos",
+			"other": "{count} arquivos"
+		},
+		"draft": "rascunho salvo neste navegador",
+		"none": "Nenhuma edição ainda",
+		"keys": "{enter} próxima linha {shiftEnter} nova linha {esc} restaurar caixa",
+		"review": "Revisar e enviar"
+	},
+	"grid": {
+		"key": "Chave",
+		"countOf": "{shown} de {total}",
+		"source": "origem",
+		"complete": "completo",
+		"missing": "faltando: {count}",
+		"renamed": "renomeada",
+		"renamedFrom": "Renomeada de {key}",
+		"new": "nova",
+		"restore": "Restaurar",
+		"rename": "Renomear",
+		"renameKey": "Renomear {key}",
+		"delete": "Excluir",
+		"deleteKey": "Excluir {key}",
+		"edited": "editado",
+		"notTranslatedState": "não traduzido",
+		"fixed": "Não é texto; edite no arquivo",
+		"cell": "{lang} ({code}) para {key}",
+		"optionalPlural": "Forma de plural opcional",
+		"missingInSource": "Faltando no idioma de origem",
+		"notTranslated": "Não traduzido",
+		"missingPlaceholders": "Faltando: {placeholders}",
+		"extraPlaceholders": "Não está na origem: {placeholders}",
+		"showing": "Mostrando {shown} de {total} chaves…"
+	},
+	"key": {
+		"add": "Adicionar uma chave",
+		"renameTitle": "Renomear chave",
+		"key": "Chave",
+		"hint": "Pontos formam grupos. Arquivos que usam objetos aninhados recebem uma entrada aninhada; arquivos planos mantêm a chave com pontos.",
+		"renameHint": "A chave é renomeada em todos os arquivos de idioma. O código que usa a chave antiga precisará ser atualizado.",
+		"text": "Texto em {lang}",
+		"submitAdd": "Adicionar chave",
+		"submitRename": "Renomear",
+		"enter": "Digite uma chave.",
+		"spaces": "Chaves não podem conter espaços.",
+		"emptySegment": "Pontos separam segmentos do caminho; um segmento não pode ficar vazio.",
+		"exists": "Essa chave já existe.",
+		"conflict": "Conflita com “{key}”: uma chave não pode ser ao mesmo tempo um texto e um grupo."
+	},
+	"lang": {
+		"title": "Adicionar um idioma",
+		"code": "Código do idioma",
+		"enter": "Digite um código de idioma.",
+		"pattern": "Use um código como de, pt-BR ou zh-Hant.",
+		"exists": "Esse idioma já está aqui.",
+		"creates": "Cria {file} quando você enviar suas alterações.",
+		"submit": "Adicionar idioma"
+	},
+	"review": {
+		"title": "Revisar alterações",
+		"nothing": "Nada para enviar. As edições que você faz na grade aparecem aqui.",
+		"summary": "Resumo",
+		"files": "Arquivos",
+		"added": "Adicionadas",
+		"changed": "Alteradas",
+		"removed": "Removidas",
+		"issues": "Problemas de marcadores",
+		"newFile": "arquivo novo",
+		"changes": {
+			"one": "{count} alteração",
+			"many": "{count} alterações",
+			"other": "{count} alterações"
+		},
+		"download": "Baixar {file} com suas alterações",
+		"before": "Antes:",
+		"after": "Depois:",
+		"renamedTo": "renomeada para {key}",
+		"removedValue": "removido",
+		"renamedFrom": "renomeada de {key}",
+		"undoRename": "Desfazer a renomeação de {key}",
+		"undoChange": "Desfazer esta alteração em {key}",
+		"sendTo": "Enviar para {repo}",
+		"pr": "Abrir um pull request",
+		"prHint": "Um novo branch a partir de {branch}, para revisão.",
+		"prForkHint": "Seu fork recebe um branch; o pull request vai para {repo}.",
+		"commit": "Fazer commit no branch {branch}",
+		"commitHint": "Direto no branch. Para mantenedores.",
+		"commitNeeds": "Requer acesso de escrita ao repositório.",
+		"prTitle": "Título do pull request",
+		"commitMessage": "Mensagem do commit",
+		"note": "Nota para quem revisa",
+		"declaration": "Declaração",
+		"declPr": "{changes} em {langs} no repositório {repo}, como pull request para o branch {branch}.",
+		"declPrIssues": "{changes} em {langs} no repositório {repo}, como pull request para o branch {branch}, com {issues}.",
+		"declCommit": "{changes} em {langs} no repositório {repo}, com commit direto no branch {branch}.",
+		"declCommitIssues": "{changes} em {langs} no repositório {repo}, com commit direto no branch {branch}, com {issues}.",
+		"issueCount": {
+			"one": "{count} problema de marcador",
+			"many": "{count} problemas de marcadores",
+			"other": "{count} problemas de marcadores"
+		},
+		"demoNote": "Demonstração: nada sai desta aba.",
+		"sender": "Remetente",
+		"demoVisitor": "visitante da demonstração",
+		"you": "você",
+		"sending": "Enviando…",
+		"openPr": "Abrir pull request"
+	},
+	"errors": {
+		"invalidJson": "{file} não é um JSON válido ({detail}). Corrija no repositório primeiro.",
+		"notObject": "{file} precisa conter um objeto JSON. Corrija no repositório primeiro.",
+		"duplicate": "{file} define {key} duas vezes, uma aninhada e outra como chave com pontos. Corrija no repositório primeiro.",
+		"token": "O GitHub rejeitou o token. Entre novamente.",
+		"rateLimit": "Limite de requisições do GitHub atingido. Aguarde alguns minutos e tente novamente.",
+		"folderNotFound": "Essa pasta ou branch não foi encontrado. Verifique os dois nomes.",
+		"branchNotFound": "Esse branch não foi encontrado. Verifique o nome.",
+		"repoNotFound": "Repositório não encontrado. Verifique o dono/nome e o branch, e se a conta do GitHub com que você entrou (ou seu token) tem acesso a este repositório.",
+		"conflict": "Outra pessoa alterou o branch enquanto você enviava. Recarregue para obter os arquivos mais recentes e envie de novo; suas edições ficam salvas como rascunho.",
+		"status": "O GitHub retornou {status}.",
+		"statusMessage": "O GitHub retornou {status}: {message}.",
+		"notFolder": "{dir} é um arquivo, não uma pasta.",
+		"stale": "Houve mudanças em {files} no branch {branch} desde que você carregou. Recarregue para obter a versão mais recente; suas edições ficam salvas como rascunho."
+	}
+}

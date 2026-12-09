@@ -1,5 +1,7 @@
 <script>
+	import { t } from 'whisper-i18n/svelte';
 	import Icon from './Icon.svelte';
+	import { split } from '../i18n.js';
 
 	/**
 	 * @type {{ edits: number, files: number, draftSaved: boolean, ondiscard: () => void, onreview: () => void }}
@@ -11,18 +13,23 @@
 	<p class="summary" aria-live="polite">
 		{#if edits}
 			<span class="tick" aria-hidden="true"></span>
-			<strong>{edits} {edits === 1 ? 'edit' : 'edits'}</strong> in {files} {files === 1 ? 'file' : 'files'}
-			{#if draftSaved}<span class="saved">· draft kept in this browser</span>{/if}
+			{#each split(t('status.summary')) as part, i (i)}{#if part === 'edits' && i % 2}<strong>{t('status.edits', { count: edits })}</strong
+				>{:else if i % 2}{t('status.files', { count: files })}{:else}{part}{/if}{/each}
+			{#if draftSaved}<span class="saved">· {t('status.draft')}</span>{/if}
 		{:else}
-			<span class="none">No edits yet</span>
+			<span class="none">{t('status.none')}</span>
 		{/if}
 	</p>
-	<p class="keys hint" aria-hidden="true"><kbd>Enter</kbd> next row <kbd>Shift</kbd>+<kbd>Enter</kbd> new line <kbd>Esc</kbd> restore box</p>
+	<p class="keys hint" aria-hidden="true">
+		{#each split(t('status.keys')) as part, i (i)}{#if part === 'enter' && i % 2}<kbd>Enter</kbd>{:else if part === 'shiftEnter' && i % 2}<kbd
+					>Shift</kbd
+				>+<kbd>Enter</kbd>{:else if i % 2}<kbd>Esc</kbd>{:else}{part}{/if}{/each}
+	</p>
 	{#if edits}
-		<button class="btn quiet" onclick={ondiscard}>Discard</button>
+		<button class="btn quiet" onclick={ondiscard}>{t('common.discard')}</button>
 	{/if}
 	<button class="btn primary" disabled={!edits} onclick={onreview}>
-		<Icon name="send" size={16} /> Review & send
+		<Icon name="send" size={16} /> {t('status.review')}
 	</button>
 </footer>
 

@@ -18,7 +18,7 @@ export function parseFile(text) {
 	const body = bom ? text.slice(1) : text;
 	const data = body.trim() ? JSON.parse(body) : {};
 	if (!data || typeof data !== 'object' || Array.isArray(data)) {
-		throw new Error('A locale file must contain a JSON object.');
+		throw Object.assign(new Error('A locale file must contain a JSON object.'), { notObject: true });
 	}
 	const indent = text.match(/^[ \t]+(?=")/m)?.[0] ?? '\t';
 	const eol = text.includes('\r\n') ? '\r\n' : '\n';
@@ -65,7 +65,7 @@ export function flatten(data) {
 				walk(v, key);
 				continue;
 			}
-			if (seen.has(key)) throw new Error(`defines ${key} twice, once nested and once as a dotted key`);
+			if (seen.has(key)) throw Object.assign(new Error(`defines ${key} twice, once nested and once as a dotted key`), { key });
 			seen.add(key);
 			keys.push(key);
 			if (typeof v === 'string') strings[key] = v;

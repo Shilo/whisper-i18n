@@ -1,0 +1,280 @@
+{
+	"app": {
+		"title": "Whisper i18n 편집기",
+		"mark": "편집기"
+	},
+	"common": {
+		"cancel": "취소",
+		"close": "닫기",
+		"dismiss": "닫기",
+		"keepEditing": "계속 편집",
+		"optional": "선택 사항",
+		"undo": "실행 취소",
+		"openDemo": "데모 열기",
+		"exitDemo": "데모 종료",
+		"signOut": "로그아웃",
+		"discard": "버리기"
+	},
+	"language": {
+		"label": "인터페이스 언어",
+		"automatic": "자동({name})"
+	},
+	"bar": {
+		"change": "저장소, 브랜치 또는 폴더 변경",
+		"where": "{branch} 브랜치의 {dir}",
+		"in": "{dir}",
+		"demoSettings": "데모 설정",
+		"sample": "샘플 파일",
+		"demo": "데모"
+	},
+	"signIn": {
+		"headline": "JSON을 건드리지 않고 앱을 번역하세요.",
+		"intro": "{library} 라이브러리를 사용하는 GitHub 저장소의 언어 파일을 열고, 빠진 번역을 채운 뒤 풀 리퀘스트로 보냅니다. 모든 작업은 이 탭에서 실행되며 서버는 없습니다.",
+		"example": "예: 키마다 한 행, 언어마다 한 칸",
+		"yourEdit": "내 편집",
+		"stillMissing": "아직 없음",
+		"title": "GitHub로 로그인",
+		"why": "파일을 읽고 풀 리퀘스트를 열려면 필요합니다.",
+		"enterCode": "GitHub에서 이 코드를 입력한 뒤 여기로 돌아오세요.",
+		"code": "기기 코드",
+		"copy": "코드 복사",
+		"copied": "복사됨",
+		"openDevice": "github.com/login/device 열기",
+		"waiting": "승인 대기 중",
+		"continue": "GitHub로 계속",
+		"scope": "GitHub는 공개 및 비공개 저장소 전체에 대한 접근 허용을 요청합니다(OAuth 앱은 저장소 하나로 제한할 수 없습니다). 저장소 하나에만 접근하려면 대신 세분화된 토큰을 사용하세요.",
+		"useToken": "대신 개인 액세스 토큰 사용",
+		"token": "개인 액세스 토큰",
+		"tokenHint": "{link}. 이 저장소로 제한하고 {contents}와 {pulls}를 읽기 및 쓰기로 설정하세요. 비공개 저장소에서도 작동하며 가장 적은 권한만 부여합니다.",
+		"createToken": "세분화된 토큰 만들기",
+		"checking": "확인 중…",
+		"withToken": "토큰으로 로그인",
+		"pasteFirst": "먼저 토큰을 붙여 넣으세요.",
+		"tokenRejected": "GitHub가 이 토큰을 받아들이지 않았습니다. 토큰이 전부 복사되었는지, 만료되지 않았는지 확인하세요.",
+		"lookingTitle": "둘러보기만 하시나요?",
+		"lookingHint": "샘플 파일로 편집기를 사용해 보세요. 아무것도 전송되지 않습니다.",
+		"privacy": "토큰은 이 브라우저 탭(세션 스토리지)에만 보관되고, api.github.com으로만 전송되며, 탭을 닫으면 삭제됩니다."
+	},
+	"auth": {
+		"service": "로그인 서비스가 {status}을(를) 반환했습니다.",
+		"notConfigured": "이 편집기에는 GitHub 로그인이 설정되어 있지 않습니다. 대신 토큰을 사용하세요.",
+		"expired": "코드가 만료되었습니다. 처음부터 다시 시작하세요.",
+		"profile": "GitHub에서 로그인을 승인했지만 프로필을 불러오지 못했습니다: {error} 다시 시도하세요.",
+		"declined": "GitHub에서 로그인이 거부되었습니다."
+	},
+	"connect": {
+		"title": "언어 파일 열기",
+		"hint": "언어마다 {ext} 파일이 하나씩 있는 폴더를 지정하세요.",
+		"tour": "먼저 간단히 둘러보시겠어요? {link}.",
+		"repo": "저장소",
+		"repoPlaceholder": "소유자/저장소",
+		"repoHint": "GitHub URL도 사용할 수 있습니다.",
+		"repoSuggest": "입력하는 동안 내 저장소가 추천됩니다. 공개 저장소나 GitHub URL도 사용할 수 있습니다.",
+		"branch": "브랜치",
+		"branchPlaceholder": "기본 브랜치",
+		"folder": "언어 파일 폴더",
+		"load": "파일 불러오기",
+		"loading": "불러오는 중…",
+		"openThese": "이 파일 열기",
+		"badRepo": "소유자/저장소 형식으로 입력하세요. 예: {example}"
+	},
+	"loading": {
+		"demo": "샘플 파일을 여는 중…",
+		"repo": "{repo}에서 {dir}을(를) 읽는 중…",
+		"repoBranch": "{repo}의 {branch} 브랜치에서 {dir}을(를) 읽는 중…"
+	},
+	"notes": {
+		"restored": {
+			"other": "지난 방문에서 보내지 않은 편집 {count}개를 복원했습니다."
+		},
+		"lost": "지난 방문 이후 GitHub에서 파일이 변경되었습니다. 복원되지 않은 항목: {items}.",
+		"lostRename": "{from} → {to} 이름 변경",
+		"lostNewKey": "새 키 {key}",
+		"andMore": "{list} 외 {count}개",
+		"skipped": "{files}을(를) 건너뛰었습니다. 언어 파일은 fr.json이나 pt-BR.json처럼 언어 코드로 이름을 지정합니다.",
+		"noFiles": "{branch} 브랜치의 {dir}에 언어 파일(en.json, pt-BR.json 등)이 없습니다.",
+		"sessionExpired": "GitHub 세션이 만료되었습니다. 다시 로그인하세요.",
+		"discarded": "편집을 버렸습니다.",
+		"nothingMissing": "{langs}에 빠진 번역이 없습니다.",
+		"langAdded": "{lang} 추가됨. 파일은 보낼 때 생성됩니다.",
+		"demoPr": {
+			"other": "데모: 실제로는 변경 {count}개가 담긴 풀 리퀘스트가 열립니다. 아무것도 전송되지 않았습니다."
+		},
+		"demoCommit": {
+			"other": "데모: 실제로는 변경 {count}개가 커밋됩니다. 아무것도 전송되지 않았습니다."
+		},
+		"prOpened": "#{number} 풀 리퀘스트를 열었습니다.",
+		"viewOnGitHub": "GitHub에서 보기",
+		"committed": "{branch} 브랜치에 커밋했습니다."
+	},
+	"empty": {
+		"noStrings": "이 파일에는 아직 문자열이 없습니다.",
+		"addFirst": "첫 번째 키와 {lang} 텍스트를 추가하세요.",
+		"addKey": "키 추가",
+		"noMatch": "“{query}”와 일치하는 항목이 없습니다.",
+		"noneMissing": "표시된 언어에 빠진 번역이 없습니다.",
+		"noEdits": "아직 편집이 없습니다.",
+		"showAll": "모든 키 보기"
+	},
+	"discard": {
+		"title": "모든 편집을 버릴까요?",
+		"body": {
+			"other": "편집 {count}개가 삭제되고 파일은 {branch} 브랜치의 상태로 돌아갑니다. 이 작업은 되돌릴 수 없습니다."
+		},
+		"bodyDemo": {
+			"other": "편집 {count}개가 삭제되고 샘플 파일은 원래 상태로 돌아갑니다. 이 작업은 되돌릴 수 없습니다."
+		},
+		"confirm": "편집 버리기"
+	},
+	"settings": {
+		"title": "저장소",
+		"source": "원본 언어",
+		"sourceHint": "다른 언어는 이 언어의 플레이스홀더를 기준으로 검사합니다.",
+		"demoHint": "데모는 내장된 샘플 파일을 사용합니다. 내 저장소를 열려면 로그인하세요.",
+		"draftKept": {
+			"other": "전환해도 보내지 않은 편집 {count}개는 {repo}의 초안으로 저장된 채 유지됩니다."
+		}
+	},
+	"toolbar": {
+		"search": "키와 텍스트 검색",
+		"show": "표시",
+		"all": "전체",
+		"missing": "누락",
+		"edited": "편집됨",
+		"next": "다음",
+		"nextMissing": "다음 누락",
+		"nextTitle": "번역되지 않은 다음 칸으로 이동(Alt+N)",
+		"addKey": "키 추가",
+		"key": "키",
+		"languages": "표시할 언어",
+		"langMissing": "{lang}: {count}개 누락",
+		"langComplete": "{lang}: 완료",
+		"source": "원본",
+		"missingState": "누락",
+		"complete": "완료",
+		"language": "언어"
+	},
+	"status": {
+		"summary": "{files}에서 {edits}",
+		"edits": {
+			"other": "편집 {count}개"
+		},
+		"files": {
+			"other": "파일 {count}개"
+		},
+		"draft": "이 브라우저에 초안 보관됨",
+		"none": "아직 편집 없음",
+		"keys": "{enter} 다음 행 {shiftEnter} 줄바꿈 {esc} 칸 복원",
+		"review": "검토 후 보내기"
+	},
+	"grid": {
+		"key": "키",
+		"countOf": "{shown} / {total}",
+		"source": "원본",
+		"complete": "완료",
+		"missing": "{count}개 누락",
+		"renamed": "이름 변경됨",
+		"renamedFrom": "{key}에서 이름 변경됨",
+		"new": "새 항목",
+		"restore": "복원",
+		"rename": "이름 변경",
+		"renameKey": "{key} 이름 변경",
+		"delete": "삭제",
+		"deleteKey": "{key} 삭제",
+		"edited": "편집됨",
+		"notTranslatedState": "번역 안 됨",
+		"fixed": "텍스트가 아닙니다. 파일에서 편집하세요",
+		"cell": "{key}의 {lang}({code})",
+		"optionalPlural": "선택적 복수형",
+		"missingInSource": "원본에 없음",
+		"notTranslated": "번역 안 됨",
+		"missingPlaceholders": "{placeholders} 누락",
+		"extraPlaceholders": "원본에 없음: {placeholders}",
+		"showing": "키 {total}개 중 {shown}개 표시 중…"
+	},
+	"key": {
+		"add": "키 추가",
+		"renameTitle": "키 이름 변경",
+		"key": "키",
+		"hint": "점으로 그룹을 만듭니다. 중첩 객체를 사용하는 파일에는 중첩 항목이, 평면 파일에는 점이 포함된 키가 그대로 들어갑니다.",
+		"renameHint": "모든 언어 파일에서 키 이름이 변경됩니다. 이전 키를 사용하는 코드는 수정해야 합니다.",
+		"text": "{lang} 텍스트",
+		"submitAdd": "키 추가",
+		"submitRename": "이름 변경",
+		"enter": "키를 입력하세요.",
+		"spaces": "키에는 공백을 넣을 수 없습니다.",
+		"emptySegment": "점은 경로 구간을 구분합니다. 구간은 비어 있을 수 없습니다.",
+		"exists": "이미 있는 키입니다.",
+		"conflict": "“{key}”와 충돌합니다. 키는 문자열이면서 동시에 그룹일 수 없습니다."
+	},
+	"lang": {
+		"title": "언어 추가",
+		"code": "언어 코드",
+		"enter": "언어 코드를 입력하세요.",
+		"pattern": "de, pt-BR, zh-Hant 같은 코드를 사용하세요.",
+		"exists": "이미 있는 언어입니다.",
+		"creates": "변경 사항을 보낼 때 {file} 파일을 만듭니다.",
+		"submit": "언어 추가"
+	},
+	"review": {
+		"title": "변경 사항 검토",
+		"nothing": "보낼 내용이 없습니다. 그리드에서 편집한 내용이 여기에 표시됩니다.",
+		"summary": "요약",
+		"files": "파일",
+		"added": "추가됨",
+		"changed": "변경됨",
+		"removed": "삭제됨",
+		"issues": "플레이스홀더 문제",
+		"newFile": "새 파일",
+		"changes": {
+			"other": "변경 {count}개"
+		},
+		"download": "변경 사항이 반영된 {file} 다운로드",
+		"before": "변경 전:",
+		"after": "변경 후:",
+		"renamedTo": "{key}(으)로 이름 변경됨",
+		"removedValue": "삭제됨",
+		"renamedFrom": "{key}에서 이름 변경됨",
+		"undoRename": "{key} 이름 변경 취소",
+		"undoChange": "{key}에 대한 이 변경 취소",
+		"sendTo": "{repo}(으)로 보내기",
+		"pr": "풀 리퀘스트 열기",
+		"prHint": "검토를 위해 {branch}에서 새 브랜치를 만듭니다.",
+		"prForkHint": "내 포크에 브랜치를 만들고, 풀 리퀘스트는 {repo}(으)로 보냅니다.",
+		"commit": "{branch}에 커밋",
+		"commitHint": "브랜치에 바로 반영합니다. 관리자용입니다.",
+		"commitNeeds": "저장소에 대한 쓰기 권한이 필요합니다.",
+		"prTitle": "풀 리퀘스트 제목",
+		"commitMessage": "커밋 메시지",
+		"note": "검토자에게 남길 메모",
+		"declaration": "신고",
+		"declPr": "{repo}의 {langs}에 대한 {changes}. {branch} 브랜치로 풀 리퀘스트를 엽니다.",
+		"declPrIssues": "{repo}의 {langs}에 대한 {changes}({issues} 포함). {branch} 브랜치로 풀 리퀘스트를 엽니다.",
+		"declCommit": "{repo}의 {langs}에 대한 {changes}. {branch} 브랜치에 바로 커밋합니다.",
+		"declCommitIssues": "{repo}의 {langs}에 대한 {changes}({issues} 포함). {branch} 브랜치에 바로 커밋합니다.",
+		"issueCount": {
+			"other": "플레이스홀더 문제 {count}개"
+		},
+		"demoNote": "데모: 이 탭 밖으로는 아무것도 나가지 않습니다.",
+		"sender": "보내는 사람",
+		"demoVisitor": "데모 방문자",
+		"you": "나",
+		"sending": "보내는 중…",
+		"openPr": "풀 리퀘스트 열기"
+	},
+	"errors": {
+		"invalidJson": "{file}은(는) 올바른 JSON이 아닙니다({detail}). 먼저 저장소에서 수정하세요.",
+		"notObject": "{file}에는 JSON 객체가 있어야 합니다. 먼저 저장소에서 수정하세요.",
+		"duplicate": "{file}에 {key}이(가) 중첩 형태와 점이 포함된 키 형태로 두 번 정의되어 있습니다. 먼저 저장소에서 수정하세요.",
+		"token": "GitHub가 토큰을 거부했습니다. 다시 로그인하세요.",
+		"rateLimit": "GitHub 요청 한도에 도달했습니다. 몇 분 기다린 뒤 다시 시도하세요.",
+		"folderNotFound": "폴더 또는 브랜치를 찾을 수 없습니다. 두 이름을 모두 확인하세요.",
+		"branchNotFound": "브랜치를 찾을 수 없습니다. 이름을 확인하세요.",
+		"repoNotFound": "저장소를 찾을 수 없습니다. 소유자/이름과 브랜치를 확인하고, 로그인한 GitHub 계정(또는 토큰)이 이 저장소를 볼 수 있는지 확인하세요.",
+		"conflict": "보내는 동안 다른 사람이 브랜치를 변경했습니다. 새로고침해 최신 파일을 받은 뒤 다시 보내세요. 편집은 초안으로 보관됩니다.",
+		"status": "GitHub가 {status}을(를) 반환했습니다.",
+		"statusMessage": "GitHub가 {status}을(를) 반환했습니다: {message}.",
+		"notFolder": "{dir}은(는) 폴더가 아니라 파일입니다.",
+		"stale": "불러온 뒤 {branch} 브랜치에서 {files}이(가) 변경되었습니다. 새로고침해 최신 버전을 받으세요. 편집은 초안으로 보관됩니다."
+	}
+}

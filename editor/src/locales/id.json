@@ -1,0 +1,280 @@
+{
+	"app": {
+		"title": "Editor Whisper i18n",
+		"mark": "editor"
+	},
+	"common": {
+		"cancel": "Batal",
+		"close": "Tutup",
+		"dismiss": "Abaikan",
+		"keepEditing": "Lanjut mengedit",
+		"optional": "opsional",
+		"undo": "Urungkan",
+		"openDemo": "Buka demo",
+		"exitDemo": "Keluar dari demo",
+		"signOut": "Keluar",
+		"discard": "Buang"
+	},
+	"language": {
+		"label": "Bahasa antarmuka",
+		"automatic": "Otomatis ({name})"
+	},
+	"bar": {
+		"change": "Ganti repositori, branch, atau folder",
+		"where": "di branch {branch}, folder {dir}",
+		"in": "di {dir}",
+		"demoSettings": "Pengaturan demo",
+		"sample": "Berkas contoh",
+		"demo": "Demo"
+	},
+	"signIn": {
+		"headline": "Terjemahkan aplikasi tanpa menyentuh JSON.",
+		"intro": "Buka berkas bahasa dari repositori GitHub mana pun yang menggunakan {library}, isi yang masih kurang, lalu kirim kembali sebagai pull request. Semuanya berjalan di tab ini; tidak ada server.",
+		"example": "Contoh: satu baris per kunci, satu kotak per bahasa",
+		"yourEdit": "suntingan Anda",
+		"stillMissing": "masih kosong",
+		"title": "Masuk dengan GitHub",
+		"why": "Diperlukan untuk membaca berkas dan membuka pull request.",
+		"enterCode": "Masukkan kode ini di GitHub, lalu kembali ke sini.",
+		"code": "Kode perangkat",
+		"copy": "Salin kode",
+		"copied": "Tersalin",
+		"openDevice": "Buka github.com/login/device",
+		"waiting": "Menunggu persetujuan",
+		"continue": "Lanjutkan dengan GitHub",
+		"scope": "GitHub meminta Anda mengizinkan akses ke repositori publik dan privat Anda (aplikasi OAuth tidak bisa dibatasi ke satu repositori). Untuk akses ke satu repositori saja, gunakan token fine-grained.",
+		"useToken": "Gunakan token akses pribadi",
+		"token": "Token akses pribadi",
+		"tokenHint": "{link} yang dibatasi ke repositori ini, dengan {contents} dan {pulls} diatur ke baca dan tulis. Cara ini bekerja untuk repositori privat dan memberi akses paling sedikit.",
+		"createToken": "Buat token fine-grained",
+		"checking": "Memeriksa…",
+		"withToken": "Masuk dengan token",
+		"pasteFirst": "Tempel token terlebih dahulu.",
+		"tokenRejected": "GitHub tidak menerima token itu. Pastikan token disalin utuh dan belum kedaluwarsa.",
+		"lookingTitle": "Hanya ingin melihat?",
+		"lookingHint": "Coba editor dengan berkas contoh. Tidak ada yang dikirim ke mana pun.",
+		"privacy": "Token Anda tetap di tab browser ini (session storage), hanya dikirim ke api.github.com, dan dilupakan saat tab ditutup."
+	},
+	"auth": {
+		"service": "Layanan masuk mengembalikan {status}.",
+		"notConfigured": "Masuk dengan GitHub belum dikonfigurasi untuk salinan editor ini. Gunakan token.",
+		"expired": "Kode sudah kedaluwarsa. Mulai lagi.",
+		"profile": "GitHub menyetujui proses masuk, tetapi profil Anda gagal dimuat: {error} Coba lagi.",
+		"declined": "Proses masuk ditolak di GitHub."
+	},
+	"connect": {
+		"title": "Buka berkas bahasa",
+		"hint": "Arahkan editor ke folder yang berisi satu berkas {ext} untuk setiap bahasa.",
+		"tour": "Ingin tur singkat dulu? {link}.",
+		"repo": "Repositori",
+		"repoPlaceholder": "pemilik/repositori",
+		"repoHint": "URL GitHub juga bisa.",
+		"repoSuggest": "Repositori Anda disarankan saat Anda mengetik. Repositori publik atau URL GitHub apa pun juga bisa.",
+		"branch": "Branch",
+		"branchPlaceholder": "branch bawaan",
+		"folder": "Folder bahasa",
+		"load": "Muat berkas",
+		"loading": "Memuat…",
+		"openThese": "Buka berkas ini",
+		"badRepo": "Gunakan format pemilik/repositori, misalnya {example}."
+	},
+	"loading": {
+		"demo": "Membuka berkas contoh…",
+		"repo": "Membaca {dir} dari {repo}…",
+		"repoBranch": "Membaca {dir} dari {repo} di branch {branch}…"
+	},
+	"notes": {
+		"restored": {
+			"other": "Memulihkan {count} suntingan yang belum dikirim dari kunjungan terakhir Anda."
+		},
+		"lost": "Berkas di GitHub berubah sejak kunjungan terakhir Anda. Tidak dipulihkan: {items}.",
+		"lostRename": "ganti nama {from} → {to}",
+		"lostNewKey": "kunci baru {key}",
+		"andMore": "{list} dan {count} lainnya",
+		"skipped": "Dilewati: {files}. Nama berkas bahasa harus berupa kode bahasa, seperti fr.json atau pt-BR.json.",
+		"noFiles": "Tidak ada berkas bahasa (seperti en.json atau pt-BR.json) di {dir} pada branch {branch}.",
+		"sessionExpired": "Sesi GitHub Anda kedaluwarsa. Silakan masuk lagi.",
+		"discarded": "Suntingan dibuang.",
+		"nothingMissing": "Tidak ada yang kosong di {langs}.",
+		"langAdded": "{lang} ditambahkan. Berkasnya dibuat saat Anda mengirim.",
+		"demoPr": {
+			"other": "Demo: ini akan membuka pull request dengan {count} perubahan. Tidak ada yang dikirim."
+		},
+		"demoCommit": {
+			"other": "Demo: ini akan meng-commit {count} perubahan. Tidak ada yang dikirim."
+		},
+		"prOpened": "Pull request #{number} dibuka.",
+		"viewOnGitHub": "Lihat di GitHub",
+		"committed": "Di-commit ke branch {branch}."
+	},
+	"empty": {
+		"noStrings": "Berkas ini belum berisi teks.",
+		"addFirst": "Tambahkan kunci pertama beserta teks {lang}.",
+		"addKey": "Tambah kunci",
+		"noMatch": "Tidak ada yang cocok dengan “{query}”.",
+		"noneMissing": "Tidak ada yang kosong di bahasa yang ditampilkan.",
+		"noEdits": "Belum ada suntingan.",
+		"showAll": "Tampilkan semua kunci"
+	},
+	"discard": {
+		"title": "Buang semua suntingan?",
+		"body": {
+			"other": "{count} suntingan akan dibuang dan berkas kembali seperti yang ada di branch {branch}. Tindakan ini tidak dapat diurungkan."
+		},
+		"bodyDemo": {
+			"other": "{count} suntingan akan dibuang dan berkas contoh kembali seperti semula. Tindakan ini tidak dapat diurungkan."
+		},
+		"confirm": "Buang suntingan"
+	},
+	"settings": {
+		"title": "Repositori",
+		"source": "Bahasa sumber",
+		"sourceHint": "Bahasa lain diperiksa terhadap placeholder bahasa ini.",
+		"demoHint": "Demo menggunakan berkas contoh bawaan. Masuk untuk membuka repositori Anda sendiri.",
+		"draftKept": {
+			"other": "{count} suntingan Anda yang belum dikirim tetap tersimpan sebagai draf untuk {repo} jika Anda beralih."
+		}
+	},
+	"toolbar": {
+		"search": "Cari kunci dan teks",
+		"show": "Tampilkan",
+		"all": "Semua",
+		"missing": "Kosong",
+		"edited": "Disunting",
+		"next": "Berikutnya",
+		"nextMissing": "Kosong berikutnya",
+		"nextTitle": "Lompat ke kotak berikutnya yang belum diterjemahkan (Alt+N)",
+		"addKey": "Tambah kunci",
+		"key": "Kunci",
+		"languages": "Bahasa yang ditampilkan",
+		"langMissing": "{lang}: {count} kosong",
+		"langComplete": "{lang}: lengkap",
+		"source": "sumber",
+		"missingState": "kosong",
+		"complete": "lengkap",
+		"language": "Bahasa"
+	},
+	"status": {
+		"summary": "{edits} di {files}",
+		"edits": {
+			"other": "{count} suntingan"
+		},
+		"files": {
+			"other": "{count} berkas"
+		},
+		"draft": "draf tersimpan di browser ini",
+		"none": "Belum ada suntingan",
+		"keys": "{enter} baris berikutnya {shiftEnter} baris baru {esc} pulihkan kotak",
+		"review": "Tinjau & kirim"
+	},
+	"grid": {
+		"key": "Kunci",
+		"countOf": "{shown} dari {total}",
+		"source": "sumber",
+		"complete": "lengkap",
+		"missing": "{count} kosong",
+		"renamed": "diganti nama",
+		"renamedFrom": "Diganti nama dari {key}",
+		"new": "baru",
+		"restore": "Pulihkan",
+		"rename": "Ganti nama",
+		"renameKey": "Ganti nama {key}",
+		"delete": "Hapus",
+		"deleteKey": "Hapus {key}",
+		"edited": "disunting",
+		"notTranslatedState": "belum diterjemahkan",
+		"fixed": "Bukan teks; sunting langsung di berkas",
+		"cell": "{lang} ({code}) untuk {key}",
+		"optionalPlural": "Bentuk jamak opsional",
+		"missingInSource": "Tidak ada di bahasa sumber",
+		"notTranslated": "Belum diterjemahkan",
+		"missingPlaceholders": "Kurang {placeholders}",
+		"extraPlaceholders": "Tidak ada di sumber: {placeholders}",
+		"showing": "Menampilkan {shown} dari {total} kunci…"
+	},
+	"key": {
+		"add": "Tambah kunci",
+		"renameTitle": "Ganti nama kunci",
+		"key": "Kunci",
+		"hint": "Titik membentuk grup. Berkas yang memakai objek bersarang mendapat entri bersarang; berkas datar mempertahankan kunci bertitik.",
+		"renameHint": "Kunci diganti namanya di setiap berkas bahasa. Kode yang memakai kunci lama perlu diperbarui.",
+		"text": "Teks {lang}",
+		"submitAdd": "Tambah kunci",
+		"submitRename": "Ganti nama",
+		"enter": "Masukkan kunci.",
+		"spaces": "Kunci tidak boleh berisi spasi.",
+		"emptySegment": "Titik memisahkan segmen jalur; segmen tidak boleh kosong.",
+		"exists": "Kunci itu sudah ada.",
+		"conflict": "Bentrok dengan “{key}”: kunci tidak bisa sekaligus menjadi teks dan grup."
+	},
+	"lang": {
+		"title": "Tambah bahasa",
+		"code": "Kode bahasa",
+		"enter": "Masukkan kode bahasa.",
+		"pattern": "Gunakan kode seperti de, pt-BR, atau zh-Hant.",
+		"exists": "Bahasa itu sudah ada.",
+		"creates": "Membuat {file} saat Anda mengirim perubahan.",
+		"submit": "Tambah bahasa"
+	},
+	"review": {
+		"title": "Tinjau perubahan",
+		"nothing": "Tidak ada yang perlu dikirim. Suntingan yang Anda buat di tabel muncul di sini.",
+		"summary": "Ringkasan",
+		"files": "Berkas",
+		"added": "Ditambahkan",
+		"changed": "Diubah",
+		"removed": "Dihapus",
+		"issues": "Masalah placeholder",
+		"newFile": "berkas baru",
+		"changes": {
+			"other": "{count} perubahan"
+		},
+		"download": "Unduh {file} dengan perubahan Anda",
+		"before": "Sebelum:",
+		"after": "Sesudah:",
+		"renamedTo": "diganti nama menjadi {key}",
+		"removedValue": "dihapus",
+		"renamedFrom": "diganti nama dari {key}",
+		"undoRename": "Urungkan penggantian nama {key}",
+		"undoChange": "Urungkan perubahan ini pada {key}",
+		"sendTo": "Kirim ke {repo}",
+		"pr": "Buka pull request",
+		"prHint": "Branch baru dari {branch}, untuk ditinjau.",
+		"prForkHint": "Fork Anda mendapat branch; pull request dikirim ke {repo}.",
+		"commit": "Commit ke {branch}",
+		"commitHint": "Langsung ke branch. Untuk maintainer.",
+		"commitNeeds": "Memerlukan akses tulis ke repositori.",
+		"prTitle": "Judul pull request",
+		"commitMessage": "Pesan commit",
+		"note": "Catatan untuk peninjau",
+		"declaration": "Pernyataan",
+		"declPr": "{changes} pada {langs} di {repo}, sebagai pull request ke {branch}.",
+		"declPrIssues": "{changes} pada {langs} di {repo}, sebagai pull request ke {branch}, dengan {issues}.",
+		"declCommit": "{changes} pada {langs} di {repo}, di-commit langsung ke {branch}.",
+		"declCommitIssues": "{changes} pada {langs} di {repo}, di-commit langsung ke {branch}, dengan {issues}.",
+		"issueCount": {
+			"other": "{count} masalah placeholder"
+		},
+		"demoNote": "Demo: tidak ada yang keluar dari tab ini.",
+		"sender": "Pengirim",
+		"demoVisitor": "pengunjung demo",
+		"you": "Anda",
+		"sending": "Mengirim…",
+		"openPr": "Buka pull request"
+	},
+	"errors": {
+		"invalidJson": "{file} bukan JSON yang valid ({detail}). Perbaiki dulu di repositori.",
+		"notObject": "{file} harus berisi objek JSON. Perbaiki dulu di repositori.",
+		"duplicate": "{file} mendefinisikan {key} dua kali, sekali bersarang dan sekali sebagai kunci bertitik. Perbaiki dulu di repositori.",
+		"token": "GitHub menolak token. Silakan masuk lagi.",
+		"rateLimit": "Batas permintaan GitHub tercapai. Tunggu beberapa menit lalu coba lagi.",
+		"folderNotFound": "Folder atau branch itu tidak ditemukan. Periksa kedua nama.",
+		"branchNotFound": "Branch itu tidak ditemukan. Periksa namanya.",
+		"repoNotFound": "Repositori tidak ditemukan. Periksa pemilik/nama dan branch, serta pastikan akun GitHub yang Anda gunakan untuk masuk (atau token Anda) dapat melihat repositori ini.",
+		"conflict": "Orang lain mengubah branch saat Anda mengirim. Muat ulang untuk mendapatkan berkas terbaru, lalu kirim lagi; suntingan Anda tetap tersimpan sebagai draf.",
+		"status": "GitHub mengembalikan {status}.",
+		"statusMessage": "GitHub mengembalikan {status}: {message}.",
+		"notFolder": "{dir} adalah berkas, bukan folder.",
+		"stale": "{files} berubah di branch {branch} sejak Anda memuatnya. Muat ulang untuk mendapatkan versi terbaru; suntingan Anda tetap tersimpan sebagai draf."
+	}
+}

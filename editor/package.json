@@ -7,9 +7,12 @@
 		"dev": "vite",
 		"build": "vite build",
 		"preview": "vite preview",
-		"test": "node --conditions=browser --test \"test/*.test.js\"",
+		"test": "node --conditions=browser --import ./test/setup.js --test \"test/*.test.js\"",
 		"check": "svelte-check --tsconfig ./jsconfig.json --fail-on-warnings",
 		"check:watch": "svelte-check --tsconfig ./jsconfig.json --watch"
+	},
+	"dependencies": {
+		"whisper-i18n": "file:.."
 	},
 	"devDependencies": {
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",

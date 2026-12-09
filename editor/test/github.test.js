@@ -1,6 +1,6 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { api, listLocaleFiles, readFile, submit } from '../src/lib/github.js';
+import { api, listLocaleFiles, listUserRepos, readFile, submit } from '../src/lib/github.js';
 import { makeDoc, LocaleDoc } from './helpers.js';
 
 // A fake GitHub API: routes are "METHOD /path" -> handler(body) returning [status, json or bytes].
@@ -149,4 +149,25 @@ test('a file with a byte order mark is read, edited and sent back with it, every
 	const sent = calls.find((c) => c.path === '/repos/o/app/git/trees')?.body.tree[0].content;
 	const expected = new TextEncoder().encode(original.replace('"Ah"', '"Ahh"'));
 	assert.deepEqual([...new TextEncoder().encode(sent)], [...expected]);
+});
+
+test('the account’s repositories are listed by last push, up to three pages, and asked for once per token', async () => {
+	const page = (n, count) => Array.from({ length: count }, (_, i) => ({ full_name: `me/repo-${n}-${i}` }));
+	routes['GET /user/repos'] = () => {
+		const n = Number(new URL('https://x' + calls.at(-1).path).searchParams.get('page'));
+		return [200, n === 1 ? page(1, 100) : page(2, 3)];
+	};
+	const names = await listUserRepos('token-a');
+	assert.equal(names.length, 103);
+	assert.equal(names[0], 'me/repo-1-0');
+	assert.match(calls[0].path, /sort=pushed/);
+	assert.equal(calls.length, 2);
+	await listUserRepos('token-a');
+	assert.equal(calls.length, 2, 'cached for the token');
+
+	// A failure gives no suggestions, and the next call asks again.
+	routes['GET /user/repos'] = () => [500, { message: 'down' }];
+	assert.deepEqual(await listUserRepos('token-b'), []);
+	routes['GET /user/repos'] = () => [200, page(1, 1)];
+	assert.deepEqual(await listUserRepos('token-b'), ['me/repo-1-0']);
 });

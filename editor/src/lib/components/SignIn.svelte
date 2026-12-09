@@ -1,7 +1,10 @@
 <script>
 	import { tick } from 'svelte';
 	import { oauthAvailable, startDeviceFlow, finishSignIn, PAT_URL } from '../auth.js';
+	import { t } from 'whisper-i18n/svelte';
 	import Icon from './Icon.svelte';
+	import { languageName } from '../lang.js';
+	import { split } from '../i18n.js';
 
 	/** @type {{ ondemo: () => void }} */
 	let { ondemo } = $props();
@@ -52,14 +55,14 @@
 	/** @param {SubmitEvent} e */
 	async function useToken(e) {
 		e.preventDefault();
-		if (!token.trim()) return (error = 'Paste a token first.');
+		if (!token.trim()) return (error = t('signIn.pasteFirst'));
 		error = '';
 		busy = true;
 		try {
 			await finishSignIn(token);
 			token = '';
 		} catch (err) {
-			error = err.status === 401 ? 'GitHub did not accept that token. Check it was copied in full and has not expired.' : err.message;
+			error = err.status === 401 ? t('signIn.tokenRejected') : err.message;
 		} finally {
 			busy = false;
 		}
@@ -78,44 +81,49 @@
 
 <div class="page">
 	<section class="intro">
-		<h1>Translate a Svelte app without touching JSON.</h1>
+		<h1>{t('signIn.headline')}</h1>
 		<p>
-			Open the locale files of any GitHub repository that uses
-			<a href="https://github.com/Shilo/whisper-i18n" target="_blank" rel="noopener noreferrer">Whisper i18n</a>, fill
-			in what is missing, and send it back as a pull request. Everything runs in this tab; there is no server.
+			{#each split(t('signIn.intro')) as part, i (i)}{#if i % 2}<a
+						href="https://github.com/Shilo/whisper-i18n"
+						target="_blank"
+						rel="noopener noreferrer">Whisper i18n</a
+					>{:else}{part}{/if}{/each}
 		</p>
-		<figure class="specimen" aria-label="Example: one row per key, one box per language">
-			<div class="s-row s-head"><span>Key</span><span><b>en</b> English</span><span><b>fr</b> French</span></div>
+		<!-- Sample data, like the demo's files: it stays as it is in every interface language. -->
+		<figure class="specimen" aria-label={t('signIn.example')}>
+			<div class="s-row s-head">
+				<span>{t('grid.key')}</span><span><b>en</b> {languageName('en')}</span><span><b>fr</b> {languageName('fr')}</span>
+			</div>
 			<div class="s-row"><code><i>nav.</i>home</code><span>Home</span><span>Accueil</span></div>
 			<div class="s-row"><code>greeting</code><span>Hi, {'{name}'}</span><span class="s-edit">Salut, {'{name}'}</span></div>
-			<div class="s-row"><code><i>nav.</i>help</code><span>Help</span><span class="s-miss">Not translated</span></div>
+			<div class="s-row"><code><i>nav.</i>help</code><span>Help</span><span class="s-miss">{t('grid.notTranslated')}</span></div>
 			<figcaption class="hint">
-				<span class="m-edit" aria-hidden="true"></span> your edit
-				<span class="m-miss" aria-hidden="true"></span> still missing
+				<span class="m-edit" aria-hidden="true"></span> {t('signIn.yourEdit')}
+				<span class="m-miss" aria-hidden="true"></span> {t('signIn.stillMissing')}
 			</figcaption>
 		</figure>
 	</section>
 
 	<section class="form" aria-labelledby="signin-title">
 		<header>
-			<h2 id="signin-title">Sign in with GitHub</h2>
-			<p class="hint">Needed to read the files and open a pull request.</p>
+			<h2 id="signin-title">{t('signIn.title')}</h2>
+			<p class="hint">{t('signIn.why')}</p>
 		</header>
 
 		{#if device}
 			<div class="block device">
-				<p>Enter this code on GitHub, then come back here.</p>
+				<p>{t('signIn.enterCode')}</p>
 				<div class="code">
-					<output aria-label="Device code">{device.userCode}</output>
-					<button class="btn icon" onclick={copyCode} aria-label={copied ? 'Copied' : 'Copy code'}>
+					<output aria-label={t('signIn.code')}>{device.userCode}</output>
+					<button class="btn icon" onclick={copyCode} aria-label={copied ? t('signIn.copied') : t('signIn.copy')}>
 						<Icon name={copied ? 'check' : 'copy'} />
 					</button>
 				</div>
 				<a class="btn solid wide" href={device.verificationUri} target="_blank" rel="noopener noreferrer" bind:this={deviceLink}>
-					Open github.com/login/device <Icon name="external" size={16} />
+					{t('signIn.openDevice')} <Icon name="external" size={16} />
 				</a>
-				<p class="waiting" aria-live="polite"><span class="pulse" aria-hidden="true"></span>Waiting for approval</p>
-				<button class="btn quiet" onclick={cancel}>Cancel</button>
+				<p class="waiting" aria-live="polite"><span class="pulse" aria-hidden="true"></span>{t('signIn.waiting')}</p>
+				<button class="btn quiet" onclick={cancel}>{t('common.cancel')}</button>
 			</div>
 		{:else}
 			{#if oauthAvailable}
@@ -126,14 +134,11 @@
 								d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
 							/></svg
 						>
-						Continue with GitHub
+						{t('signIn.continue')}
 					</button>
-					<p id="scope-hint" class="hint">
-						GitHub asks you to allow access to your public and private repositories (OAuth apps cannot be limited to one).
-						For access to a single repository, use a fine-grained token instead.
-					</p>
+					<p id="scope-hint" class="hint">{t('signIn.scope')}</p>
 					{#if !showToken}
-						<button class="btn quiet" onclick={() => (showToken = true)}>Use a personal access token instead</button>
+						<button class="btn quiet" onclick={() => (showToken = true)}>{t('signIn.useToken')}</button>
 					{/if}
 				</div>
 			{/if}
@@ -141,7 +146,7 @@
 			{#if showToken}
 				<form class="block" onsubmit={useToken}>
 					<div class="field">
-						<label class="caption" for="token">Personal access token</label>
+						<label class="caption" for="token">{t('signIn.token')}</label>
 						<input
 							id="token"
 							class="input mono"
@@ -152,13 +157,16 @@
 							bind:value={token}
 							data-focus
 						/>
+						<!-- Contents and Pull requests are the permissions as GitHub names them, in English. -->
 						<p class="hint">
-							<a href={PAT_URL} target="_blank" rel="noopener noreferrer">Create a fine-grained token</a> limited to the
-							repository, with <strong>Contents</strong> and <strong>Pull requests</strong> set to read and write. It works for
-							private repositories and grants the least access.
+							{#each split(t('signIn.tokenHint')) as part, i (i)}{#if part === 'link' && i % 2}<a
+										href={PAT_URL}
+										target="_blank"
+										rel="noopener noreferrer">{t('signIn.createToken')}</a
+									>{:else if i % 2}<strong>{part === 'contents' ? 'Contents' : 'Pull requests'}</strong>{:else}{part}{/if}{/each}
 						</p>
 					</div>
-					<button class="btn solid wide" disabled={busy}>{busy ? 'Checking…' : 'Sign in with token'}</button>
+					<button class="btn solid wide" disabled={busy}>{busy ? t('signIn.checking') : t('signIn.withToken')}</button>
 				</form>
 			{/if}
 		{/if}
@@ -167,16 +175,13 @@
 
 		<div class="block demo">
 			<div>
-				<h3>Just looking?</h3>
-				<p class="hint">Try the editor on sample files. Nothing is sent anywhere.</p>
+				<h3>{t('signIn.lookingTitle')}</h3>
+				<p class="hint">{t('signIn.lookingHint')}</p>
 			</div>
-			<button class="btn" onclick={ondemo}>Open the demo</button>
+			<button class="btn" onclick={ondemo}>{t('common.openDemo')}</button>
 		</div>
 
-		<footer class="hint">
-			Your token stays in this browser tab (session storage), is sent only to api.github.com, and is forgotten when the tab
-			closes.
-		</footer>
+		<footer class="hint">{t('signIn.privacy')}</footer>
 	</section>
 </div>
 

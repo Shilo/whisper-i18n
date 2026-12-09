@@ -1,0 +1,280 @@
+{
+	"app": {
+		"title": "Whisper i18n 编辑器",
+		"mark": "编辑器"
+	},
+	"common": {
+		"cancel": "取消",
+		"close": "关闭",
+		"dismiss": "关闭",
+		"keepEditing": "继续编辑",
+		"optional": "可选",
+		"undo": "撤销",
+		"openDemo": "打开演示",
+		"exitDemo": "退出演示",
+		"signOut": "退出登录",
+		"discard": "丢弃"
+	},
+	"language": {
+		"label": "界面语言",
+		"automatic": "自动（{name}）"
+	},
+	"bar": {
+		"change": "更改仓库、分支或文件夹",
+		"where": "{branch} 分支上的 {dir}",
+		"in": "{dir}",
+		"demoSettings": "演示设置",
+		"sample": "示例文件",
+		"demo": "演示"
+	},
+	"signIn": {
+		"headline": "无需接触 JSON 即可翻译应用。",
+		"intro": "打开任何使用 {library} 的 GitHub 仓库中的语言文件，补全缺失的翻译，再以拉取请求的形式提交回去。一切都在此标签页中运行，没有服务器。",
+		"example": "示例：每个键一行，每种语言一个输入框",
+		"yourEdit": "你的编辑",
+		"stillMissing": "仍缺失",
+		"title": "使用 GitHub 登录",
+		"why": "读取文件和创建拉取请求时需要。",
+		"enterCode": "在 GitHub 上输入此代码，然后回到这里。",
+		"code": "设备代码",
+		"copy": "复制代码",
+		"copied": "已复制",
+		"openDevice": "打开 github.com/login/device",
+		"waiting": "正在等待授权",
+		"continue": "通过 GitHub 继续",
+		"scope": "GitHub 会请求你授权访问所有公开和私有仓库（OAuth 应用无法限定到单个仓库）。如果只想授权单个仓库，请改用细粒度令牌。",
+		"useToken": "改用个人访问令牌",
+		"token": "个人访问令牌",
+		"tokenHint": "{link}，将其限定到该仓库，并把 {contents} 和 {pulls} 设为读写。它适用于私有仓库，且授予的权限最少。",
+		"createToken": "创建细粒度令牌",
+		"checking": "正在检查…",
+		"withToken": "使用令牌登录",
+		"pasteFirst": "请先粘贴令牌。",
+		"tokenRejected": "GitHub 未接受该令牌。请检查是否完整复制，以及是否已过期。",
+		"lookingTitle": "只是看看？",
+		"lookingHint": "可以用示例文件试用编辑器，不会发送任何内容。",
+		"privacy": "你的令牌只保存在此浏览器标签页中（会话存储），只发送到 api.github.com，并在标签页关闭时清除。"
+	},
+	"auth": {
+		"service": "登录服务返回了 {status}。",
+		"notConfigured": "此编辑器副本未配置 GitHub 登录。请改用令牌。",
+		"expired": "代码已过期。请重新开始。",
+		"profile": "GitHub 已批准登录，但加载你的个人资料失败：{error} 请重试。",
+		"declined": "已在 GitHub 上拒绝登录。"
+	},
+	"connect": {
+		"title": "打开语言文件",
+		"hint": "指定一个文件夹，其中每种语言对应一个 {ext} 文件。",
+		"tour": "想先快速了解一下？{link}。",
+		"repo": "仓库",
+		"repoPlaceholder": "所有者/仓库",
+		"repoHint": "也可以使用 GitHub URL。",
+		"repoSuggest": "输入时会推荐你的仓库。也可以使用任何公开仓库或 GitHub URL。",
+		"branch": "分支",
+		"branchPlaceholder": "默认分支",
+		"folder": "语言文件夹",
+		"load": "加载文件",
+		"loading": "正在加载…",
+		"openThese": "打开这些文件",
+		"badRepo": "请使用“所有者/仓库”格式，例如 {example}。"
+	},
+	"loading": {
+		"demo": "正在打开示例文件…",
+		"repo": "正在从 {repo} 读取 {dir}…",
+		"repoBranch": "正在从 {repo} 的 {branch} 分支读取 {dir}…"
+	},
+	"notes": {
+		"restored": {
+			"other": "已恢复上次访问时未发送的 {count} 处编辑。"
+		},
+		"lost": "自上次访问以来，GitHub 上的文件已更改。未恢复：{items}。",
+		"lostRename": "重命名 {from} → {to}",
+		"lostNewKey": "新键 {key}",
+		"andMore": "{list} 及另外 {count} 项",
+		"skipped": "已跳过 {files}：语言文件应以语言代码命名，例如 fr.json 或 pt-BR.json。",
+		"noFiles": "{branch} 分支的 {dir} 中没有语言文件（例如 en.json 或 pt-BR.json）。",
+		"sessionExpired": "你的 GitHub 会话已过期。请重新登录。",
+		"discarded": "已丢弃编辑。",
+		"nothingMissing": "{langs} 中没有缺失的翻译。",
+		"langAdded": "已添加 {lang}。其文件将在发送时创建。",
+		"demoPr": {
+			"other": "演示：此操作会创建一个包含 {count} 处更改的拉取请求。未发送任何内容。"
+		},
+		"demoCommit": {
+			"other": "演示：此操作会提交 {count} 处更改。未发送任何内容。"
+		},
+		"prOpened": "已创建拉取请求 #{number}。",
+		"viewOnGitHub": "在 GitHub 上查看",
+		"committed": "已提交到 {branch}。"
+	},
+	"empty": {
+		"noStrings": "这些文件中还没有字符串。",
+		"addFirst": "添加第一个键及其 {lang} 文本。",
+		"addKey": "添加键",
+		"noMatch": "没有与“{query}”匹配的内容。",
+		"noneMissing": "所显示的语言中没有缺失的翻译。",
+		"noEdits": "尚无编辑。",
+		"showAll": "显示所有键"
+	},
+	"discard": {
+		"title": "丢弃所有编辑？",
+		"body": {
+			"other": "{count} 处编辑将被丢弃，文件将恢复为 {branch} 分支上的状态。此操作无法撤销。"
+		},
+		"bodyDemo": {
+			"other": "{count} 处编辑将被丢弃，示例文件将恢复原状。此操作无法撤销。"
+		},
+		"confirm": "丢弃编辑"
+	},
+	"settings": {
+		"title": "仓库",
+		"source": "源语言",
+		"sourceHint": "其他语言会对照它的占位符进行检查。",
+		"demoHint": "演示使用内置的示例文件。登录后可打开你自己的仓库。",
+		"draftKept": {
+			"other": "切换后，你未发送的 {count} 处编辑仍会作为 {repo} 的草稿保留。"
+		}
+	},
+	"toolbar": {
+		"search": "搜索键和文本",
+		"show": "显示",
+		"all": "全部",
+		"missing": "缺失",
+		"edited": "已编辑",
+		"next": "下一个",
+		"nextMissing": "下一个缺失项",
+		"nextTitle": "跳到下一个未翻译的输入框（Alt+N）",
+		"addKey": "添加键",
+		"key": "键",
+		"languages": "显示的语言",
+		"langMissing": "{lang}：缺失 {count} 项",
+		"langComplete": "{lang}：已完成",
+		"source": "源",
+		"missingState": "缺失",
+		"complete": "已完成",
+		"language": "语言"
+	},
+	"status": {
+		"summary": "{files} 中的 {edits}",
+		"edits": {
+			"other": "{count} 处编辑"
+		},
+		"files": {
+			"other": "{count} 个文件"
+		},
+		"draft": "草稿已保存在此浏览器中",
+		"none": "尚无编辑",
+		"keys": "{enter} 下一行 {shiftEnter} 换行 {esc} 还原输入框",
+		"review": "检查并发送"
+	},
+	"grid": {
+		"key": "键",
+		"countOf": "{shown} / {total}",
+		"source": "源",
+		"complete": "已完成",
+		"missing": "缺失 {count} 项",
+		"renamed": "已重命名",
+		"renamedFrom": "由 {key} 重命名",
+		"new": "新增",
+		"restore": "还原",
+		"rename": "重命名",
+		"renameKey": "重命名 {key}",
+		"delete": "删除",
+		"deleteKey": "删除 {key}",
+		"edited": "已编辑",
+		"notTranslatedState": "未翻译",
+		"fixed": "此处不是文本，请在文件中编辑",
+		"cell": "{key} 的 {lang}（{code}）",
+		"optionalPlural": "可选的复数形式",
+		"missingInSource": "源语言中缺失",
+		"notTranslated": "未翻译",
+		"missingPlaceholders": "缺少 {placeholders}",
+		"extraPlaceholders": "源语言中没有：{placeholders}",
+		"showing": "正在显示 {total} 个键中的 {shown} 个…"
+	},
+	"key": {
+		"add": "添加键",
+		"renameTitle": "重命名键",
+		"key": "键",
+		"hint": "用点号分组。使用嵌套对象的文件会得到嵌套条目；扁平文件保留带点号的键。",
+		"renameHint": "该键会在每个语言文件中重命名。使用旧键的代码需要相应更新。",
+		"text": "{lang} 文本",
+		"submitAdd": "添加键",
+		"submitRename": "重命名",
+		"enter": "请输入键。",
+		"spaces": "键不能包含空格。",
+		"emptySegment": "点号用于分隔路径段；路径段不能为空。",
+		"exists": "该键已存在。",
+		"conflict": "与“{key}”冲突：一个键不能既是字符串又是分组。"
+	},
+	"lang": {
+		"title": "添加语言",
+		"code": "语言代码",
+		"enter": "请输入语言代码。",
+		"pattern": "请使用类似 de、pt-BR 或 zh-Hant 的代码。",
+		"exists": "该语言已存在。",
+		"creates": "发送更改时会创建 {file}。",
+		"submit": "添加语言"
+	},
+	"review": {
+		"title": "检查更改",
+		"nothing": "没有要发送的内容。你在表格中所做的编辑会显示在这里。",
+		"summary": "摘要",
+		"files": "文件",
+		"added": "新增",
+		"changed": "更改",
+		"removed": "删除",
+		"issues": "占位符问题",
+		"newFile": "新文件",
+		"changes": {
+			"other": "{count} 处更改"
+		},
+		"download": "下载包含你的更改的 {file}",
+		"before": "之前：",
+		"after": "之后：",
+		"renamedTo": "已重命名为 {key}",
+		"removedValue": "已删除",
+		"renamedFrom": "由 {key} 重命名",
+		"undoRename": "撤销对 {key} 的重命名",
+		"undoChange": "撤销对 {key} 的此项更改",
+		"sendTo": "发送到 {repo}",
+		"pr": "创建拉取请求",
+		"prHint": "从 {branch} 创建新分支，供审查。",
+		"prForkHint": "在你的复刻中创建分支；拉取请求提交到 {repo}。",
+		"commit": "提交到 {branch}",
+		"commitHint": "直接提交到该分支。适用于维护者。",
+		"commitNeeds": "需要该仓库的写入权限。",
+		"prTitle": "拉取请求标题",
+		"commitMessage": "提交信息",
+		"note": "给审查者的备注",
+		"declaration": "申报",
+		"declPr": "{repo} 中 {langs} 的 {changes}，以拉取请求的形式提交到 {branch}。",
+		"declPrIssues": "{repo} 中 {langs} 的 {changes}，以拉取请求的形式提交到 {branch}，含 {issues}。",
+		"declCommit": "{repo} 中 {langs} 的 {changes}，直接提交到 {branch}。",
+		"declCommitIssues": "{repo} 中 {langs} 的 {changes}，直接提交到 {branch}，含 {issues}。",
+		"issueCount": {
+			"other": "{count} 个占位符问题"
+		},
+		"demoNote": "演示：所有内容都不会离开此标签页。",
+		"sender": "寄件人",
+		"demoVisitor": "演示访客",
+		"you": "你",
+		"sending": "正在发送…",
+		"openPr": "创建拉取请求"
+	},
+	"errors": {
+		"invalidJson": "{file} 不是有效的 JSON（{detail}）。请先在仓库中修复。",
+		"notObject": "{file} 必须包含一个 JSON 对象。请先在仓库中修复。",
+		"duplicate": "{file} 定义了两次 {key}：一次为嵌套形式，一次为带点号的键。请先在仓库中修复。",
+		"token": "GitHub 拒绝了该令牌。请重新登录。",
+		"rateLimit": "已达到 GitHub 速率限制。请等待几分钟后重试。",
+		"folderNotFound": "未找到该文件夹或分支。请检查两者的名称。",
+		"branchNotFound": "未找到该分支。请检查其名称。",
+		"repoNotFound": "未找到仓库。请检查所有者/名称和分支，并确认你登录的 GitHub 账号（或你的令牌）可以访问此仓库。",
+		"conflict": "发送期间有其他人更改了该分支。请重新加载以获取最新文件，然后再次发送；你的编辑已保存为草稿。",
+		"status": "GitHub 返回了 {status}。",
+		"statusMessage": "GitHub 返回了 {status}：{message}。",
+		"notFolder": "{dir} 是文件，不是文件夹。",
+		"stale": "自你加载后，{branch} 上的 {files} 已更改。请重新加载以获取最新版本；你的编辑已保存为草稿。"
+	}
+}

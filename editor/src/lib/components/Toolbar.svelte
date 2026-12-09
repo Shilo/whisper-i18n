@@ -1,5 +1,6 @@
 <script>
 	import Icon from './Icon.svelte';
+	import { t } from 'whisper-i18n/svelte';
 	import { languageName } from '../lang.js';
 
 	/**
@@ -22,23 +23,19 @@
 		else if (hidden.length < doc.langs.length - 1) hidden = [...hidden, lang];
 	}
 
-	const filters = /** @type {const} */ ([
-		['all', 'All'],
-		['missing', 'Missing'],
-		['edited', 'Edited']
-	]);
+	const filters = /** @type {const} */ (['all', 'missing', 'edited']);
 </script>
 
 <div class="toolbar">
 	<div class="row">
 		<label class="search">
-			<span class="visually-hidden">Search keys and text</span>
+			<span class="visually-hidden">{t('toolbar.search')}</span>
 			<Icon name="search" size={16} />
 			<input
 				bind:this={searchEl}
 				data-focus
 				type="search"
-				placeholder="Search keys and text"
+				placeholder={t('toolbar.search')}
 				bind:value={query}
 				autocomplete="off"
 				spellcheck="false"
@@ -47,40 +44,40 @@
 		</label>
 
 		<fieldset class="segmented">
-			<legend class="visually-hidden">Show</legend>
-			{#each filters as [value, label] (value)}
+			<legend class="visually-hidden">{t('toolbar.show')}</legend>
+			{#each filters as value (value)}
 				<label>
 					<input type="radio" name="filter" {value} bind:group={filter} />
-					<span>{label}</span>
+					<span>{t(`toolbar.${value}`)}</span>
 				</label>
 			{/each}
 		</fieldset>
 
-		<button class="btn" onclick={onnext} aria-label="Next missing" title="Jump to the next untranslated box (Alt+N)">
-			<Icon name="next" size={16} /> <span>Next<span class="label">&nbsp;missing</span></span>
+		<button class="btn" onclick={onnext} aria-label={t('toolbar.nextMissing')} title={t('toolbar.nextTitle')}>
+			<Icon name="next" size={16} /> <span class="label">{t('toolbar.nextMissing')}</span><span class="short">{t('toolbar.next')}</span>
 		</button>
 
 		<span class="spacer"></span>
 
-		<button class="btn" onclick={onaddkey} aria-label="Add key" title="Add a key"><Icon name="plus" size={16} /> <span class="key-label">Key</span></button>
+		<button class="btn" onclick={onaddkey} aria-label={t('toolbar.addKey')} title={t('toolbar.addKey')}><Icon name="plus" size={16} /> <span class="key-label">{t('toolbar.key')}</span></button>
 	</div>
 
-	<div class="row langs" role="group" aria-label="Languages shown">
+	<div class="row langs" role="group" aria-label={t('toolbar.languages')}>
 		{#each doc.langs as lang (lang)}
 			{@const missing = doc.missingCount(lang)}
 			<button
 				class="chip"
 				aria-pressed={!hidden.includes(lang)}
-				title="{languageName(lang)}: {missing ? `${missing} missing` : 'complete'}"
+				title={missing ? t('toolbar.langMissing', { lang: languageName(lang), count: missing }) : t('toolbar.langComplete', { lang: languageName(lang) })}
 				onclick={() => toggle(lang)}
 			>
 				<span class="code">{lang}</span>
-				{#if lang === doc.source}<span class="src">source</span>{/if}
+				{#if lang === doc.source}<span class="src">{t('toolbar.source')}</span>{/if}
 				{#if missing}<span class="n">{missing}</span>{:else}<span class="ok"><Icon name="check" size={14} /></span>{/if}
-				<span class="visually-hidden">{missing ? 'missing' : 'complete'}</span>
+				<span class="visually-hidden">{missing ? t('toolbar.missingState') : t('toolbar.complete')}</span>
 			</button>
 		{/each}
-		<button class="btn quiet add-lang" onclick={onaddlang}><Icon name="plus" size={16} /> Language</button>
+		<button class="btn quiet add-lang" onclick={onaddlang}><Icon name="plus" size={16} /> {t('toolbar.language')}</button>
 	</div>
 </div>
 
@@ -258,9 +255,15 @@
 			overflow: visible;
 		}
 	}
+	.short {
+		display: none;
+	}
 	@media (max-width: 24.5rem) {
 		.label {
 			display: none;
+		}
+		.short {
+			display: inline;
 		}
 	}
 </style>

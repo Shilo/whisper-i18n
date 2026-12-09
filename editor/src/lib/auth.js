@@ -4,6 +4,7 @@
 
 import { getUser } from './github.js';
 import { setSession } from './session.svelte.js';
+import { t } from 'whisper-i18n/svelte';
 
 const CLIENT_ID = import.meta.env.VITE_GITHUB_CLIENT_ID || '';
 const PROXY = (import.meta.env.VITE_CORS_PROXY_URL || '').replace(/\/$/, '');
@@ -20,7 +21,7 @@ async function post(path, params) {
 		headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
 		body: new URLSearchParams(params)
 	});
-	if (!res.ok) throw new Error(`Sign-in service returned ${res.status}.`);
+	if (!res.ok) throw new Error(t('auth.service', { status: res.status }));
 	return res.json();
 }
 
@@ -30,7 +31,7 @@ async function post(path, params) {
  * @returns {Promise<{ userCode: string, verificationUri: string, done: Promise<void>, cancel: () => void }>}
  */
 export async function startDeviceFlow() {
-	if (!oauthAvailable) throw new Error('GitHub sign-in is not configured for this copy of the editor. Use a token instead.');
+	if (!oauthAvailable) throw new Error(t('auth.notConfigured'));
 	// OAuth Apps cannot be limited to one repository: `repo` is the scope that can read
 	// and write private repositories too. A fine-grained token is the narrower option.
 	const start = await post('/login/device/code', { client_id: CLIENT_ID, scope: 'repo' });
@@ -44,7 +45,7 @@ export async function startDeviceFlow() {
 	const done = new Promise((resolve, reject) => {
 		const poll = async () => {
 			if (cancelled) return;
-			if (Date.now() > expires) return reject(new Error('The code expired. Start again.'));
+			if (Date.now() > expires) return reject(new Error(t('auth.expired')));
 			let r;
 			try {
 				r = await post('/login/oauth/access_token', {
@@ -61,12 +62,12 @@ export async function startDeviceFlow() {
 				// either way: signed in, or a visible error and a fresh start.
 				return finishSignIn(r.access_token).then(
 					() => resolve(),
-					(e) => reject(new Error(`GitHub approved the sign-in, but loading your profile failed: ${e.message} Try again.`))
+					(e) => reject(new Error(t('auth.profile', { error: e.message })))
 				);
 			}
 			if (r?.error === 'slow_down') interval += 5000;
-			else if (r?.error === 'access_denied') return reject(new Error('Sign-in was declined on GitHub.'));
-			else if (r?.error === 'expired_token') return reject(new Error('The code expired. Start again.'));
+			else if (r?.error === 'access_denied') return reject(new Error(t('auth.declined')));
+			else if (r?.error === 'expired_token') return reject(new Error(t('auth.expired')));
 			else if (r?.error && r.error !== 'authorization_pending') return reject(new Error(r.error_description || r.error));
 			timer = window.setTimeout(poll, interval);
 		};

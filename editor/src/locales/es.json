@@ -1,0 +1,300 @@
+{
+	"app": {
+		"title": "Editor de Whisper i18n",
+		"mark": "editor"
+	},
+	"common": {
+		"cancel": "Cancelar",
+		"close": "Cerrar",
+		"dismiss": "Ocultar",
+		"keepEditing": "Seguir editando",
+		"optional": "opcional",
+		"undo": "Deshacer",
+		"openDemo": "Abrir la demo",
+		"exitDemo": "Salir de la demo",
+		"signOut": "Cerrar sesión",
+		"discard": "Descartar"
+	},
+	"language": {
+		"label": "Idioma de la interfaz",
+		"automatic": "Automático ({name})"
+	},
+	"bar": {
+		"change": "Cambiar repositorio, rama o carpeta",
+		"where": "en {branch}, en {dir}",
+		"in": "en {dir}",
+		"demoSettings": "Ajustes de la demo",
+		"sample": "Archivos de ejemplo",
+		"demo": "Demo"
+	},
+	"signIn": {
+		"headline": "Traduce una app sin tocar JSON.",
+		"intro": "Abre los archivos de idioma de cualquier repositorio de GitHub que use {library}, completa lo que falta y envíalo de vuelta como pull request. Todo se ejecuta en esta pestaña; no hay servidor.",
+		"example": "Ejemplo: una fila por clave, un campo por idioma",
+		"yourEdit": "tu cambio",
+		"stillMissing": "aún falta",
+		"title": "Iniciar sesión con GitHub",
+		"why": "Necesario para leer los archivos y abrir un pull request.",
+		"enterCode": "Introduce este código en GitHub y luego vuelve aquí.",
+		"code": "Código de dispositivo",
+		"copy": "Copiar código",
+		"copied": "Copiado",
+		"openDevice": "Abrir github.com/login/device",
+		"waiting": "Esperando la aprobación",
+		"continue": "Continuar con GitHub",
+		"scope": "GitHub te pide permitir el acceso a tus repositorios públicos y privados (las apps OAuth no se pueden limitar a uno). Para acceder a un solo repositorio, usa en su lugar un token específico (fine-grained).",
+		"useToken": "Usar un token de acceso personal",
+		"token": "Token de acceso personal",
+		"tokenHint": "{link} limitado al repositorio, con {contents} y {pulls} en lectura y escritura. Funciona con repositorios privados y concede el mínimo acceso.",
+		"createToken": "Crea un token específico",
+		"checking": "Comprobando…",
+		"withToken": "Iniciar sesión con token",
+		"pasteFirst": "Primero pega un token.",
+		"tokenRejected": "GitHub no aceptó ese token. Comprueba que lo copiaste completo y que no ha caducado.",
+		"lookingTitle": "¿Solo quieres mirar?",
+		"lookingHint": "Prueba el editor con archivos de ejemplo. No se envía nada a ninguna parte.",
+		"privacy": "Tu token se queda en esta pestaña del navegador (session storage), solo se envía a api.github.com y se olvida al cerrar la pestaña."
+	},
+	"auth": {
+		"service": "El servicio de inicio de sesión devolvió {status}.",
+		"notConfigured": "El inicio de sesión con GitHub no está configurado en esta copia del editor. Usa un token.",
+		"expired": "El código caducó. Empieza de nuevo.",
+		"profile": "GitHub aprobó el inicio de sesión, pero no se pudo cargar tu perfil: {error} Inténtalo de nuevo.",
+		"declined": "El inicio de sesión se rechazó en GitHub."
+	},
+	"connect": {
+		"title": "Abrir archivos de idioma",
+		"hint": "Indica al editor la carpeta que contiene un archivo {ext} por idioma.",
+		"tour": "¿Quieres antes un recorrido rápido? {link}.",
+		"repo": "Repositorio",
+		"repoPlaceholder": "propietario/repositorio",
+		"repoHint": "También sirve una URL de GitHub.",
+		"repoSuggest": "Tus repositorios se sugieren mientras escribes. También sirve cualquier repositorio público o URL de GitHub.",
+		"branch": "Rama",
+		"branchPlaceholder": "rama predeterminada",
+		"folder": "Carpeta de idiomas",
+		"load": "Cargar archivos",
+		"loading": "Cargando…",
+		"openThese": "Abrir estos archivos",
+		"badRepo": "Usa la forma propietario/repositorio, por ejemplo {example}."
+	},
+	"loading": {
+		"demo": "Abriendo archivos de ejemplo…",
+		"repo": "Leyendo {dir} de {repo}…",
+		"repoBranch": "Leyendo {dir} de {repo} en {branch}…"
+	},
+	"notes": {
+		"restored": {
+			"one": "Se restauró {count} cambio sin enviar de tu última visita.",
+			"many": "Se restauraron {count} cambios sin enviar de tu última visita.",
+			"other": "Se restauraron {count} cambios sin enviar de tu última visita."
+		},
+		"lost": "Los archivos cambiaron en GitHub desde tu última visita. Sin restaurar: {items}.",
+		"lostRename": "renombrar {from} → {to}",
+		"lostNewKey": "clave nueva {key}",
+		"andMore": "{list} y {count} más",
+		"skipped": "Sin abrir: {files}. Un archivo de idioma lleva el nombre de un idioma, como fr.json o pt-BR.json.",
+		"noFiles": "No hay archivos de idioma (como en.json o pt-BR.json) en {dir} en {branch}.",
+		"sessionExpired": "Tu sesión de GitHub caducó. Vuelve a iniciar sesión.",
+		"discarded": "Cambios descartados.",
+		"nothingMissing": "No falta nada en {langs}.",
+		"langAdded": "{lang} añadido. Su archivo se crea al enviar.",
+		"demoPr": {
+			"one": "Demo: esto abriría un pull request con {count} cambio. No se envió nada.",
+			"many": "Demo: esto abriría un pull request con {count} cambios. No se envió nada.",
+			"other": "Demo: esto abriría un pull request con {count} cambios. No se envió nada."
+		},
+		"demoCommit": {
+			"one": "Demo: esto haría un commit con {count} cambio. No se envió nada.",
+			"many": "Demo: esto haría un commit con {count} cambios. No se envió nada.",
+			"other": "Demo: esto haría un commit con {count} cambios. No se envió nada."
+		},
+		"prOpened": "Pull request #{number} abierto.",
+		"viewOnGitHub": "Ver en GitHub",
+		"committed": "Commit hecho en {branch}."
+	},
+	"empty": {
+		"noStrings": "Estos archivos aún no tienen textos.",
+		"addFirst": "Añade la primera clave y su texto en {lang}.",
+		"addKey": "Añadir una clave",
+		"noMatch": "Nada coincide con «{query}».",
+		"noneMissing": "No falta nada en los idiomas mostrados.",
+		"noEdits": "Aún no hay cambios.",
+		"showAll": "Mostrar todas las claves"
+	},
+	"discard": {
+		"title": "¿Descartar todos los cambios?",
+		"body": {
+			"one": "Se descartará {count} cambio y los archivos volverán a como están en {branch}. No se puede deshacer.",
+			"many": "Se descartarán {count} cambios y los archivos volverán a como están en {branch}. No se puede deshacer.",
+			"other": "Se descartarán {count} cambios y los archivos volverán a como están en {branch}. No se puede deshacer."
+		},
+		"bodyDemo": {
+			"one": "Se descartará {count} cambio y los archivos de ejemplo volverán a como estaban. No se puede deshacer.",
+			"many": "Se descartarán {count} cambios y los archivos de ejemplo volverán a como estaban. No se puede deshacer.",
+			"other": "Se descartarán {count} cambios y los archivos de ejemplo volverán a como estaban. No se puede deshacer."
+		},
+		"confirm": "Descartar cambios"
+	},
+	"settings": {
+		"title": "Repositorio",
+		"source": "Idioma de origen",
+		"sourceHint": "Los demás idiomas se comprueban con sus marcadores.",
+		"demoHint": "La demo usa archivos de ejemplo integrados. Inicia sesión para abrir tu propio repositorio.",
+		"draftKept": {
+			"one": "Tu {count} cambio sin enviar queda guardado como borrador para {repo} si cambias.",
+			"many": "Tus {count} cambios sin enviar quedan guardados como borrador para {repo} si cambias.",
+			"other": "Tus {count} cambios sin enviar quedan guardados como borrador para {repo} si cambias."
+		}
+	},
+	"toolbar": {
+		"search": "Buscar claves y textos",
+		"show": "Mostrar",
+		"all": "Todas",
+		"missing": "Sin traducir",
+		"edited": "Editadas",
+		"next": "Siguiente",
+		"nextMissing": "Siguiente sin traducir",
+		"nextTitle": "Ir al siguiente campo sin traducir (Alt+N)",
+		"addKey": "Añadir una clave",
+		"key": "Clave",
+		"languages": "Idiomas mostrados",
+		"langMissing": "{lang}: {count} sin traducir",
+		"langComplete": "{lang}: completo",
+		"source": "origen",
+		"missingState": "sin traducir",
+		"complete": "completo",
+		"language": "Idioma"
+	},
+	"status": {
+		"summary": "{edits} en {files}",
+		"edits": {
+			"one": "{count} cambio",
+			"many": "{count} cambios",
+			"other": "{count} cambios"
+		},
+		"files": {
+			"one": "{count} archivo",
+			"many": "{count} archivos",
+			"other": "{count} archivos"
+		},
+		"draft": "borrador guardado en este navegador",
+		"none": "Aún no hay cambios",
+		"keys": "{enter} siguiente fila {shiftEnter} nueva línea {esc} restaurar campo",
+		"review": "Revisar y enviar"
+	},
+	"grid": {
+		"key": "Clave",
+		"countOf": "{shown} de {total}",
+		"source": "origen",
+		"complete": "completo",
+		"missing": "{count} sin traducir",
+		"renamed": "renombrada",
+		"renamedFrom": "Renombrada desde {key}",
+		"new": "nueva",
+		"restore": "Restaurar",
+		"rename": "Renombrar",
+		"renameKey": "Renombrar {key}",
+		"delete": "Eliminar",
+		"deleteKey": "Eliminar {key}",
+		"edited": "editado",
+		"notTranslatedState": "sin traducir",
+		"fixed": "Aquí no hay texto; edítalo en el archivo",
+		"cell": "{lang} ({code}) para {key}",
+		"optionalPlural": "Forma plural opcional",
+		"missingInSource": "Falta en el origen",
+		"notTranslated": "Sin traducir",
+		"missingPlaceholders": "Faltan marcadores: {placeholders}",
+		"extraPlaceholders": "Ausentes en el origen: {placeholders}",
+		"showing": "Mostrando {shown} de {total} claves…"
+	},
+	"key": {
+		"add": "Añadir una clave",
+		"renameTitle": "Renombrar clave",
+		"key": "Clave",
+		"hint": "Los puntos forman grupos. Los archivos con objetos anidados reciben una entrada anidada; los archivos planos conservan la clave con puntos.",
+		"renameHint": "La clave se renombra en todos los archivos de idioma. El código que use la clave antigua tendrá que actualizarse.",
+		"text": "Texto en {lang}",
+		"submitAdd": "Añadir clave",
+		"submitRename": "Renombrar",
+		"enter": "Escribe una clave.",
+		"spaces": "Las claves no pueden contener espacios.",
+		"emptySegment": "Los puntos separan los segmentos de la ruta; un segmento no puede estar vacío.",
+		"exists": "Esa clave ya existe.",
+		"conflict": "Entra en conflicto con «{key}»: una clave no puede ser a la vez un texto y un grupo."
+	},
+	"lang": {
+		"title": "Añadir un idioma",
+		"code": "Código de idioma",
+		"enter": "Escribe un código de idioma.",
+		"pattern": "Usa un código como de, pt-BR o zh-Hant.",
+		"exists": "Ese idioma ya está aquí.",
+		"creates": "Crea {file} cuando envíes tus cambios.",
+		"submit": "Añadir idioma"
+	},
+	"review": {
+		"title": "Revisar cambios",
+		"nothing": "Nada que enviar. Los cambios que hagas en la cuadrícula aparecen aquí.",
+		"summary": "Resumen",
+		"files": "Archivos",
+		"added": "Añadido",
+		"changed": "Cambiado",
+		"removed": "Eliminado",
+		"issues": "Problemas de marcadores",
+		"newFile": "archivo nuevo",
+		"changes": {
+			"one": "{count} cambio",
+			"many": "{count} cambios",
+			"other": "{count} cambios"
+		},
+		"download": "Descargar {file} con tus cambios",
+		"before": "Antes:",
+		"after": "Después:",
+		"renamedTo": "renombrada a {key}",
+		"removedValue": "eliminado",
+		"renamedFrom": "renombrada desde {key}",
+		"undoRename": "Deshacer el cambio de nombre de {key}",
+		"undoChange": "Deshacer este cambio en {key}",
+		"sendTo": "Enviar a {repo}",
+		"pr": "Abrir un pull request",
+		"prHint": "Una rama nueva a partir de {branch}, para revisión.",
+		"prForkHint": "Tu fork recibe una rama; el pull request va a {repo}.",
+		"commit": "Hacer commit en {branch}",
+		"commitHint": "Directamente en la rama. Para mantenedores.",
+		"commitNeeds": "Requiere acceso de escritura al repositorio.",
+		"prTitle": "Título del pull request",
+		"commitMessage": "Mensaje del commit",
+		"note": "Nota para quien revise",
+		"declaration": "Declaración",
+		"declPr": "{changes} en {langs} en {repo}, como pull request a {branch}.",
+		"declPrIssues": "{changes} en {langs} en {repo}, como pull request a {branch}, con {issues}.",
+		"declCommit": "{changes} en {langs} en {repo}, con commit directo en {branch}.",
+		"declCommitIssues": "{changes} en {langs} en {repo}, con commit directo en {branch}, con {issues}.",
+		"issueCount": {
+			"one": "{count} problema de marcador",
+			"many": "{count} problemas de marcadores",
+			"other": "{count} problemas de marcadores"
+		},
+		"demoNote": "Demo: nada sale de esta pestaña.",
+		"sender": "Remitente",
+		"demoVisitor": "visitante de la demo",
+		"you": "tú",
+		"sending": "Enviando…",
+		"openPr": "Abrir pull request"
+	},
+	"errors": {
+		"invalidJson": "{file} no es JSON válido ({detail}). Corrígelo primero en el repositorio.",
+		"notObject": "{file} debe contener un objeto JSON. Corrígelo primero en el repositorio.",
+		"duplicate": "{file} define {key} dos veces, una anidada y otra como clave con puntos. Corrígelo primero en el repositorio.",
+		"token": "GitHub rechazó el token. Vuelve a iniciar sesión.",
+		"rateLimit": "Se alcanzó el límite de peticiones de GitHub. Espera unos minutos e inténtalo de nuevo.",
+		"folderNotFound": "No se encontró esa carpeta o rama. Comprueba ambos nombres.",
+		"branchNotFound": "No se encontró esa rama. Comprueba su nombre.",
+		"repoNotFound": "No se encontró el repositorio. Comprueba el propietario/nombre y la rama, y que la cuenta de GitHub con la que iniciaste sesión (o tu token) pueda ver este repositorio.",
+		"conflict": "Otra persona cambió la rama mientras enviabas. Recarga para obtener los archivos más recientes y vuelve a enviar; tus cambios se guardan como borrador.",
+		"status": "GitHub devolvió {status}.",
+		"statusMessage": "GitHub devolvió {status}: {message}.",
+		"notFolder": "{dir} es un archivo, no una carpeta.",
+		"stale": "Cambios en {branch} desde que se cargó: {files}. Recarga para obtener la versión más reciente; tus cambios se guardan como borrador."
+	}
+}

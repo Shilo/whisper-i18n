@@ -1,0 +1,300 @@
+{
+	"app": {
+		"title": "Éditeur Whisper i18n",
+		"mark": "éditeur"
+	},
+	"common": {
+		"cancel": "Annuler",
+		"close": "Fermer",
+		"dismiss": "Masquer",
+		"keepEditing": "Continuer à modifier",
+		"optional": "facultatif",
+		"undo": "Défaire",
+		"openDemo": "Ouvrir la démo",
+		"exitDemo": "Quitter la démo",
+		"signOut": "Se déconnecter",
+		"discard": "Abandonner"
+	},
+	"language": {
+		"label": "Langue de l’interface",
+		"automatic": "Automatique ({name})"
+	},
+	"bar": {
+		"change": "Changer de dépôt, de branche ou de dossier",
+		"where": "sur {branch} dans {dir}",
+		"in": "dans {dir}",
+		"demoSettings": "Réglages de la démo",
+		"sample": "Fichiers d’exemple",
+		"demo": "Démo"
+	},
+	"signIn": {
+		"headline": "Traduisez une application sans toucher au JSON.",
+		"intro": "Ouvrez les fichiers de langue de n’importe quel dépôt GitHub qui utilise {library}, complétez ce qui manque et renvoyez le tout sous forme de pull request. Tout s’exécute dans cet onglet ; il n’y a pas de serveur.",
+		"example": "Exemple : une ligne par clé, une case par langue",
+		"yourEdit": "votre modification",
+		"stillMissing": "encore manquant",
+		"title": "Se connecter avec GitHub",
+		"why": "Nécessaire pour lire les fichiers et ouvrir une pull request.",
+		"enterCode": "Saisissez ce code sur GitHub, puis revenez ici.",
+		"code": "Code de l’appareil",
+		"copy": "Copier le code",
+		"copied": "Copié",
+		"openDevice": "Ouvrir github.com/login/device",
+		"waiting": "En attente d’autorisation",
+		"continue": "Continuer avec GitHub",
+		"scope": "GitHub vous demande d’autoriser l’accès à vos dépôts publics et privés (une application OAuth ne peut pas être limitée à un seul). Pour accéder à un seul dépôt, utilisez plutôt un jeton à granularité fine.",
+		"useToken": "Utiliser plutôt un jeton d’accès personnel",
+		"token": "Jeton d’accès personnel",
+		"tokenHint": "{link} limité au dépôt, avec {contents} et {pulls} en lecture et écriture. Cela fonctionne pour les dépôts privés et accorde le moins d’accès possible.",
+		"createToken": "Créez un jeton à granularité fine",
+		"checking": "Vérification…",
+		"withToken": "Se connecter avec le jeton",
+		"pasteFirst": "Collez d’abord un jeton.",
+		"tokenRejected": "GitHub n’a pas accepté ce jeton. Vérifiez qu’il a été copié en entier et qu’il n’a pas expiré.",
+		"lookingTitle": "Juste un coup d’œil ?",
+		"lookingHint": "Essayez l’éditeur sur des fichiers d’exemple. Rien n’est envoyé nulle part.",
+		"privacy": "Votre jeton reste dans cet onglet du navigateur (session storage), n’est envoyé qu’à api.github.com et est oublié à la fermeture de l’onglet."
+	},
+	"auth": {
+		"service": "Le service de connexion a renvoyé {status}.",
+		"notConfigured": "La connexion GitHub n’est pas configurée pour cette copie de l’éditeur. Utilisez plutôt un jeton.",
+		"expired": "Le code a expiré. Recommencez.",
+		"profile": "GitHub a approuvé la connexion, mais le chargement de votre profil a échoué : {error} Réessayez.",
+		"declined": "La connexion a été refusée sur GitHub."
+	},
+	"connect": {
+		"title": "Ouvrir des fichiers de langue",
+		"hint": "Indiquez à l’éditeur le dossier qui contient un fichier {ext} par langue.",
+		"tour": "Envie d’une visite rapide d’abord ? {link}.",
+		"repo": "Dépôt",
+		"repoPlaceholder": "propriétaire/dépôt",
+		"repoHint": "Une URL GitHub fonctionne aussi.",
+		"repoSuggest": "Vos dépôts sont suggérés pendant la saisie. Tout dépôt public ou toute URL GitHub fonctionne aussi.",
+		"branch": "Branche",
+		"branchPlaceholder": "branche par défaut",
+		"folder": "Dossier des langues",
+		"load": "Charger les fichiers",
+		"loading": "Chargement…",
+		"openThese": "Ouvrir ces fichiers",
+		"badRepo": "Utilisez la forme propriétaire/dépôt, par exemple {example}."
+	},
+	"loading": {
+		"demo": "Ouverture des fichiers d’exemple…",
+		"repo": "Lecture de {dir} dans {repo}…",
+		"repoBranch": "Lecture de {dir} dans {repo} sur {branch}…"
+	},
+	"notes": {
+		"restored": {
+			"one": "{count} modification non envoyée de votre dernière visite a été restaurée.",
+			"many": "{count} modifications non envoyées de votre dernière visite ont été restaurées.",
+			"other": "{count} modifications non envoyées de votre dernière visite ont été restaurées."
+		},
+		"lost": "Les fichiers ont changé sur GitHub depuis votre dernière visite. Éléments non restaurés : {items}.",
+		"lostRename": "renommage {from} → {to}",
+		"lostNewKey": "nouvelle clé {key}",
+		"andMore": "{list} et {count} de plus",
+		"skipped": "Fichiers ignorés : {files}. Un fichier de langue porte le nom d’une langue, comme fr.json ou pt-BR.json.",
+		"noFiles": "Aucun fichier de langue (comme en.json ou pt-BR.json) dans {dir} sur {branch}.",
+		"sessionExpired": "Votre session GitHub a expiré. Reconnectez-vous.",
+		"discarded": "Modifications abandonnées.",
+		"nothingMissing": "Rien ne manque dans {langs}.",
+		"langAdded": "Langue ajoutée : {lang}. Son fichier sera créé à l’envoi.",
+		"demoPr": {
+			"one": "Démo : cela ouvrirait une pull request avec {count} modification. Rien n’a été envoyé.",
+			"many": "Démo : cela ouvrirait une pull request avec {count} modifications. Rien n’a été envoyé.",
+			"other": "Démo : cela ouvrirait une pull request avec {count} modifications. Rien n’a été envoyé."
+		},
+		"demoCommit": {
+			"one": "Démo : cela créerait un commit avec {count} modification. Rien n’a été envoyé.",
+			"many": "Démo : cela créerait un commit avec {count} modifications. Rien n’a été envoyé.",
+			"other": "Démo : cela créerait un commit avec {count} modifications. Rien n’a été envoyé."
+		},
+		"prOpened": "Pull request #{number} ouverte.",
+		"viewOnGitHub": "Voir sur GitHub",
+		"committed": "Commit effectué sur {branch}."
+	},
+	"empty": {
+		"noStrings": "Ces fichiers n’ont encore aucun texte.",
+		"addFirst": "Ajoutez la première clé et son texte en {lang}.",
+		"addKey": "Ajouter une clé",
+		"noMatch": "Aucun résultat pour « {query} ».",
+		"noneMissing": "Rien ne manque dans les langues affichées.",
+		"noEdits": "Aucune modification pour l’instant.",
+		"showAll": "Afficher toutes les clés"
+	},
+	"discard": {
+		"title": "Abandonner toutes les modifications ?",
+		"body": {
+			"one": "{count} modification sera abandonnée et les fichiers reviendront à leur état sur {branch}. Cette action est irréversible.",
+			"many": "{count} modifications seront abandonnées et les fichiers reviendront à leur état sur {branch}. Cette action est irréversible.",
+			"other": "{count} modifications seront abandonnées et les fichiers reviendront à leur état sur {branch}. Cette action est irréversible."
+		},
+		"bodyDemo": {
+			"one": "{count} modification sera abandonnée et les fichiers d’exemple reviendront à leur état d’origine. Cette action est irréversible.",
+			"many": "{count} modifications seront abandonnées et les fichiers d’exemple reviendront à leur état d’origine. Cette action est irréversible.",
+			"other": "{count} modifications seront abandonnées et les fichiers d’exemple reviendront à leur état d’origine. Cette action est irréversible."
+		},
+		"confirm": "Abandonner les modifications"
+	},
+	"settings": {
+		"title": "Dépôt",
+		"source": "Langue source",
+		"sourceHint": "Les autres langues sont vérifiées par rapport à ses espaces réservés.",
+		"demoHint": "La démo utilise des fichiers d’exemple intégrés. Connectez-vous pour ouvrir votre propre dépôt.",
+		"draftKept": {
+			"one": "Votre {count} modification non envoyée reste enregistrée comme brouillon pour {repo} si vous changez de dépôt.",
+			"many": "Vos {count} modifications non envoyées restent enregistrées comme brouillon pour {repo} si vous changez de dépôt.",
+			"other": "Vos {count} modifications non envoyées restent enregistrées comme brouillon pour {repo} si vous changez de dépôt."
+		}
+	},
+	"toolbar": {
+		"search": "Rechercher des clés et des textes",
+		"show": "Afficher",
+		"all": "Tout",
+		"missing": "Manquant",
+		"edited": "Modifié",
+		"next": "Suivant",
+		"nextMissing": "Manquant suivant",
+		"nextTitle": "Aller à la prochaine case non traduite (Alt+N)",
+		"addKey": "Ajouter une clé",
+		"key": "Clé",
+		"languages": "Langues affichées",
+		"langMissing": "{lang} : {count} à traduire",
+		"langComplete": "{lang} : complet",
+		"source": "source",
+		"missingState": "manquant",
+		"complete": "complet",
+		"language": "Langue"
+	},
+	"status": {
+		"summary": "{edits} dans {files}",
+		"edits": {
+			"one": "{count} modification",
+			"many": "{count} modifications",
+			"other": "{count} modifications"
+		},
+		"files": {
+			"one": "{count} fichier",
+			"many": "{count} fichiers",
+			"other": "{count} fichiers"
+		},
+		"draft": "brouillon conservé dans ce navigateur",
+		"none": "Aucune modification",
+		"keys": "{enter} ligne suivante {shiftEnter} nouvelle ligne {esc} rétablir la case",
+		"review": "Vérifier et envoyer"
+	},
+	"grid": {
+		"key": "Clé",
+		"countOf": "{shown} sur {total}",
+		"source": "source",
+		"complete": "complet",
+		"missing": "{count} à traduire",
+		"renamed": "renommée",
+		"renamedFrom": "Renommée depuis {key}",
+		"new": "nouvelle",
+		"restore": "Rétablir",
+		"rename": "Renommer",
+		"renameKey": "Renommer {key}",
+		"delete": "Supprimer",
+		"deleteKey": "Supprimer {key}",
+		"edited": "modifié",
+		"notTranslatedState": "non traduit",
+		"fixed": "Pas de texte ici ; modifiez-le dans le fichier",
+		"cell": "{lang} ({code}) pour {key}",
+		"optionalPlural": "Forme plurielle facultative",
+		"missingInSource": "Absent de la source",
+		"notTranslated": "Non traduit",
+		"missingPlaceholders": "Manquant : {placeholders}",
+		"extraPlaceholders": "Absent de la source : {placeholders}",
+		"showing": "{shown} clés affichées sur {total}…"
+	},
+	"key": {
+		"add": "Ajouter une clé",
+		"renameTitle": "Renommer la clé",
+		"key": "Clé",
+		"hint": "Les points forment des groupes. Les fichiers qui utilisent des objets imbriqués reçoivent une entrée imbriquée ; les fichiers plats gardent la clé avec des points.",
+		"renameHint": "La clé est renommée dans chaque fichier de langue. Le code qui utilise l’ancienne clé devra être mis à jour.",
+		"text": "Texte en {lang}",
+		"submitAdd": "Ajouter la clé",
+		"submitRename": "Renommer",
+		"enter": "Saisissez une clé.",
+		"spaces": "Une clé ne peut pas contenir d’espaces.",
+		"emptySegment": "Les points séparent les segments du chemin ; un segment ne peut pas être vide.",
+		"exists": "Cette clé existe déjà.",
+		"conflict": "En conflit avec « {key} » : une clé ne peut pas être à la fois un texte et un groupe."
+	},
+	"lang": {
+		"title": "Ajouter une langue",
+		"code": "Code de langue",
+		"enter": "Saisissez un code de langue.",
+		"pattern": "Utilisez un code comme de, pt-BR ou zh-Hant.",
+		"exists": "Cette langue est déjà présente.",
+		"creates": "Crée {file} lorsque vous envoyez vos modifications.",
+		"submit": "Ajouter la langue"
+	},
+	"review": {
+		"title": "Vérifier les modifications",
+		"nothing": "Rien à envoyer. Les modifications faites dans la grille apparaissent ici.",
+		"summary": "Résumé",
+		"files": "Fichiers",
+		"added": "Ajouté",
+		"changed": "Modifié",
+		"removed": "Supprimé",
+		"issues": "Problèmes d’espaces réservés",
+		"newFile": "nouveau fichier",
+		"changes": {
+			"one": "{count} modification",
+			"many": "{count} modifications",
+			"other": "{count} modifications"
+		},
+		"download": "Télécharger {file} avec vos modifications",
+		"before": "Avant :",
+		"after": "Après :",
+		"renamedTo": "renommée en {key}",
+		"removedValue": "supprimé",
+		"renamedFrom": "renommée depuis {key}",
+		"undoRename": "Annuler le renommage de {key}",
+		"undoChange": "Annuler cette modification de {key}",
+		"sendTo": "Envoyer à {repo}",
+		"pr": "Ouvrir une pull request",
+		"prHint": "Une nouvelle branche à partir de {branch}, pour relecture.",
+		"prForkHint": "Votre fork reçoit une branche ; la pull request va vers {repo}.",
+		"commit": "Commit sur {branch}",
+		"commitHint": "Directement sur la branche. Pour les mainteneurs.",
+		"commitNeeds": "Nécessite un accès en écriture au dépôt.",
+		"prTitle": "Titre de la pull request",
+		"commitMessage": "Message de commit",
+		"note": "Note pour la relecture",
+		"declaration": "Déclaration",
+		"declPr": "{changes} pour {langs} dans {repo}, en pull request vers {branch}.",
+		"declPrIssues": "{changes} pour {langs} dans {repo}, en pull request vers {branch}, avec {issues}.",
+		"declCommit": "{changes} pour {langs} dans {repo}, en commit direct sur {branch}.",
+		"declCommitIssues": "{changes} pour {langs} dans {repo}, en commit direct sur {branch}, avec {issues}.",
+		"issueCount": {
+			"one": "{count} problème d’espace réservé",
+			"many": "{count} problèmes d’espaces réservés",
+			"other": "{count} problèmes d’espaces réservés"
+		},
+		"demoNote": "Démo : rien ne quitte cet onglet.",
+		"sender": "Expéditeur",
+		"demoVisitor": "visiteur de la démo",
+		"you": "vous",
+		"sending": "Envoi…",
+		"openPr": "Ouvrir la pull request"
+	},
+	"errors": {
+		"invalidJson": "{file} n’est pas un JSON valide ({detail}). Corrigez-le d’abord dans le dépôt.",
+		"notObject": "{file} doit contenir un objet JSON. Corrigez-le d’abord dans le dépôt.",
+		"duplicate": "{file} définit {key} deux fois, une fois imbriquée et une fois en clé avec points. Corrigez-le d’abord dans le dépôt.",
+		"token": "GitHub a refusé le jeton. Reconnectez-vous.",
+		"rateLimit": "Limite de requêtes GitHub atteinte. Attendez quelques minutes et réessayez.",
+		"folderNotFound": "Ce dossier ou cette branche est introuvable. Vérifiez les deux noms.",
+		"branchNotFound": "Cette branche est introuvable. Vérifiez son nom.",
+		"repoNotFound": "Dépôt introuvable. Vérifiez le propriétaire/nom et la branche, et que le compte GitHub avec lequel vous êtes connecté (ou votre jeton) peut voir ce dépôt.",
+		"conflict": "Quelqu’un d’autre a modifié la branche pendant votre envoi. Rechargez pour obtenir les derniers fichiers, puis renvoyez ; vos modifications sont conservées comme brouillon.",
+		"status": "GitHub a renvoyé {status}.",
+		"statusMessage": "GitHub a renvoyé {status} : {message}.",
+		"notFolder": "{dir} est un fichier, pas un dossier.",
+		"stale": "Modifiés sur {branch} depuis le chargement : {files}. Rechargez pour obtenir la dernière version ; vos modifications sont conservées comme brouillon."
+	}
+}

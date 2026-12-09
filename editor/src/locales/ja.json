@@ -1,0 +1,280 @@
+{
+	"app": {
+		"title": "Whisper i18n エディター",
+		"mark": "エディター"
+	},
+	"common": {
+		"cancel": "キャンセル",
+		"close": "閉じる",
+		"dismiss": "閉じる",
+		"keepEditing": "編集を続ける",
+		"optional": "任意",
+		"undo": "元に戻す",
+		"openDemo": "デモを開く",
+		"exitDemo": "デモを終了",
+		"signOut": "サインアウト",
+		"discard": "破棄"
+	},
+	"language": {
+		"label": "表示言語",
+		"automatic": "自動（{name}）"
+	},
+	"bar": {
+		"change": "リポジトリ、ブランチ、フォルダーを変更",
+		"where": "{branch} ブランチの {dir}",
+		"in": "{dir}",
+		"demoSettings": "デモの設定",
+		"sample": "サンプルファイル",
+		"demo": "デモ"
+	},
+	"signIn": {
+		"headline": "JSON に触れずにアプリを翻訳します。",
+		"intro": "{library} を使う GitHub リポジトリの言語ファイルを開き、足りない翻訳を埋めて、プルリクエストとして送り返します。すべてこのタブの中で動き、サーバーはありません。",
+		"example": "例：キーごとに 1 行、言語ごとに 1 つの入力欄",
+		"yourEdit": "あなたの編集",
+		"stillMissing": "未翻訳",
+		"title": "GitHub でサインイン",
+		"why": "ファイルの読み込みとプルリクエストの作成に必要です。",
+		"enterCode": "このコードを GitHub で入力してから、ここに戻ってください。",
+		"code": "デバイスコード",
+		"copy": "コードをコピー",
+		"copied": "コピーしました",
+		"openDevice": "github.com/login/device を開く",
+		"waiting": "承認を待っています",
+		"continue": "GitHub で続行",
+		"scope": "GitHub は公開・非公開のすべてのリポジトリへのアクセス許可を求めます（OAuth アプリは 1 つのリポジトリに限定できません）。1 つのリポジトリだけにアクセスを許可するには、代わりに Fine-grained トークンを使ってください。",
+		"useToken": "代わりに個人用アクセストークンを使う",
+		"token": "個人用アクセストークン",
+		"tokenHint": "{link}。対象をこのリポジトリに限定し、{contents} と {pulls} を読み取りと書き込みに設定してください。非公開リポジトリでも使え、付与する権限が最小で済みます。",
+		"createToken": "Fine-grained トークンを作成",
+		"checking": "確認中…",
+		"withToken": "トークンでサインイン",
+		"pasteFirst": "先にトークンを貼り付けてください。",
+		"tokenRejected": "GitHub がこのトークンを受け付けませんでした。全体がコピーされているか、期限が切れていないかを確認してください。",
+		"lookingTitle": "見てみるだけですか？",
+		"lookingHint": "サンプルファイルでエディターを試せます。どこにも何も送信されません。",
+		"privacy": "トークンはこのブラウザータブ（セッションストレージ）にのみ保存され、api.github.com にだけ送信され、タブを閉じると消去されます。"
+	},
+	"auth": {
+		"service": "サインインサービスが {status} を返しました。",
+		"notConfigured": "このエディターでは GitHub サインインが設定されていません。代わりにトークンを使ってください。",
+		"expired": "コードの有効期限が切れました。最初からやり直してください。",
+		"profile": "GitHub はサインインを承認しましたが、プロフィールの読み込みに失敗しました：{error} もう一度お試しください。",
+		"declined": "GitHub でサインインが拒否されました。"
+	},
+	"connect": {
+		"title": "言語ファイルを開く",
+		"hint": "言語ごとに 1 つの {ext} ファイルを置いたフォルダーを指定してください。",
+		"tour": "先に簡単なツアーを見ますか？ {link}。",
+		"repo": "リポジトリ",
+		"repoPlaceholder": "所有者/リポジトリ",
+		"repoHint": "GitHub の URL も使えます。",
+		"repoSuggest": "入力中にあなたのリポジトリが候補に表示されます。任意の公開リポジトリや GitHub の URL も使えます。",
+		"branch": "ブランチ",
+		"branchPlaceholder": "デフォルトブランチ",
+		"folder": "言語ファイルのフォルダー",
+		"load": "ファイルを読み込む",
+		"loading": "読み込み中…",
+		"openThese": "これらのファイルを開く",
+		"badRepo": "所有者/リポジトリ の形式で入力してください（例：{example}）。"
+	},
+	"loading": {
+		"demo": "サンプルファイルを開いています…",
+		"repo": "{repo} から {dir} を読み込んでいます…",
+		"repoBranch": "{repo} の {branch} ブランチから {dir} を読み込んでいます…"
+	},
+	"notes": {
+		"restored": {
+			"other": "前回の訪問で送信していなかった {count} 件の編集を復元しました。"
+		},
+		"lost": "前回の訪問以降に GitHub 上のファイルが変更されました。復元できなかったもの：{items}。",
+		"lostRename": "{from} → {to} の名前変更",
+		"lostNewKey": "新しいキー {key}",
+		"andMore": "{list} ほか {count} 件",
+		"skipped": "{files} をスキップしました。言語ファイルには fr.json や pt-BR.json のように言語コードの名前を付けます。",
+		"noFiles": "{branch} ブランチの {dir} に言語ファイル（en.json や pt-BR.json など）がありません。",
+		"sessionExpired": "GitHub のセッションの有効期限が切れました。もう一度サインインしてください。",
+		"discarded": "編集を破棄しました。",
+		"nothingMissing": "{langs} に未翻訳はありません。",
+		"langAdded": "{lang} を追加しました。ファイルは送信時に作成されます。",
+		"demoPr": {
+			"other": "デモ：実際には {count} 件の変更を含むプルリクエストが作成されます。何も送信されていません。"
+		},
+		"demoCommit": {
+			"other": "デモ：実際には {count} 件の変更がコミットされます。何も送信されていません。"
+		},
+		"prOpened": "プルリクエスト #{number} を作成しました。",
+		"viewOnGitHub": "GitHub で見る",
+		"committed": "{branch} にコミットしました。"
+	},
+	"empty": {
+		"noStrings": "これらのファイルにはまだ文字列がありません。",
+		"addFirst": "最初のキーとその {lang} のテキストを追加してください。",
+		"addKey": "キーを追加",
+		"noMatch": "「{query}」に一致するものはありません。",
+		"noneMissing": "表示中の言語に未翻訳はありません。",
+		"noEdits": "まだ編集はありません。",
+		"showAll": "すべてのキーを表示"
+	},
+	"discard": {
+		"title": "すべての編集を破棄しますか？",
+		"body": {
+			"other": "{count} 件の編集が破棄され、ファイルは {branch} ブランチ上の状態に戻ります。この操作は元に戻せません。"
+		},
+		"bodyDemo": {
+			"other": "{count} 件の編集が破棄され、サンプルファイルは元の状態に戻ります。この操作は元に戻せません。"
+		},
+		"confirm": "編集を破棄"
+	},
+	"settings": {
+		"title": "リポジトリ",
+		"source": "ソース言語",
+		"sourceHint": "他の言語はこの言語のプレースホルダーと照合されます。",
+		"demoHint": "デモでは組み込みのサンプルファイルを使います。自分のリポジトリを開くにはサインインしてください。",
+		"draftKept": {
+			"other": "切り替えても、送信していない {count} 件の編集は {repo} の下書きとして保存されたままです。"
+		}
+	},
+	"toolbar": {
+		"search": "キーとテキストを検索",
+		"show": "表示",
+		"all": "すべて",
+		"missing": "未翻訳",
+		"edited": "編集済み",
+		"next": "次へ",
+		"nextMissing": "次の未翻訳",
+		"nextTitle": "次の未翻訳の入力欄へ移動（Alt+N）",
+		"addKey": "キーを追加",
+		"key": "キー",
+		"languages": "表示する言語",
+		"langMissing": "{lang}：未翻訳 {count} 件",
+		"langComplete": "{lang}：完了",
+		"source": "ソース",
+		"missingState": "未翻訳",
+		"complete": "完了",
+		"language": "言語"
+	},
+	"status": {
+		"summary": "{files} に {edits}",
+		"edits": {
+			"other": "{count} 件の編集"
+		},
+		"files": {
+			"other": "{count} 個のファイル"
+		},
+		"draft": "下書きをこのブラウザーに保存中",
+		"none": "まだ編集はありません",
+		"keys": "{enter} 次の行 {shiftEnter} 改行 {esc} 入力欄を元に戻す",
+		"review": "確認して送信"
+	},
+	"grid": {
+		"key": "キー",
+		"countOf": "{shown} / {total}",
+		"source": "ソース",
+		"complete": "完了",
+		"missing": "未翻訳 {count} 件",
+		"renamed": "名前変更",
+		"renamedFrom": "{key} から名前を変更",
+		"new": "新規",
+		"restore": "元に戻す",
+		"rename": "名前を変更",
+		"renameKey": "{key} の名前を変更",
+		"delete": "削除",
+		"deleteKey": "{key} を削除",
+		"edited": "編集済み",
+		"notTranslatedState": "未翻訳",
+		"fixed": "テキストではありません。ファイルで編集してください",
+		"cell": "{key} の {lang}（{code}）",
+		"optionalPlural": "任意の複数形",
+		"missingInSource": "ソースにありません",
+		"notTranslated": "未翻訳",
+		"missingPlaceholders": "{placeholders} がありません",
+		"extraPlaceholders": "ソースにないもの：{placeholders}",
+		"showing": "{total} 個中 {shown} 個のキーを表示中…"
+	},
+	"key": {
+		"add": "キーを追加",
+		"renameTitle": "キーの名前を変更",
+		"key": "キー",
+		"hint": "ドットでグループを作れます。ネストしたオブジェクトを使うファイルにはネストしたエントリーが、フラットなファイルにはドット付きのキーがそのまま入ります。",
+		"renameHint": "キーはすべての言語ファイルで名前が変更されます。古いキーを使っているコードは更新が必要です。",
+		"text": "{lang} のテキスト",
+		"submitAdd": "キーを追加",
+		"submitRename": "名前を変更",
+		"enter": "キーを入力してください。",
+		"spaces": "キーにスペースは使えません。",
+		"emptySegment": "ドットはパスの区切りです。区切られた部分を空にはできません。",
+		"exists": "そのキーはすでに存在します。",
+		"conflict": "「{key}」と競合しています。キーを文字列とグループの両方にすることはできません。"
+	},
+	"lang": {
+		"title": "言語を追加",
+		"code": "言語コード",
+		"enter": "言語コードを入力してください。",
+		"pattern": "de、pt-BR、zh-Hant のようなコードを使ってください。",
+		"exists": "その言語はすでにあります。",
+		"creates": "変更を送信するときに {file} を作成します。",
+		"submit": "言語を追加"
+	},
+	"review": {
+		"title": "変更の確認",
+		"nothing": "送信するものはありません。グリッドで行った編集がここに表示されます。",
+		"summary": "概要",
+		"files": "ファイル",
+		"added": "追加",
+		"changed": "変更",
+		"removed": "削除",
+		"issues": "プレースホルダーの問題",
+		"newFile": "新規ファイル",
+		"changes": {
+			"other": "{count} 件の変更"
+		},
+		"download": "変更を反映した {file} をダウンロード",
+		"before": "変更前：",
+		"after": "変更後：",
+		"renamedTo": "{key} に名前を変更",
+		"removedValue": "削除",
+		"renamedFrom": "{key} から名前を変更",
+		"undoRename": "{key} の名前変更を元に戻す",
+		"undoChange": "{key} へのこの変更を元に戻す",
+		"sendTo": "{repo} に送信",
+		"pr": "プルリクエストを作成",
+		"prHint": "{branch} から新しいブランチを作り、レビューに出します。",
+		"prForkHint": "あなたのフォークにブランチを作り、プルリクエストは {repo} に送られます。",
+		"commit": "{branch} にコミット",
+		"commitHint": "ブランチに直接反映します。メンテナー向けです。",
+		"commitNeeds": "リポジトリへの書き込み権限が必要です。",
+		"prTitle": "プルリクエストのタイトル",
+		"commitMessage": "コミットメッセージ",
+		"note": "レビュアーへのメモ",
+		"declaration": "申告",
+		"declPr": "{repo} の {langs} への {changes}。{branch} へのプルリクエストとして送ります。",
+		"declPrIssues": "{repo} の {langs} への {changes}（{issues}）。{branch} へのプルリクエストとして送ります。",
+		"declCommit": "{repo} の {langs} への {changes}。{branch} に直接コミットします。",
+		"declCommitIssues": "{repo} の {langs} への {changes}（{issues}）。{branch} に直接コミットします。",
+		"issueCount": {
+			"other": "プレースホルダーの問題 {count} 件"
+		},
+		"demoNote": "デモ：このタブの外には何も出ません。",
+		"sender": "差出人",
+		"demoVisitor": "デモの訪問者",
+		"you": "あなた",
+		"sending": "送信中…",
+		"openPr": "プルリクエストを作成"
+	},
+	"errors": {
+		"invalidJson": "{file} は有効な JSON ではありません（{detail}）。先にリポジトリで修正してください。",
+		"notObject": "{file} には JSON オブジェクトが必要です。先にリポジトリで修正してください。",
+		"duplicate": "{file} は {key} を 2 回定義しています（ネストとドット付きキーで 1 回ずつ）。先にリポジトリで修正してください。",
+		"token": "GitHub がトークンを拒否しました。もう一度サインインしてください。",
+		"rateLimit": "GitHub のレート制限に達しました。数分待ってからもう一度お試しください。",
+		"folderNotFound": "そのフォルダーまたはブランチが見つかりませんでした。両方の名前を確認してください。",
+		"branchNotFound": "そのブランチが見つかりませんでした。名前を確認してください。",
+		"repoNotFound": "リポジトリが見つかりません。所有者/名前とブランチ、そしてサインインした GitHub アカウント（またはトークン）からこのリポジトリが見えるかを確認してください。",
+		"conflict": "送信中に他の誰かがブランチを変更しました。再読み込みして最新のファイルを取得してから、もう一度送信してください。編集は下書きとして保存されています。",
+		"status": "GitHub が {status} を返しました。",
+		"statusMessage": "GitHub が {status} を返しました：{message}。",
+		"notFolder": "{dir} はフォルダーではなくファイルです。",
+		"stale": "読み込んだ後に {branch} 上の {files} が変更されました。再読み込みして最新版を取得してください。編集は下書きとして保存されています。"
+	}
+}

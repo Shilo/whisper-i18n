@@ -1,0 +1,290 @@
+{
+	"app": {
+		"title": "Whisper i18n editor",
+		"mark": "editor"
+	},
+	"common": {
+		"cancel": "Cancel",
+		"close": "Close",
+		"dismiss": "Dismiss",
+		"keepEditing": "Keep editing",
+		"optional": "optional",
+		"undo": "Undo",
+		"openDemo": "Open the demo",
+		"exitDemo": "Exit demo",
+		"signOut": "Sign out",
+		"discard": "Discard"
+	},
+	"language": {
+		"label": "Interface language",
+		"automatic": "Automatic ({name})"
+	},
+	"bar": {
+		"change": "Change repository, branch or folder",
+		"where": "on {branch} in {dir}",
+		"in": "in {dir}",
+		"demoSettings": "Demo settings",
+		"sample": "Sample files",
+		"demo": "Demo"
+	},
+	"signIn": {
+		"headline": "Translate an app without touching JSON.",
+		"intro": "Open the locale files of any GitHub repository that uses {library}, fill in what is missing, and send it back as a pull request. Everything runs in this tab; there is no server.",
+		"example": "Example: one row per key, one box per language",
+		"yourEdit": "your edit",
+		"stillMissing": "still missing",
+		"title": "Sign in with GitHub",
+		"why": "Needed to read the files and open a pull request.",
+		"enterCode": "Enter this code on GitHub, then come back here.",
+		"code": "Device code",
+		"copy": "Copy code",
+		"copied": "Copied",
+		"openDevice": "Open github.com/login/device",
+		"waiting": "Waiting for approval",
+		"continue": "Continue with GitHub",
+		"scope": "GitHub asks you to allow access to your public and private repositories (OAuth apps cannot be limited to one). For access to a single repository, use a fine-grained token instead.",
+		"useToken": "Use a personal access token instead",
+		"token": "Personal access token",
+		"tokenHint": "{link} limited to the repository, with {contents} and {pulls} set to read and write. It works for private repositories and grants the least access.",
+		"createToken": "Create a fine-grained token",
+		"checking": "Checking…",
+		"withToken": "Sign in with token",
+		"pasteFirst": "Paste a token first.",
+		"tokenRejected": "GitHub did not accept that token. Check it was copied in full and has not expired.",
+		"lookingTitle": "Just looking?",
+		"lookingHint": "Try the editor on sample files. Nothing is sent anywhere.",
+		"privacy": "Your token stays in this browser tab (session storage), is sent only to api.github.com, and is forgotten when the tab closes."
+	},
+	"auth": {
+		"service": "The sign-in service returned {status}.",
+		"notConfigured": "GitHub sign-in is not configured for this copy of the editor. Use a token instead.",
+		"expired": "The code expired. Start again.",
+		"profile": "GitHub approved the sign-in, but loading your profile failed: {error} Try again.",
+		"declined": "Sign-in was declined on GitHub."
+	},
+	"connect": {
+		"title": "Open locale files",
+		"hint": "Point the editor at the folder that holds one {ext} file per language.",
+		"tour": "Want a quick tour first? {link}.",
+		"repo": "Repository",
+		"repoPlaceholder": "owner/repository",
+		"repoHint": "A GitHub URL works too.",
+		"repoSuggest": "Your repositories are suggested as you type. Any public repository or GitHub URL works too.",
+		"branch": "Branch",
+		"branchPlaceholder": "default branch",
+		"folder": "Locales folder",
+		"load": "Load files",
+		"loading": "Loading…",
+		"openThese": "Open these files",
+		"badRepo": "Use the form owner/repository, for example {example}."
+	},
+	"loading": {
+		"demo": "Opening sample files…",
+		"repo": "Reading {dir} from {repo}…",
+		"repoBranch": "Reading {dir} from {repo} on {branch}…"
+	},
+	"notes": {
+		"restored": {
+			"one": "Restored {count} unsent edit from your last visit.",
+			"other": "Restored {count} unsent edits from your last visit."
+		},
+		"lost": "The files changed on GitHub since your last visit. Not restored: {items}.",
+		"lostRename": "rename {from} → {to}",
+		"lostNewKey": "new key {key}",
+		"andMore": "{list} and {count} more",
+		"skipped": "Skipped {files}: a locale file is named like a language, such as fr.json or pt-BR.json.",
+		"noFiles": "No locale files (such as en.json or pt-BR.json) in {dir} on {branch}.",
+		"sessionExpired": "Your GitHub session expired. Sign in again.",
+		"discarded": "Edits discarded.",
+		"nothingMissing": "Nothing missing in {langs}.",
+		"langAdded": "{lang} added. Its file is created when you send.",
+		"demoPr": {
+			"one": "Demo: this would open a pull request with {count} change. Nothing was sent.",
+			"other": "Demo: this would open a pull request with {count} changes. Nothing was sent."
+		},
+		"demoCommit": {
+			"one": "Demo: this would commit {count} change. Nothing was sent.",
+			"other": "Demo: this would commit {count} changes. Nothing was sent."
+		},
+		"prOpened": "Pull request #{number} opened.",
+		"viewOnGitHub": "View on GitHub",
+		"committed": "Committed to {branch}."
+	},
+	"empty": {
+		"noStrings": "These files have no strings yet.",
+		"addFirst": "Add the first key and its {lang} text.",
+		"addKey": "Add a key",
+		"noMatch": "Nothing matches “{query}”.",
+		"noneMissing": "Nothing is missing in the languages shown.",
+		"noEdits": "No edits yet.",
+		"showAll": "Show all keys"
+	},
+	"discard": {
+		"title": "Discard all edits?",
+		"body": {
+			"one": "{count} edit will be thrown away and the files go back to how they are on {branch}. This cannot be undone.",
+			"other": "{count} edits will be thrown away and the files go back to how they are on {branch}. This cannot be undone."
+		},
+		"bodyDemo": {
+			"one": "{count} edit will be thrown away and the sample files go back to how they were. This cannot be undone.",
+			"other": "{count} edits will be thrown away and the sample files go back to how they were. This cannot be undone."
+		},
+		"confirm": "Discard edits"
+	},
+	"settings": {
+		"title": "Repository",
+		"source": "Source language",
+		"sourceHint": "Other languages are checked against its placeholders.",
+		"demoHint": "The demo uses built-in sample files. Sign in to open your own repository.",
+		"draftKept": {
+			"one": "Your {count} unsent edit stays saved as a draft for {repo} if you switch.",
+			"other": "Your {count} unsent edits stay saved as a draft for {repo} if you switch."
+		}
+	},
+	"toolbar": {
+		"search": "Search keys and text",
+		"show": "Show",
+		"all": "All",
+		"missing": "Missing",
+		"edited": "Edited",
+		"next": "Next",
+		"nextMissing": "Next missing",
+		"nextTitle": "Jump to the next untranslated box (Alt+N)",
+		"addKey": "Add a key",
+		"key": "Key",
+		"languages": "Languages shown",
+		"langMissing": "{lang}: {count} missing",
+		"langComplete": "{lang}: complete",
+		"source": "source",
+		"missingState": "missing",
+		"complete": "complete",
+		"language": "Language"
+	},
+	"status": {
+		"summary": "{edits} in {files}",
+		"edits": {
+			"one": "{count} edit",
+			"other": "{count} edits"
+		},
+		"files": {
+			"one": "{count} file",
+			"other": "{count} files"
+		},
+		"draft": "draft kept in this browser",
+		"none": "No edits yet",
+		"keys": "{enter} next row {shiftEnter} new line {esc} restore box",
+		"review": "Review & send"
+	},
+	"grid": {
+		"key": "Key",
+		"countOf": "{shown} of {total}",
+		"source": "source",
+		"complete": "complete",
+		"missing": "{count} missing",
+		"renamed": "renamed",
+		"renamedFrom": "Renamed from {key}",
+		"new": "new",
+		"restore": "Restore",
+		"rename": "Rename",
+		"renameKey": "Rename {key}",
+		"delete": "Delete",
+		"deleteKey": "Delete {key}",
+		"edited": "edited",
+		"notTranslatedState": "not translated",
+		"fixed": "Not text here; edit it in the file",
+		"cell": "{lang} ({code}) for {key}",
+		"optionalPlural": "Optional plural form",
+		"missingInSource": "Missing in source",
+		"notTranslated": "Not translated",
+		"missingPlaceholders": "Missing {placeholders}",
+		"extraPlaceholders": "Not in source: {placeholders}",
+		"showing": "Showing {shown} of {total} keys…"
+	},
+	"key": {
+		"add": "Add a key",
+		"renameTitle": "Rename key",
+		"key": "Key",
+		"hint": "Dots make groups. Files that use nested objects get a nested entry; flat files keep the dotted key.",
+		"renameHint": "The key is renamed in every language file. Code that uses the old key will need updating.",
+		"text": "{lang} text",
+		"submitAdd": "Add key",
+		"submitRename": "Rename",
+		"enter": "Enter a key.",
+		"spaces": "Keys cannot contain spaces.",
+		"emptySegment": "Dots separate path segments; a segment cannot be empty.",
+		"exists": "That key already exists.",
+		"conflict": "Conflicts with “{key}”: a key cannot be both a string and a group."
+	},
+	"lang": {
+		"title": "Add a language",
+		"code": "Language code",
+		"enter": "Enter a language code.",
+		"pattern": "Use a code like de, pt-BR or zh-Hant.",
+		"exists": "That language is already here.",
+		"creates": "Creates {file} when you send your changes.",
+		"submit": "Add language"
+	},
+	"review": {
+		"title": "Review changes",
+		"nothing": "Nothing to send. Edits you make in the grid appear here.",
+		"summary": "Summary",
+		"files": "Files",
+		"added": "Added",
+		"changed": "Changed",
+		"removed": "Removed",
+		"issues": "Placeholder issues",
+		"newFile": "new file",
+		"changes": {
+			"one": "{count} change",
+			"other": "{count} changes"
+		},
+		"download": "Download {file} with your changes",
+		"before": "Before:",
+		"after": "After:",
+		"renamedTo": "renamed to {key}",
+		"removedValue": "removed",
+		"renamedFrom": "renamed from {key}",
+		"undoRename": "Undo renaming {key}",
+		"undoChange": "Undo this change to {key}",
+		"sendTo": "Send to {repo}",
+		"pr": "Open a pull request",
+		"prHint": "A new branch off {branch}, for review.",
+		"prForkHint": "Your fork gets a branch; the pull request goes to {repo}.",
+		"commit": "Commit to {branch}",
+		"commitHint": "Straight to the branch. For maintainers.",
+		"commitNeeds": "Needs write access to the repository.",
+		"prTitle": "Pull request title",
+		"commitMessage": "Commit message",
+		"note": "Note for the reviewer",
+		"declaration": "Declaration",
+		"declPr": "{changes} to {langs} in {repo}, as a pull request into {branch}.",
+		"declPrIssues": "{changes} to {langs} in {repo}, as a pull request into {branch}, with {issues}.",
+		"declCommit": "{changes} to {langs} in {repo}, committed straight to {branch}.",
+		"declCommitIssues": "{changes} to {langs} in {repo}, committed straight to {branch}, with {issues}.",
+		"issueCount": {
+			"one": "{count} placeholder issue",
+			"other": "{count} placeholder issues"
+		},
+		"demoNote": "Demo: nothing leaves this tab.",
+		"sender": "Sender",
+		"demoVisitor": "demo visitor",
+		"you": "you",
+		"sending": "Sending…",
+		"openPr": "Open pull request"
+	},
+	"errors": {
+		"invalidJson": "{file} is not valid JSON ({detail}). Fix it in the repository first.",
+		"notObject": "{file} must contain a JSON object. Fix it in the repository first.",
+		"duplicate": "{file} defines {key} twice, once nested and once as a dotted key. Fix it in the repository first.",
+		"token": "GitHub rejected the token. Sign in again.",
+		"rateLimit": "GitHub rate limit reached. Wait a few minutes and try again.",
+		"folderNotFound": "That folder or branch was not found. Check both names.",
+		"branchNotFound": "That branch was not found. Check its name.",
+		"repoNotFound": "Repository not found. Check the owner/name and branch, and that the GitHub account you signed in with (or your token) can see this repository.",
+		"conflict": "Someone else changed the branch while you were sending. Reload to get the latest files, then send again; your edits are kept as a draft.",
+		"status": "GitHub returned {status}.",
+		"statusMessage": "GitHub returned {status}: {message}.",
+		"notFolder": "{dir} is a file, not a folder.",
+		"stale": "{files} changed on {branch} since you loaded it. Reload to get the latest version; your edits are kept as a draft."
+	}
+}
