@@ -5,12 +5,15 @@
 	import Icon from './Icon.svelte';
 	import { languageName } from '../lang.js';
 	import { split } from '../i18n.js';
+	import { REMEMBER_DAYS } from '../session.svelte.js';
 
 	/** @type {{ ondemo: () => void }} */
 	let { ondemo } = $props();
 
 	let showToken = $state(!oauthAvailable);
 	let token = $state('');
+	/** Keep the token on this device for 30 days, not only in this tab: the reader's choice, off at first. */
+	let remember = $state(false);
 	let busy = $state(false);
 	let error = $state('');
 	/** @type {{ userCode: string, verificationUri: string, cancel: () => void } | null} */
@@ -26,7 +29,7 @@
 		error = '';
 		busy = true;
 		try {
-			const flow = await startDeviceFlow();
+			const flow = await startDeviceFlow(remember);
 			device = flow;
 			focusSoon(() => deviceLink);
 			flow.done.then(
@@ -59,7 +62,7 @@
 		error = '';
 		busy = true;
 		try {
-			await finishSignIn(token);
+			await finishSignIn(token, remember);
 			token = '';
 		} catch (err) {
 			error = err.status === 401 ? t('signIn.tokenRejected') : err.message;
@@ -169,6 +172,11 @@
 					<button class="btn solid wide" disabled={busy}>{busy ? t('signIn.checking') : t('signIn.withToken')}</button>
 				</form>
 			{/if}
+
+			<label class="block remember">
+				<input type="checkbox" bind:checked={remember} />
+				<span>{t('signIn.remember', { days: REMEMBER_DAYS })}<span class="hint">{t('signIn.rememberHint')}</span></span>
+			</label>
 		{/if}
 
 		{#if error}<p class="error-text block-pad" role="alert">{error}</p>{/if}
@@ -326,6 +334,22 @@
 		gap: 0.75rem;
 		padding: 1.25rem;
 		border-bottom: 1px solid var(--rule);
+	}
+	.remember {
+		grid-template-columns: auto 1fr;
+		align-items: start;
+		gap: 0.625rem;
+		cursor: pointer;
+	}
+	.remember input {
+		width: 1.125rem;
+		height: 1.125rem;
+		margin: 0.125rem 0 0;
+		accent-color: var(--form-ink);
+	}
+	.remember .hint {
+		display: block;
+		margin-top: 0.25rem;
 	}
 	.block-pad {
 		padding: 0.75rem 1.25rem 0;

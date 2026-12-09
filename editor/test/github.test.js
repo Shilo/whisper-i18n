@@ -1,6 +1,6 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { api, listLocaleFiles, listUserRepos, readFile, submit } from '../src/lib/github.js';
+import { api, listBranches, listLocaleFiles, listTree, listUserRepos, readFile, submit } from '../src/lib/github.js';
 import { makeDoc, LocaleDoc } from './helpers.js';
 
 // A fake GitHub API: routes are "METHOD /path" -> handler(body) returning [status, json or bytes].
@@ -116,7 +116,7 @@ test('GitHub errors map to messages a translator can act on', async () => {
 		[401, '', '/user', 'GitHub rejected the token. Sign in again.'],
 		[403, 'API rate limit exceeded', '/user', 'GitHub rate limit reached. Wait a few minutes and try again.'],
 		[403, 'Resource not accessible by integration', '/repos/o/app/pulls', 'GitHub returned 403: Resource not accessible by integration.'],
-		[404, '', '/repos/o/app/contents/src', 'That folder or branch was not found. Check both names.'],
+		[404, '', '/repos/o/app/contents/src', 'That folder or branch was not found. Check both names, or clear the folder to find it automatically.'],
 		[404, '', '/repos/o/app/git/ref/heads/x', 'That branch was not found. Check its name.'],
 		[404, '', '/repos/o/app', /^Repository not found\./],
 		[409, '', '/repos/o/app/git/refs/heads/main', /^Someone else changed the branch/],
@@ -170,4 +170,25 @@ test('the account’s repositories are listed by last push, up to three pages, a
 	assert.deepEqual(await listUserRepos('token-b'), []);
 	routes['GET /user/repos'] = () => [200, page(1, 1)];
 	assert.deepEqual(await listUserRepos('token-b'), ['me/repo-1-0']);
+});
+
+test('listTree lists every file of a branch in one request, and says when GitHub cut it short', async () => {
+	routes['GET /repos/o/app/git/trees/HEAD'] = () => [200, { tree: [{ path: 'src/locales/en.json', type: 'blob', sha: 's' }], truncated: true }];
+	const listed = await listTree('t', 'o/app', 'HEAD');
+	assert.deepEqual(listed, { tree: [{ path: 'src/locales/en.json', type: 'blob', sha: 's' }], truncated: true });
+	assert.deepEqual(
+		calls.map((c) => c.path),
+		['/repos/o/app/git/trees/HEAD?recursive=1']
+	);
+	await assert.rejects(listTree('t', 'o/app', 'nope'), { status: 404, message: 'That branch was not found. Check its name.' });
+});
+
+test('listBranches asks once per repository, and again after a failure', async () => {
+	routes['GET /repos/o/app/branches'] = () => [200, [{ name: 'main' }, { name: 'dev' }]];
+	assert.deepEqual(await listBranches('t', 'o/app'), ['main', 'dev']);
+	assert.deepEqual(await listBranches('t', 'o/app'), ['main', 'dev']);
+	assert.equal(calls.length, 1);
+	assert.deepEqual(await listBranches('t', 'o/gone'), []);
+	routes['GET /repos/o/gone/branches'] = () => [200, [{ name: 'trunk' }]];
+	assert.deepEqual(await listBranches('t', 'o/gone'), ['trunk']);
 });

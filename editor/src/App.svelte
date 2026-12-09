@@ -1,7 +1,8 @@
 <script>
 	import { onMount, untrack, tick } from 'svelte';
-	import { auth, config, saveConfig, clearSession } from './lib/session.svelte.js';
-	import { getRepo, listLocaleFiles, readFile, submit } from './lib/github.js';
+	import { auth, config, saveConfig, savePlace, clearSession } from './lib/session.svelte.js';
+	import { getRepo, listLocaleFiles, listTree, readFile, submit } from './lib/github.js';
+	import { clearWinner, localeFolders } from './lib/detect.js';
 	import { LocaleDoc } from './lib/doc.svelte.js';
 	import { notify, dismiss } from './lib/toast.svelte.js';
 	import { t } from 'whisper-i18n/svelte';
@@ -24,6 +25,8 @@
 	let branch = $state('');
 	let canPush = $state(false);
 	let loadError = $state('');
+	/** Loading found several locale folders and none clearly the one: the form opens its folder list. */
+	let pickFolder = $state(false);
 	/** Language requested by a shared link (?lang=fr): show it next to the source. */
 	let focusLang = '';
 
@@ -64,7 +67,7 @@
 		if (p.get('repo')) {
 			// A shared link describes one repository: what it leaves out takes the defaults,
 			// not whatever this browser used last.
-			saveConfig({ repo: p.get('repo') ?? '', branch: p.get('branch') || '', dir: p.get('path') || 'src/locales' });
+			saveConfig({ repo: p.get('repo') ?? '', branch: p.get('branch') || '', dir: p.get('path') || '' });
 		}
 		focusLang = p.get('lang') || '';
 		if (p.has('demo')) return void openDemo(p.get('demo') === 'large');
@@ -148,17 +151,22 @@
 		demo = false;
 		view = 'loading';
 		loadError = '';
+		pickFolder = false;
 		loadUI();
 		try {
 			const token = auth.token;
-			// With no branch given, the folder can only be listed once the default branch is known.
-			const [repo, listed] = await Promise.all([
-				getRepo(token, config.repo),
-				config.branch ? listLocaleFiles(token, config.repo, config.branch, config.dir) : null
-			]);
+			const detect = !config.dir;
+			// With no folder given, one listing of every file finds it ("HEAD" is the default branch).
+			// With no branch given, a folder can only be listed once the default branch is known.
+			const repoInfo = getRepo(token, config.repo);
+			const listing = detect ? findFolder(token) : config.branch ? listLocaleFiles(token, config.repo, config.branch, config.dir) : null;
+			// A repository that cannot be read explains the failure better than its folder or branch.
+			const [repo, listed] = await Promise.all([repoInfo, listing?.catch((e) => repoInfo.then(() => Promise.reject(e)))]);
+			if (!listed && detect) return;
 			const b = config.branch || repo.defaultBranch;
 			const { files: list, skipped } = listed ?? (await listLocaleFiles(token, config.repo, b, config.dir));
 			if (!list.length) throw new Error(t('notes.noFiles', { dir: config.dir, branch: b }));
+			savePlace(config.repo, { branch: config.branch, dir: config.dir });
 			branch = b;
 			canPush = repo.canPush;
 			mode = canPush ? config.mode : 'pr';
@@ -177,6 +185,29 @@
 			loadError = e.message;
 			view = 'connect';
 		}
+	}
+
+	/**
+	 * Find the locales folder from one listing of the repository's files. Opens the only folder, or
+	 * one with more languages than the others; with several as good, it lists them in the form
+	 * and resolves to null.
+	 * @param {string} token
+	 */
+	async function findFolder(token) {
+		const { tree, truncated } = await listTree(token, config.repo, config.branch || 'HEAD');
+		const folders = localeFolders(tree, config.source);
+		const branchName = config.branch || t('connect.defaultBranch');
+		if (!folders.length) throw new Error(t(truncated ? 'connect.tooLarge' : 'connect.noneFound', { branch: branchName }));
+		savePlace(config.repo, { folders: folders.map((f) => f.dir) });
+		const pick = clearWinner(folders);
+		if (!pick) {
+			loadError = t('connect.pickFolder');
+			pickFolder = true;
+			view = 'connect';
+			return null;
+		}
+		saveConfig({ dir: pick.dir });
+		return { files: pick.files, skipped: pick.skipped };
 	}
 
 	async function openDemo(large = false) {
@@ -429,7 +460,7 @@
 						<p class="load-error" role="alert">{loadError}</p>
 					{/if}
 					<div class="panel-body">
-						<ConnectForm initial={config} onsubmit={connect} />
+						<ConnectForm initial={config} {pickFolder} onsubmit={connect} />
 					</div>
 				</section>
 				<p class="hint aside">
@@ -471,9 +502,11 @@
 				<p class="caption" aria-live="polite">
 					{#if view === 'loading'}{demo
 							? t('loading.demo')
-							: config.branch
-								? t('loading.repoBranch', { dir: config.dir, repo: config.repo, branch: config.branch })
-								: t('loading.repo', { dir: config.dir, repo: config.repo })}{/if}
+							: !config.dir
+								? t('loading.find', { repo: config.repo })
+								: config.branch
+									? t('loading.repoBranch', { dir: config.dir, repo: config.repo, branch: config.branch })
+									: t('loading.repo', { dir: config.dir, repo: config.repo })}{/if}
 				</p>
 				{#each { length: 9 } as _, i (i)}
 					<div class="sk-row"><span></span><span></span><span></span><span></span></div>

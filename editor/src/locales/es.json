@@ -49,11 +49,13 @@
 		"createToken": "Crea un token específico",
 		"checking": "Comprobando…",
 		"withToken": "Iniciar sesión con token",
+		"remember": "Mantener la sesión iniciada {days} días",
+		"rememberHint": "Solo en un ordenador que sea tuyo. Si no, la sesión se cierra al cerrar esta pestaña.",
 		"pasteFirst": "Primero pega un token.",
 		"tokenRejected": "GitHub no aceptó ese token. Comprueba que lo copiaste completo y que no ha caducado.",
 		"lookingTitle": "¿Solo quieres mirar?",
 		"lookingHint": "Prueba el editor con archivos de ejemplo. No se envía nada a ninguna parte.",
-		"privacy": "Tu token se queda en esta pestaña del navegador (session storage), solo se envía a api.github.com y se olvida al cerrar la pestaña."
+		"privacy": "Tu token solo se envía a api.github.com. Se guarda en esta pestaña (session storage) y se olvida al cerrarla, salvo que elijas mantener la sesión iniciada en este dispositivo."
 	},
 	"auth": {
 		"service": "El servicio de inicio de sesión devolvió {status}.",
@@ -69,19 +71,25 @@
 		"repo": "Repositorio",
 		"repoPlaceholder": "propietario/repositorio",
 		"repoHint": "También sirve una URL de GitHub.",
-		"repoSuggest": "Tus repositorios se sugieren mientras escribes. También sirve cualquier repositorio público o URL de GitHub.",
+		"repoSuggest": "Elige uno de tus repositorios o escribe cualquier repositorio público o URL de GitHub.",
 		"branch": "Rama",
 		"branchPlaceholder": "rama predeterminada",
+		"defaultBranch": "la rama predeterminada",
 		"folder": "Carpeta de idiomas",
+		"folderPlaceholder": "buscar automáticamente",
 		"load": "Cargar archivos",
 		"loading": "Cargando…",
 		"openThese": "Abrir estos archivos",
-		"badRepo": "Usa la forma propietario/repositorio, por ejemplo {example}."
+		"badRepo": "Usa la forma propietario/repositorio, por ejemplo {example}.",
+		"noneFound": "No se encontraron archivos de idioma en {branch}. Escribe la carpeta que los contiene.",
+		"tooLarge": "Este repositorio es demasiado grande para buscar en él. Escribe la carpeta que contiene los archivos de idioma.",
+		"pickFolder": "Varias carpetas contienen archivos de idioma. Elige la que quieres abrir."
 	},
 	"loading": {
 		"demo": "Abriendo archivos de ejemplo…",
 		"repo": "Leyendo {dir} de {repo}…",
-		"repoBranch": "Leyendo {dir} de {repo} en {branch}…"
+		"repoBranch": "Leyendo {dir} de {repo} en {branch}…",
+		"find": "Buscando los archivos de idioma en {repo}…"
 	},
 	"notes": {
 		"restored": {
@@ -288,7 +296,7 @@
 		"duplicate": "{file} define {key} dos veces, una anidada y otra como clave con puntos. Corrígelo primero en el repositorio.",
 		"token": "GitHub rechazó el token. Vuelve a iniciar sesión.",
 		"rateLimit": "Se alcanzó el límite de peticiones de GitHub. Espera unos minutos e inténtalo de nuevo.",
-		"folderNotFound": "No se encontró esa carpeta o rama. Comprueba ambos nombres.",
+		"folderNotFound": "No se encontró esa carpeta o rama. Revisa ambos nombres o vacía la carpeta para buscarla automáticamente.",
 		"branchNotFound": "No se encontró esa rama. Comprueba su nombre.",
 		"repoNotFound": "No se encontró el repositorio. Comprueba el propietario/nombre y la rama, y que la cuenta de GitHub con la que iniciaste sesión (o tu token) pueda ver este repositorio.",
 		"conflict": "Otra persona cambió la rama mientras enviabas. Recarga para obtener los archivos más recientes y vuelve a enviar; tus cambios se guardan como borrador.",

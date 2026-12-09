@@ -49,11 +49,13 @@
 		"createToken": "创建细粒度令牌",
 		"checking": "正在检查…",
 		"withToken": "使用令牌登录",
+		"remember": "保持登录 {days} 天",
+		"rememberHint": "仅在你自己的电脑上使用。否则关闭此标签页时会退出登录。",
 		"pasteFirst": "请先粘贴令牌。",
 		"tokenRejected": "GitHub 未接受该令牌。请检查是否完整复制，以及是否已过期。",
 		"lookingTitle": "只是看看？",
 		"lookingHint": "可以用示例文件试用编辑器，不会发送任何内容。",
-		"privacy": "你的令牌只保存在此浏览器标签页中（会话存储），只发送到 api.github.com，并在标签页关闭时清除。"
+		"privacy": "你的令牌只会发送到 api.github.com。它保存在此标签页中（session storage），关闭标签页即被清除，除非你选择在此设备上保持登录。"
 	},
 	"auth": {
 		"service": "登录服务返回了 {status}。",
@@ -69,19 +71,25 @@
 		"repo": "仓库",
 		"repoPlaceholder": "所有者/仓库",
 		"repoHint": "也可以使用 GitHub URL。",
-		"repoSuggest": "输入时会推荐你的仓库。也可以使用任何公开仓库或 GitHub URL。",
+		"repoSuggest": "从你的仓库中选择，或输入任意公开仓库或 GitHub URL。",
 		"branch": "分支",
 		"branchPlaceholder": "默认分支",
+		"defaultBranch": "默认分支",
 		"folder": "语言文件夹",
+		"folderPlaceholder": "自动查找",
 		"load": "加载文件",
 		"loading": "正在加载…",
 		"openThese": "打开这些文件",
-		"badRepo": "请使用“所有者/仓库”格式，例如 {example}。"
+		"badRepo": "请使用“所有者/仓库”格式，例如 {example}。",
+		"noneFound": "在 {branch} 上没有找到语言文件。请输入存放它们的文件夹。",
+		"tooLarge": "这个仓库太大，无法搜索。请输入存放语言文件的文件夹。",
+		"pickFolder": "有多个文件夹包含语言文件。请选择要打开的那个。"
 	},
 	"loading": {
 		"demo": "正在打开示例文件…",
 		"repo": "正在从 {repo} 读取 {dir}…",
-		"repoBranch": "正在从 {repo} 的 {branch} 分支读取 {dir}…"
+		"repoBranch": "正在从 {repo} 的 {branch} 分支读取 {dir}…",
+		"find": "正在 {repo} 中查找语言文件…"
 	},
 	"notes": {
 		"restored": {
@@ -268,7 +276,7 @@
 		"duplicate": "{file} 定义了两次 {key}：一次为嵌套形式，一次为带点号的键。请先在仓库中修复。",
 		"token": "GitHub 拒绝了该令牌。请重新登录。",
 		"rateLimit": "已达到 GitHub 速率限制。请等待几分钟后重试。",
-		"folderNotFound": "未找到该文件夹或分支。请检查两者的名称。",
+		"folderNotFound": "找不到该文件夹或分支。请检查两个名称，或清空文件夹以自动查找。",
 		"branchNotFound": "未找到该分支。请检查其名称。",
 		"repoNotFound": "未找到仓库。请检查所有者/名称和分支，并确认你登录的 GitHub 账号（或你的令牌）可以访问此仓库。",
 		"conflict": "发送期间有其他人更改了该分支。请重新加载以获取最新文件，然后再次发送；你的编辑已保存为草稿。",

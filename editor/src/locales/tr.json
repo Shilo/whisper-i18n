@@ -49,11 +49,13 @@
 		"createToken": "Ayrıntılı izinli bir token oluşturun",
 		"checking": "Denetleniyor…",
 		"withToken": "Token ile giriş yap",
+		"remember": "{days} gün oturumum açık kalsın",
+		"rememberHint": "Yalnızca size ait bir bilgisayarda. Aksi halde bu sekme kapanınca oturumunuz kapanır.",
 		"pasteFirst": "Önce bir token yapıştırın.",
 		"tokenRejected": "GitHub bu token'ı kabul etmedi. Eksiksiz kopyalandığını ve süresinin dolmadığını kontrol edin.",
 		"lookingTitle": "Sadece göz mü atıyorsunuz?",
 		"lookingHint": "Düzenleyiciyi örnek dosyalarla deneyin. Hiçbir yere bir şey gönderilmez.",
-		"privacy": "Token'ınız bu tarayıcı sekmesinde (session storage) kalır, yalnızca api.github.com adresine gönderilir ve sekme kapanınca unutulur."
+		"privacy": "Token’ınız yalnızca api.github.com’a gönderilir. Bu sekmede (session storage) tutulur ve sekme kapanınca unutulur; bu cihazda oturumunuzun açık kalmasını seçerseniz bu geçerli olmaz."
 	},
 	"auth": {
 		"service": "Giriş hizmeti {status} yanıtı verdi.",
@@ -69,19 +71,25 @@
 		"repo": "Depo",
 		"repoPlaceholder": "sahip/depo",
 		"repoHint": "GitHub URL'si de olur.",
-		"repoSuggest": "Siz yazdıkça depolarınız önerilir. Herhangi bir herkese açık depo veya GitHub URL'si de olur.",
+		"repoSuggest": "Depolarınızdan birini seçin ya da herhangi bir herkese açık depo veya GitHub URL’si yazın.",
 		"branch": "Dal",
 		"branchPlaceholder": "varsayılan dal",
+		"defaultBranch": "varsayılan dal",
 		"folder": "Dil klasörü",
+		"folderPlaceholder": "otomatik bul",
 		"load": "Dosyaları yükle",
 		"loading": "Yükleniyor…",
 		"openThese": "Bu dosyaları aç",
-		"badRepo": "Biçim sahip/depo olmalı, örneğin {example}."
+		"badRepo": "Biçim sahip/depo olmalı, örneğin {example}.",
+		"noneFound": "{branch} üzerinde dil dosyası bulunamadı. Dosyaları içeren klasörü yazın.",
+		"tooLarge": "Bu depo aranamayacak kadar büyük. Dil dosyalarını içeren klasörü yazın.",
+		"pickFolder": "Birden fazla klasörde dil dosyası var. Açılacak olanı seçin."
 	},
 	"loading": {
 		"demo": "Örnek dosyalar açılıyor…",
 		"repo": "{repo} deposundaki {dir} klasörü okunuyor…",
-		"repoBranch": "{repo} deposunun {branch} dalındaki {dir} klasörü okunuyor…"
+		"repoBranch": "{repo} deposunun {branch} dalındaki {dir} klasörü okunuyor…",
+		"find": "{repo} içinde dil dosyaları aranıyor…"
 	},
 	"notes": {
 		"restored": {
@@ -278,7 +286,7 @@
 		"duplicate": "{file} dosyası {key} anahtarını iki kez tanımlıyor: bir kez iç içe, bir kez noktalı anahtar olarak. Önce depoda düzeltin.",
 		"token": "GitHub token'ı reddetti. Tekrar giriş yapın.",
 		"rateLimit": "GitHub istek sınırına ulaşıldı. Birkaç dakika bekleyip tekrar deneyin.",
-		"folderNotFound": "Bu klasör veya dal bulunamadı. İki adı da kontrol edin.",
+		"folderNotFound": "Bu klasör veya dal bulunamadı. İki adı da kontrol edin ya da otomatik bulunması için klasörü boş bırakın.",
 		"branchNotFound": "Bu dal bulunamadı. Adını kontrol edin.",
 		"repoNotFound": "Depo bulunamadı. Sahip/ad ile dalı kontrol edin ve giriş yaptığınız GitHub hesabının (veya token'ınızın) bu depoyu görebildiğinden emin olun.",
 		"conflict": "Siz gönderirken başka biri dalı değiştirdi. En son dosyaları almak için yeniden yükleyin, sonra tekrar gönderin; düzenlemeleriniz taslak olarak saklanır.",
