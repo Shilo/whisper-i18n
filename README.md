@@ -947,9 +947,17 @@ Project-specific guidance (tone, brand names, notes per language) belongs in a `
 
 ## Editor
 
-A companion editor lets translators work on the JSON files in a grid, in the browser, and send their changes as a pull request. It runs entirely client-side and talks to GitHub directly.
+Most developers edit the JSON files in their own editor, or have an AI agent do it with the [locale tools](#locale-tools-and-agent-skills). The companion editor is for everyone else: an app's users, a team's translators, volunteers who would rather not touch JSON or git. They open your repository's locale folder in a grid, one row per key and one column per language, fill in what is missing, and send a pull request. No setup and no write access: a GitHub account is enough, and a fork is made for them. It runs in the browser and talks to GitHub directly, and its own interface speaks ten languages, through Whisper i18n.
 
-**[Open the editor](https://shilo.github.io/whisper-i18n/)** · [About and self-hosting](editor/README.md)
+Put a "Help translate" link in your README or on your app's about page, with your repository and locales folder:
+
+```md
+[Help translate](https://shilo.github.io/whisper-i18n/?repo=owner/name&path=src/locales)
+```
+
+Add `&lang=fr` to show one language next to the source, and `&branch=…` for a branch other than the default.
+
+**[Open the editor](https://shilo.github.io/whisper-i18n/)** · [Try it on sample files](https://shilo.github.io/whisper-i18n/?demo) · [Demo app](https://shilo.github.io/whisper-i18n/demo/) · [About and self-hosting](editor/README.md)
 
 ## Size and speed
 
