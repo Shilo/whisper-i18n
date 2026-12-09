@@ -27,7 +27,7 @@
 </script>
 
 <header class="band">
-    <p class="wordmark"><Pictogram name="mark" /> whisper-i18n</p>
+    <p class="wordmark"><Pictogram name="mark" /> Whisper i18n</p>
     <nav aria-label={t('nav.languages')}>
         <!-- setLocale() remembers the choice, because init() was given a persistKey. -->
         <LanguageGates onchoose={setLocale} />

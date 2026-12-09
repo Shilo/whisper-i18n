@@ -72,7 +72,7 @@ Then make components follow the instance:
 
 ### Svelte
 
-The Svelte entry is a runes module that the app's Svelte plugin compiles; the app does not need runes switched on. Vite, Rollup and esbuild need nothing else. With webpack, make the `svelte-loader` rule also match `.svelte.js` files (`test: /\.svelte(\.js)?$/`). For Vitest component tests, set `resolve: { conditions: ['browser'] }`. Import everything from `whisper-i18n/svelte`, never from the package root, and skip `i18n.js` and `browser()`.
+The Svelte entry is a runes module that the app's Svelte plugin compiles; the app does not need runes switched on. Vite and Rollup need nothing else; an esbuild or other single-file build adds `define: { 'import.meta.env.DEV': 'false' }` to production builds, or it bundles the dev overlay. With webpack, make the `svelte-loader` rule also match `.svelte.js` files (`test: /\.svelte(\.js)?$/`). For Vitest component tests, set `resolve: { conditions: ['browser'] }`. Import everything from `whisper-i18n/svelte`, never from the package root, and skip `i18n.js` and `browser()`.
 
 `src/lib/i18n.js`:
 

@@ -44,8 +44,8 @@ The library is now Whisper i18n, the npm package `whisper-i18n` (it was `svelte-
 
 ### Size
 
-- Core: 1,402 B gzip for `createWhisper`, 1,917 B with every export.
-- Svelte entry, core included: 2,195 B gzip for a typical app (was 1,779), 2,520 B with every export (was 2,106); 48 B of that is detection trying a language whole (below). The split costs a Svelte app about 330 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,200 and 2,530.
+- Core: 1,402 B gzip for `createWhisper`, 1,918 B with every export.
+- Svelte entry, core included: 2,197 B gzip for a typical app (was 1,779), 2,522 B with every export (was 2,106); 48 B of that is detection trying a language whole (below). The split costs a Svelte app about 330 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,200 and 2,530.
 - Adapters, on top of the core: Lit 202 B gzip, Vue 208, Solid 216, React 221, Preact 249, Angular 250. Each has a budget of its own.
 - Speed is unchanged for Svelte (10.6 ns for a repeated key, was 11.0) and the core alone is faster (6.5 ns).
 

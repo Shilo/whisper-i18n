@@ -92,7 +92,7 @@ mount(App, { target: document.getElementById('app') });
 
 `whisper-i18n/browser`: `browser`. `whisper-i18n/react`, `whisper-i18n/preact`, `whisper-i18n/vue`, `whisper-i18n/solid`, `whisper-i18n/angular`: `useWhisper`. `whisper-i18n/lit`: `WhisperController`.
 
-`whisper-i18n/svelte`: `init`, `registerLoader`, `addDictionary`, `loadLocale`, `setLocale`, `resetLocale`, `getLocale`, `getLocales`, `detectLocale`, `localeName`, `t`, `locale`, `formatNumber`, `formatPercent`, `formatDate`. Types: the core's, without `Whisper` and `WhisperKeys`.
+`whisper-i18n/svelte`: `init`, `registerLoader`, `addDictionary`, `loadLocale`, `setLocale`, `resetLocale`, `getLocale`, `getLocales`, `detectLocale`, `localeName`, `t`, `locale`, `formatNumber`, `formatPercent`, `formatDate`. Types: every type of the core, and its own `WhisperOptions`.
 
 ## Locale tools
 
@@ -107,6 +107,6 @@ When translating or auditing locale files, follow the skills instead of editing 
 ## Docs
 
 - [README](README.md): full guide, a quick start per framework, API tables, recipes
-- [CHANGELOG](CHANGELOG.md): what changed in each release, what 3.0 moved and what 2.0 replaced from 1.x
+- [CHANGELOG](https://github.com/Shilo/whisper-i18n/blob/main/CHANGELOG.md): what changed in each release, what 3.0 moved and what 2.0 replaced from 1.x
 - Type declarations: [core](index.d.ts), [browser](browser/index.d.ts), [Svelte](svelte/index.d.ts)
-- [Editor](editor/README.md): browser-based grid editor for locale files that submits pull requests
+- [Editor](https://github.com/Shilo/whisper-i18n/blob/main/editor/README.md): browser-based grid editor for locale files that submits pull requests

@@ -127,7 +127,7 @@ export const language = browser(whisper, { persistKey: 'my-app-locale' });
 await language.init({ fallback: 'en' });
 ```
 
-`import.meta.glob` makes every locale a separate chunk. `init` picks the starting locale and waits for its dictionary, so the first paint is already in that language. If your build target has no top-level `await`, as with the default target of Vite 5 and 6, render after `init(…).then(…)`.
+`import.meta.glob` makes every locale a separate chunk. `init` picks the starting locale and waits for its dictionary, so the first paint is already in that language. If your build target has no top-level `await`, as with the default target of Vite 5 and 6 or an Angular app with zone.js, render after `init(…).then(…)`.
 
 The core is plain JavaScript with no imports. It knows messages, locales, loaders, plurals and `Intl`, and nothing about a framework, the page, storage or the browser's languages. An instance has `init`, `addDictionary`, `registerLoader`, `loadLocale`, `setLocale`, `getLocale`, `getLocales`, `t`, `has` and `subscribe`. They are plain functions, so take them off the instance once (`const { t } = whisper`) and call sites read `t('key')`, which is also what the [locale tools](#locale-tools-and-agent-skills) look for.
 
@@ -329,6 +329,7 @@ Instances share nothing, so an app embedded in another one, such as an editor in
 
 ```js
 import { createWhisper, matchLocale, localeDir } from 'whisper-i18n';
+import en from './locales/en.json';
 
 export function createEditor(target, { locale }) {
     const whisper = createWhisper();

@@ -11,7 +11,7 @@ const PROXY = (import.meta.env.VITE_CORS_PROXY_URL || '').replace(/\/$/, '');
 export const oauthAvailable = !!(CLIENT_ID && PROXY);
 
 export const PAT_URL =
-	'https://github.com/settings/personal-access-tokens/new?name=whisper-i18n%20editor&description=Edit%20locale%20files%20with%20the%20whisper-i18n%20editor';
+	'https://github.com/settings/personal-access-tokens/new?name=Whisper%20i18n%20editor&description=Edit%20locale%20files%20with%20the%20Whisper%20i18n%20editor';
 
 /** @param {string} path @param {Record<string, string>} params */
 async function post(path, params) {

@@ -368,7 +368,7 @@
 			const body = [
 				o.body,
 				`${n} ${n === 1 ? 'change' : 'changes'} in ${o.files.map((f) => '`' + f.path + '`').join(', ')}.`,
-				'Sent from the [whisper-i18n editor](https://shilo.github.io/whisper-i18n/).'
+				'Sent from the [Whisper i18n editor](https://shilo.github.io/whisper-i18n/).'
 			]
 				.filter(Boolean)
 				.join('\n\n');
