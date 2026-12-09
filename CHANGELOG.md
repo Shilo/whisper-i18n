@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.2
 
 - **`check --usage` reads `.html` files.** Keys used only in Angular templates (`templateUrl`) were reported as unused, and a mistyped key there went unnoticed.
 - **Agent skills.** `whisper-translate` gets the plural rules right (a missing form falls back to `other`, every form keeps `{count}`), says what a glossary entry pins, and adds reviewing a translation, the editor link for human translators and a `TRANSLATING.md` outline. `whisper-setup` adds the rules real apps needed while moving text (keys in data typed as `WhisperKey`, untranslated stored values, `intl` for lists and sorting, no case changes, tests that match English text) and the check in CI, sets up Svelte in `main.js` as the README does, and moves the service worker notes to `service-worker.md`. `whisper-audit` says what the check cannot see.
