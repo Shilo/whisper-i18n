@@ -241,11 +241,14 @@ export function matchLocale(languages, locales) {
         let best, rank = 0;
         for (const id of locales) {
             const have = expand(id);
-            // Same language in the same script: zh-TW is Hant, so it matches zh-Hant and never zh-Hans.
-            if (want && have?.language === want.language && have.script === want.script) {
-                // Then: the very id, the same region, a locale without a region, any other region.
+            if (want && have && norwegian(have) === norwegian(want)) {
+                // The same script first: the very id, the same region, a locale without a region, any other
+                // region. Then a script its readers can also read (zh-TW takes zh-Hans when there is no
+                // zh-Hant, sr-Latn takes sr-Cyrl), before the reader's next language. Never a script they
+                // cannot read: Punjabi in Arabic letters is not Punjabi in Gurmukhi.
                 const region = new Intl.Locale(id).region;
-                const score = id.toLowerCase() === tag.toLowerCase() ? 4 : !region ? 2 : region === want.region ? 3 : 1;
+                const score = have.script !== want.script ? +/Han.Han|^(Latn|Cyrl){2}/.test(have.script + want.script)
+                    : id.toLowerCase() === tag.toLowerCase() ? 5 : !region ? 3 : region === want.region ? 4 : 2;
                 if (score > rank) rank = score, best = id;
             }
         }
@@ -320,6 +323,9 @@ function intl(type, opts, locale = '') {
 
 // What a language tag implies, from the platform: `pt` is pt-Latn-BR, `fa` is fa-Arab-IR.
 // Undefined for an id that is not a language tag.
+// A locale's language. `no` is Norwegian as most of it is written, Bokmål: the same language as `nb`.
+const norwegian = locale => locale.language.replace(/^no$/, 'nb');
+
 function expand(tag) {
     try {
         return new Intl.Locale(tag).maximize();

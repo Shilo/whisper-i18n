@@ -1,6 +1,6 @@
 # Svelte Whisper 🤫
 
-Tiny runtime i18n for single-page apps. Locales load on demand, the API is a handful of functions, and the whole thing adds about **2.1 kB** to a Svelte 5 app, or **1.4 kB** to an app without a framework. React, Vue and Solid apps use the same core through an adapter of one function.
+Tiny runtime i18n for single-page apps. Locales load on demand, the API is a handful of functions, and the whole thing adds about **2.2 kB** to a Svelte 5 app, or **1.4 kB** to an app without a framework. React, Vue and Solid apps use the same core through an adapter of one function.
 
 ```svelte
 <script>
@@ -25,11 +25,11 @@ Only `t`, `locale` and the formatters have a `$` form; a helper of your own stay
 
 | Import | For | Gzipped |
 |---|---|---|
-| `svelte-whisper/svelte` | Svelte 5 single-page apps. Most of this page. | 2.1 kB, core included |
+| `svelte-whisper/svelte` | Svelte 5 single-page apps. Most of this page. | 2.2 kB, core included |
 | `svelte-whisper` | The core: plain JavaScript for any app, with or without a framework. See [Without Svelte](#without-svelte). | 1.4 kB |
 | `svelte-whisper/react`, `/vue`, `/solid` | One function that makes components follow the core. See [React, Vue and Solid](#react-vue-and-solid). | 0.2 kB on top of the core |
 
-- **Small.** 2.1 kB gzipped for a typical Svelte app, 1.4 kB for the core alone. No dependencies. No extra build plugin, no code generation.
+- **Small.** 2.2 kB gzipped for a typical Svelte app, 1.4 kB for the core alone. No dependencies. No extra build plugin, no code generation.
 - **Lazy.** Each language is its own chunk, downloaded when it is first needed. Users never pay for a language they do not read.
 - **Complete enough.** Interpolation, plurals, number, date and percent formatting, browser language detection, persistence, fallbacks, typed keys, and tooling for missing translations.
 - **Fast.** A lookup is one property read, about 7 ns; in Svelte one signal read more, about 11 ns. See [Size and speed](#size-and-speed).
@@ -235,7 +235,7 @@ When every language is bundled, or a failed download is handled elsewhere, the p
 `init()` tries these in order and uses the first that loads:
 
 1. The choice stored under `persistKey`.
-2. The browser's languages (`navigator.languages`), matched against your locales by language and script: an exact id first (`pt-BR`), then the same region, then a locale without a region (`en-GB` → `en`), then any region (`en-GB` → `en-US`). The browser fills in what a tag implies, so `zh-TW` finds `zh-Hant` and never `zh-Hans`, with nothing to configure.
+2. The browser's languages (`navigator.languages`), matched against your locales by language and script: an exact id first (`pt-BR`), then the same region, then a locale without a region (`en-GB` → `en`), then any region (`en-GB` → `en-US`). The browser fills in what a tag implies, so `zh-TW` finds `zh-Hant` before `zh-Hans`, with nothing to configure. Each language is tried whole before the next one in the list, because nobody lists every variant of what they read: with no `zh-Hant`, a `zh-TW, en` reader gets `zh-Hans`, not English. That reaches across scripts only where readers do (Simplified and Traditional Chinese, Latin and Cyrillic), never to a script they cannot read (Punjabi in Arabic letters and in Gurmukhi), and never to another language. `no` and `nb` are the same Norwegian.
 3. `initial`.
 4. `fallback`.
 
@@ -619,9 +619,9 @@ Measured with `npm run size` (the Svelte entry compiled as an app's Svelte plugi
 | Imports | Minified | Gzip | Brotli |
 |---|---|---|---|
 | Core: `createWhisper` | 2.6 kB | 1.4 kB | 1.2 kB |
-| Core, every export | 3.6 kB | 1.8 kB | 1.7 kB |
-| Typical Svelte app: `init`, `t`, `getLocale`, `setLocale`, `registerLoader`, core included | 4.2 kB | 2.1 kB | 1.9 kB |
-| Svelte, every export, core included | 5.1 kB | 2.4 kB | 2.2 kB |
+| Core, every export | 3.7 kB | 1.9 kB | 1.7 kB |
+| Typical Svelte app: `init`, `t`, `getLocale`, `setLocale`, `registerLoader`, core included | 4.3 kB | 2.2 kB | 2.0 kB |
+| Svelte, every export, core included | 5.2 kB | 2.5 kB | 2.3 kB |
 | `useWhisper` for React, Vue or Solid, on top of the core | 0.2–0.3 kB | 0.2 kB | 0.2 kB |
 
 The core imports nothing. The Svelte entry imports the core and, in dev mode, its own overlay; the other adapters import only their framework. A size budget for every entry is enforced in CI, along with what each entry may load: the core no framework, an adapter no other adapter.
@@ -644,7 +644,7 @@ Svelte Whisper is deliberately small: a runtime library with no compiler, no mes
 
 | | Approach | Library size, gzip | Build step |
 |---|---|---|---|
-| **svelte-whisper 3.0** | Runtime on runes, lazy JSON per locale | 2.1 kB | None |
+| **svelte-whisper 3.0** | Runtime on runes, lazy JSON per locale | 2.2 kB | None |
 | [typesafe-i18n](https://github.com/codingcommons/typesafe-i18n) 5.27 | Generated typed functions plus a small runtime | 1.3 kB plus generated code | Generator |
 | [svelte-i18n](https://github.com/kaisermann/svelte-i18n) 4.0 | Runtime with ICU MessageFormat | 14.6 kB | None |
 | [i18next](https://www.i18next.com) 27.1 | Runtime with plugins | 15.5 kB before plugins | None |

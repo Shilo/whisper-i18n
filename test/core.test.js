@@ -447,6 +447,36 @@ describe('locale ids', () => {
         assert.equal(matchLocale(new Set(['fr']), new Set(locales)), 'fr', 'any iterable will do');
     });
 
+    test('matchLocale gives a reader their language in another script before their next language', () => {
+        const ten = ['en', 'de', 'pt-BR', 'zh-Hans'];
+        // Nobody lists every variant of what they read: a language is tried whole before the next one.
+        assert.equal(matchLocale(['zh-TW'], ten), 'zh-Hans');
+        assert.equal(matchLocale(['zh-HK', 'en'], ten), 'zh-Hans');
+        assert.equal(matchLocale(['zh-Hant', 'de'], ten), 'zh-Hans');
+        assert.equal(matchLocale(['zh-CN'], ['en', 'zh-Hant']), 'zh-Hant');
+        assert.equal(matchLocale(['de-AT', 'en'], ten), 'de');
+        // The same script still wins, wherever it stands in the list of locales.
+        assert.equal(matchLocale(['zh-TW'], ['zh-Hans', 'zh-Hant']), 'zh-Hant');
+        assert.equal(matchLocale(['zh-TW'], ['zh-CN', 'zh-HK']), 'zh-HK');
+        // Latin and Cyrillic readers of one language read both.
+        assert.equal(matchLocale(['sr-Latn', 'en'], ['en', 'sr']), 'sr');
+        assert.equal(matchLocale(['sr'], ['en', 'sr-Latn']), 'sr-Latn');
+        // Scripts that are not read across: the next language instead.
+        assert.equal(matchLocale(['pa-PK', 'en'], ['en', 'pa']), 'en');
+        assert.equal(matchLocale(['pa-PK'], ['en', 'pa']), '');
+        assert.equal(matchLocale(['az-IR', 'en'], ['az', 'en']), 'en');
+        // Another language is never a variant, however close.
+        assert.equal(matchLocale(['hr'], ['sr-Latn']), '');
+        assert.equal(matchLocale(['yue-HK'], ['zh-Hant']), '');
+    });
+
+    test('matchLocale reads no as Norwegian Bokmål', () => {
+        assert.equal(matchLocale(['no'], ['en', 'nb']), 'nb');
+        assert.equal(matchLocale(['nb-NO'], ['en', 'no']), 'no');
+        assert.equal(matchLocale(['no-NO'], ['no', 'nb']), 'no');
+        assert.equal(matchLocale(['nn'], ['nb']), '');
+    });
+
     test('localeDir follows the script', () => {
         assert.deepEqual(['en', 'ar', 'he', 'fa-IR', 'ur', 'az-Arab', 'az', 'ja', 'not a tag'].map(localeDir),
             ['ltr', 'rtl', 'rtl', 'rtl', 'rtl', 'rtl', 'ltr', 'ltr', 'ltr']);

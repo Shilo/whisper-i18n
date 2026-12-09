@@ -163,8 +163,9 @@ export function localeName(locale: string, displayLocale?: string, inSentence?: 
 
 /**
  * The id in `locales` that best serves a reader who prefers `languages`, in their order, or `''`:
- * `matchLocale(navigator.languages, whisper.getLocales())`. A language matches in the same script only,
- * so `zh-TW` finds `zh-Hant` and never `zh-Hans`. Both are lists: for one tag, `matchLocale([tag], locales)`.
+ * `matchLocale(navigator.languages, whisper.getLocales())`. Each language is tried whole before the
+ * next: `zh-TW` finds `zh-Hant`, else `zh-Hans` (a script its readers can also read), and only then the
+ * reader's next language. A script they cannot read, or another language, never matches. Both are lists: for one tag, `matchLocale([tag], locales)`.
  */
 export function matchLocale(languages: Iterable<string> & object, locales: Iterable<string> & object): string;
 

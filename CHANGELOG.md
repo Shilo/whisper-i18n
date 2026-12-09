@@ -21,6 +21,7 @@ The library is now a framework-free core with adapters. The Svelte API is unchan
 
 ### Changed
 
+- **Detection tries each of the reader's languages whole before the next one.** `matchLocale` and `detectLocale()` used to match a language in the same script only, so a `zh-TW` reader of an app with `zh-Hans` got the fallback, usually English. Now the same script still wins (`zh-TW` finds `zh-Hant`), and without it the reader gets a script they can also read: Simplified for Traditional Chinese and the reverse, Latin for Cyrillic and the reverse. A script they cannot read (Punjabi in Arabic letters and in Gurmukhi) and another language never match. `no` and `nb` are read as the same Norwegian.
 - **Benchmarks run each entry in a process of its own**, and report the core and the Svelte entry.
 
 ### Fixed
@@ -32,7 +33,7 @@ The library is now a framework-free core with adapters. The Svelte API is unchan
 ### Size
 
 - Core: 1,371 B gzip for `createWhisper`, 1,825 B with every export.
-- Svelte entry, core included: 2,112 B gzip for a typical app (was 1,779), 2,434 B with every export (was 2,106). The split costs a Svelte app about 330 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,120 and 2,440.
+- Svelte entry, core included: 2,160 B gzip for a typical app (was 1,779), 2,483 B with every export (was 2,106); 48 B of that is detection trying a language whole (below). The split costs a Svelte app about 330 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,120 and 2,440.
 - React, Vue and Solid adapters: 208 to 221 B gzip on top of the core.
 - Speed is unchanged for Svelte (10.6 ns for a repeated key, was 11.0) and the core alone is faster (6.5 ns).
 
