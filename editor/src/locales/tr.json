@@ -51,6 +51,20 @@
 		"lookingHint": "Düzenleyiciyi örnek dosyalarla deneyin. Hiçbir yere bir şey gönderilmez.",
 		"privacy": "Token’ınız yalnızca api.github.com’a gönderilir. Bu sekmede (session storage) tutulur ve sekme kapanınca unutulur; bu cihazda oturumunuzun açık kalmasını seçerseniz bu geçerli olmaz."
 	},
+	"invite": {
+		"kicker": "Çeviri",
+		"title": "{name} çevirisine yardım edin",
+		"intro": "GitHub ile giriş yapın, dilinizde eksik olanları tamamlayın ve incelenmesi için {owner} hesabına pull request olarak gönderin.",
+		"languages": {
+			"one": "{count} dil",
+			"other": "{count} dil"
+		},
+		"source": "kaynak",
+		"notFound": "{repo} bulunamadı",
+		"notFoundHint": "Özel bir depo olabilir: onu görebilen bir hesapla giriş yapın. Aksi halde bağlantıyı gönderen kişiye danışın.",
+		"demo": "Sadece göz mü atıyorsunuz? {link}.",
+		"pageTitle": "{name} çevir · Whisper i18n düzenleyicisi"
+	},
 	"auth": {
 		"service": "Giriş hizmeti {status} yanıtı verdi.",
 		"notConfigured": "Düzenleyicinin bu kopyasında GitHub ile giriş yapılandırılmamış. Bunun yerine token kullanın.",

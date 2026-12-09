@@ -51,6 +51,20 @@
 		"lookingHint": "Coba editor dengan berkas contoh. Tidak ada yang dikirim ke mana pun.",
 		"privacy": "Token Anda hanya dikirim ke api.github.com. Token disimpan di tab ini (session storage) dan dilupakan saat tab ditutup, kecuali Anda memilih tetap masuk di perangkat ini."
 	},
+	"invite": {
+		"kicker": "Terjemahan",
+		"title": "Bantu terjemahkan {name}",
+		"intro": "Masuk dengan GitHub, lengkapi yang belum ada dalam bahasa Anda, lalu kirim ke {owner} sebagai pull request untuk ditinjau.",
+		"languages": {
+			"one": "{count} bahasa",
+			"other": "{count} bahasa"
+		},
+		"source": "sumber",
+		"notFound": "{repo} tidak ditemukan",
+		"notFoundHint": "Mungkin repositori ini privat: masuk dengan akun yang bisa melihatnya. Jika tidak, periksa tautannya dengan orang yang mengirimnya.",
+		"demo": "Hanya melihat-lihat? {link}.",
+		"pageTitle": "Terjemahkan {name} · Editor Whisper i18n"
+	},
 	"auth": {
 		"service": "Layanan masuk mengembalikan {status}.",
 		"notConfigured": "Masuk dengan GitHub belum dikonfigurasi untuk salinan editor ini. Gunakan token.",
