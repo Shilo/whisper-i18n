@@ -24,3 +24,8 @@ own.t('title');
 own.t('free.form');
 // @ts-expect-error
 useReact(own).t('free.form');
+
+// has() is no type guard: without a dictionary every string is a key, and a guard would leave `never` behind.
+declare const fromData: string;
+if (!whisper.has(fromData)) fromData.length satisfies number;
+else whisper.t(fromData);

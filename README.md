@@ -28,6 +28,7 @@ Only `t`, `locale` and the formatters have a `$` form; a helper of your own stay
 | Import | For | Supports | Gzipped |
 |---|---|---|---|
 | `svelte-whisper` | The core: plain JavaScript for any app, with or without a framework. See [Without Svelte](#without-svelte). | Browsers since 2022 (Chrome 93, Firefox 92, Safari 15.4), Node 18 | 1.4 kB |
+| `svelte-whisper/browser` | Optional, for any of the entries below except Svelte, which has it built in: detects the reader's language, remembers their choice, keeps `<html lang>` in step. See [Without Svelte](#without-svelte). | The same | 0.6 kB on top of the core, `matchLocale` and `localeDir` included |
 | `svelte-whisper/react` | `useWhisper`, which makes components follow the core. | React 18.3 and 19 | 0.2 kB on top of the core |
 | `svelte-whisper/preact` | The same hook, on `preact/hooks` alone. | Preact 10.4 and newer, and 11 | 0.2 kB on top of the core |
 | `svelte-whisper/vue` | The same function for Vue. | Vue 3.2 and newer | 0.2 kB on top of the core |
@@ -48,8 +49,30 @@ The adapters are listed by how much each framework is downloaded from npm. [Fram
 
 **[Try the live demo](https://shilo.github.io/svelte-whisper/demo/)**, or read its source in [`example/`](example): it is the recommended setup in about a hundred lines. It is built for client-side apps: a Vite single-page app or a PWA. See [How it compares](#how-it-compares) for when another library fits better.
 
+## Why this one, and why not
+
+Most i18n libraries are either a large runtime, or small because a compiler does the work before the app ships. This one is a small runtime: nothing to set up in the build, each language downloaded when it is first shown, and 1.4 kB of library.
+
+| | svelte-whisper | Popular runtime libraries<br>i18next, vue-i18n, react-intl, svelte-i18n | Compiled libraries<br>Paraglide, Lingui, typesafe-i18n |
+|---|---|---|---|
+| Works without a build step | ✅ Yes. The checks are a CLI you may run, not a step you must | ✅ Yes | ❌ No: a compiler or generator has to run |
+| Downloads a language when it is first shown | ✅ Built in, the fallback language too | ⚠️ Built in for some; a plugin or your own code for others | ⚠️ Varies. Paraglide puts every language in the build |
+| What the app ships, gzip | ✅ 1.4 kB | ❌ 15 to 22 kB | ✅ 1 to 5 kB, plus generated code |
+| Keys checked by TypeScript | ✅ Yes, read from your JSON: nothing to generate or keep in step | ⚠️ With extra setup, where supported | ✅ Yes, and the values a message needs |
+| One library across frameworks | ✅ Seven adapters, and plain JavaScript | ⚠️ i18next; the others serve one framework | ⚠️ Varies |
+| Finds missing, unused and mismatched translations | ✅ A CLI, and an overlay in Vite's dev mode | ⚠️ Separate tools | ✅ At compile time |
+| Server-side rendering | ❌ No | ✅ Yes | ✅ Yes |
+| ICU MessageFormat: `select`, gender, nested plurals | ❌ No. Placeholders and plural forms | ✅ Yes, some through a plugin | ✅ Mostly |
+| Loading part of a language per page | ⚠️ [A recipe](#load-part-of-a-language-later) | ✅ i18next namespaces | ✅ Paraglide ships only the messages a page uses |
+| Plugins, hosted translation services, a community | ❌ No. It is young, and its author's apps are [what it is tested on](#used-by) | ✅ Yes, i18next above all | ⚠️ Some |
+
+**Use it when** the app renders in the browser, you want languages loaded on demand without touching the build, and bytes matter: single-page apps, PWAs, editors and widgets embedded in other pages.
+
+**Choose something else when** the app renders on a server, your translators deliver ICU messages, you have thousands of messages to split by route, or you want a hosted translation service to plug in. [How it compares](#how-it-compares) names the libraries and has the measured sizes.
+
 ## Contents
 
+- [Why this one, and why not](#why-this-one-and-why-not)
 - [Install](#install)
 - [Quick start](#quick-start)
 - [Translating](#translating)
@@ -236,8 +259,9 @@ Thin wrappers over `Intl`, bound to the active locale. Formatter objects are cac
 When every language is bundled, or a failed download is handled elsewhere, the picker is one line: `<select bind:value={getLocale, setLocale}>` (a function binding, Svelte 5.9 or newer). In a [legacy component](#legacy-components), read the locale as `$locale` in either form.
 
 - `getLocale()` is the active locale, and is reactive. `setLocale(id)` switches.
-- Switching downloads the dictionary if needed and only then changes the text. The promise resolves `true` once active, or `false` if the download failed or a newer switch won.
+- Switching downloads the dictionary if needed and only then changes the text. The promise resolves `true` once active, `false` if the download failed, and `undefined` if a newer switch overtook this one: `if (await setLocale(id) === false)` is where to say that a language could not be loaded.
 - `localeName('ja')` returns `日本語`: every language is listed under its own name, with no translation keys to maintain. `localeName('ja', 'en')` returns `Japanese`. Names are cased as labels: `localeName('es')` is `Español`, where the platform gives `español`. Names without case, such as `日本語`, Georgian names, and names whose first word carries its own capital, such as `isiZulu`, are left as they are. For a name inside a sentence, pass `true` as the third argument to get the platform's name unchanged: `localeName('es', 'es', true)` is `español`.
+- `getChoice()` is the locale the reader chose, on this visit or an earlier one, and `undefined` while the app follows the browser: what a picker with an "Automatic" entry marks as selected. `resetLocale()` is that entry.
 - `loadLocale(id)` downloads a locale without switching, for example on hover.
 - A locale id is a language tag, as the browser writes it: `pt-BR` and `zh-Hant`, not `pt_BR`. Plural rules, names, formatting and detection all come from the id.
 - `<html lang>` and `dir` are kept in step. Direction comes from the script the browser associates with the locale, so Arabic, Hebrew, Persian, Urdu and the rest are `rtl` without a list of languages.
@@ -306,45 +330,43 @@ The core is plain JavaScript with no imports. It knows messages, locales, loader
 
 ```js
 // src/i18n.js
-import { createWhisper, matchLocale } from 'svelte-whisper';
+import { createWhisper } from 'svelte-whisper';
+import { browser } from 'svelte-whisper/browser';
 
 export const whisper = createWhisper();
 export const { t } = whisper;
 
 whisper.registerLoader(import.meta.glob('./locales/*.json'));
 
-// Where the language comes from is the app's decision: here, the stored choice, then the browser.
-const stored = localStorage.getItem('my-app-locale');
-const detected = matchLocale(navigator.languages, whisper.getLocales());
-await whisper.init({ fallback: 'en', initial: [stored, detected] });
+// Optional: the stored choice, then the browser's language, then the fallback; and <html lang> and dir.
+export const language = browser(whisper, { persistKey: 'my-app-locale' });
+await language.init({ fallback: 'en' });
 ```
 
 ```js
-import { localeDir } from 'svelte-whisper';
-import { whisper, t } from './i18n.js';
+import { whisper, t, language } from './i18n.js';
 
 function render() {
-    document.documentElement.lang = whisper.getLocale();
-    document.documentElement.dir = localeDir(whisper.getLocale());
     title.textContent = t('greeting', { name: 'Ada' });
+    picker.value = language.getChoice() ?? 'auto';
 }
 
 render();
 whisper.subscribe(render);   // after every change of the locale or of a dictionary in use
 
-picker.onchange = async () => {
-    if (await whisper.setLocale(picker.value)) localStorage.setItem('my-app-locale', picker.value);
-};
+picker.onchange = () => picker.value === 'auto' ? language.resetLocale() : language.setLocale(picker.value);
 ```
+
+`browser()` is 0.6 kB with the `matchLocale` and `localeDir` it uses, and only in the bundle of an app that imports it. It is what the Svelte entry does for a Svelte app: `language.setLocale` remembers a choice once it is the active locale, `resetLocale` forgets it, and storage that is blocked or missing is no error. An app that decides these things differently (a language from the URL, a choice kept on a server, an embedded editor told its language by its host) leaves it out and calls `whisper.init({ initial })` itself.
 
 An instance has the functions this page describes for Svelte, with the same behaviour: `init`, `addDictionary`, `registerLoader`, `loadLocale`, `setLocale`, `getLocale`, `getLocales` and `t`. They are plain functions, so take them off the instance once (`const { t } = whisper`) and call sites read `t('key')`, which is also what the [locale tools](#locale-tools-and-agent-skills) look for. What the Svelte entry does for a standalone app is yours to do, in a line or two each:
 
 | The Svelte entry | With the core |
 |---|---|
 | Follows the locale in markup | `whisper.subscribe(render)`, or an [adapter](#frameworks) |
-| Detects the browser's language | `matchLocale(navigator.languages, whisper.getLocales())`, passed as `initial` |
-| Remembers the choice (`persistKey`) | Store it after `setLocale` resolves `true`; pass it first in `initial` |
-| Sets `<html lang>` and `dir` | Set them where you render, on the page or on your own element, with `localeDir(id)` |
+| Detects the browser's language | `browser()`, or `matchLocale(navigator.languages, whisper.getLocales())` passed as `initial` |
+| Remembers the choice (`persistKey`) | `browser()`, or store it after `setLocale` resolves `true` and pass it first in `initial` |
+| Sets `<html lang>` and `dir` | `browser()`, or set them where you render, on your own element, with `localeDir(id)` |
 | `formatNumber(n)` in the active locale | `formatNumber(n, options, whisper.getLocale())` |
 | Fetches `locales/<id>.json` when nothing is registered | `` whisper.registerLoader(id => fetch(`/locales/${id}.json`).then(r => r.json())) `` |
 | Dev overlay | `onMissing`, and `whisper.missing` lists what was reported |
@@ -399,6 +421,8 @@ whisper.registerLoader(import.meta.glob('./locales/*.json'));
 await whisper.init({ fallback: 'en', initial: matchLocale(navigator.languages, whisper.getLocales()) });
 ```
 
+To have the reader's choice remembered and `<html lang>` kept in step as well, replace the last line with [`browser()`](#without-svelte): `await browser(whisper, { persistKey: 'my-app-locale' }).init({ fallback: 'en' })`.
+
 `import.meta.glob` is Vite's. With webpack, Rspack, Next (in client components) or the Angular CLI, register one loader for every locale and name the languages yourself, because a loader cannot be asked which files exist:
 
 ```js
@@ -408,7 +432,7 @@ whisper.registerLoader(id => import(`./locales/${id}.json`));
 whisper.init({ fallback: 'en', initial: matchLocale(navigator.languages, locales) });
 ```
 
-Build the language picker from the same list: `getLocales()` knows only the locales that have a loader of their own or are already in memory. Where top-level `await` is not available, render after `init(…).then(…)`.
+With `browser()`, pass the list as `locales`: `browser(whisper, { locales, persistKey })`. Build the language picker from the same list: `getLocales()` knows only the locales that have a loader of their own or are already in memory. Where top-level `await` is not available, render after `init(…).then(…)`.
 
 To switch, call `whisper.setLocale(id)` from anywhere. Detection, the stored choice and `<html lang>` are the app's, as in [Without Svelte](#without-svelte). Open your framework:
 
@@ -590,7 +614,7 @@ Alpine needs no adapter, only [a few lines once per app](#alpine). There is no a
 
 ## API
 
-The Svelte entry: fourteen functions and the `locale` store, all named exports of `svelte-whisper/svelte` (`t` and the three formatters are also stores of themselves). [The core](#the-core) follows.
+The Svelte entry: fifteen functions and the `locale` store, all named exports of `svelte-whisper/svelte` (`t` and the three formatters are also stores of themselves). [The core](#the-core) follows.
 
 ```js
 // Setup, once, before mounting
@@ -610,7 +634,8 @@ formatDate(new Date(2026, 2, 5), { dateStyle: 'long' }); // 'March 5, 2026'
 getLocale();                                            // 'en'
 await setLocale('fr');                                  // true once active
 await loadLocale('ja');                                 // preload without switching
-await resetLocale();                                    // forget the stored choice
+await resetLocale();                                    // forget the choice, follow the browser
+getChoice();                                            // 'fr', or undefined after resetLocale()
 getLocales();                                           // ['en', 'fr', 'ja']
 detectLocale();                                         // best match for the browser, or ''
 localeName('ja');                                       // '日本語'
@@ -646,9 +671,10 @@ localeName('es', 'es', true);                           // 'español', as the pl
 |---|---|
 | `getLocale()` | The active locale id. Reactive. |
 | `locale` | The same as a store, for [legacy components](#legacy-components): `$locale`, `bind:value={$locale}`. |
-| `setLocale(id)` | Switch, loading first if needed. Resolves `true`, or `false` if the load failed or a newer call replaced this one. |
+| `setLocale(id)` | Switch, loading first if needed, and remember the choice. Resolves `true`, `false` if the load failed, or `undefined` if a newer call replaced this one. |
 | `loadLocale(id)` | Load without switching. Resolves `true` or `false`. |
-| `resetLocale()` | Forget the stored choice and choose again. |
+| `resetLocale()` | Forget the choice, stored or not, and choose again as `init` did. |
+| `getChoice()` | The locale the reader chose with `setLocale`, or `undefined` while the app follows the browser. Reactive. Tracked for the visit without `persistKey` too. |
 | `getLocales()` | Every id that has a loader or a dictionary. |
 | `detectLocale()` | The locale that best matches the browser's languages, or `''`. |
 | `localeName(id, displayLocale?, inSentence?)` | A language's name, in its own language by default. A name that starts in lowercase gets a capital, as a label, except Georgian and a first word with its own capital (`isiZulu`); `inSentence` returns the platform's name unchanged. |
@@ -673,12 +699,16 @@ Named exports of `svelte-whisper`. Nothing here touches the page, storage or the
 | `createWhisper()` | A new instance: its own dictionaries, loaders, locale and subscribers. |
 | `whisper.init(options?)` | Set the options, then choose the starting locale: `initial`, in order, then `fallback`. Options: `fallback`, `initial` (an id or a list of them), `onMissing`, `warn`. |
 | `whisper.addDictionary`, `registerLoader`, `loadLocale`, `setLocale`, `getLocale`, `getLocales`, `t` | As above, for this instance. Not reactive by themselves, and `setLocale` stores nothing. |
+| `whisper.has(key)` | Whether `t(key)` has a message to give, in the active locale or the fallback: for a key that comes from data. Reports nothing as missing and fetches nothing. |
 | `whisper.subscribe(run)` | Call `run()` after every change of the locale or of a dictionary in use. Returns the function that stops it. |
 | `whisper.missing` | The missing keys reported so far: `{ fr: Set { 'nav.home' } }`. Delete a locale to have its keys reported again. |
 | `formatNumber(value, options?, locale?)`, `formatPercent(value, precision?, locale?)`, `formatDate(value, options?, locale?)` | The cached `Intl` formatters as plain functions: pass the locale, or get the platform's own. |
+| `intl(type, options?, locale?)` | Any other `Intl` object from the same cache, built once and reused: `intl('ListFormat', { type: 'conjunction' }, locale).format(names)`, `intl('RelativeTimeFormat', { numeric: 'auto' }, locale)`, `intl('PluralRules', { type: 'ordinal' }, locale).select(place)`. In Svelte, pass `getLocale()` and the call is reactive. |
 | `localeName(id, displayLocale?, inSentence?)` | As above. The Svelte entry exports the same function. |
 | `matchLocale(languages, locales)` | The id in `locales` that best fits a list of preferred languages, or `''`. What `detectLocale()` does with `navigator.languages`. |
 | `localeDir(id)` | `'rtl'` or `'ltr'`, from the locale's script. |
+
+`browser(whisper, { persistKey?, locales?, root? })`, the one export of `svelte-whisper/browser`, returns `{ init, setLocale, resetLocale, getChoice, detectLocale }`, which behave as the Svelte entry's do. `locales` names what can be detected when the instance cannot list its locales itself; `root` is the element that gets `lang` and `dir`, `<html>` by default and `null` for none.
 
 `useWhisper(whisper)`, the one export of `svelte-whisper/react`, `/preact`, `/vue`, `/solid` and `/angular`, returns `{ t, locale }`: `locale` is a string in React and Preact, a ref in Vue, an accessor in Solid and a signal in Angular. `svelte-whisper/lit` exports `WhisperController`: `new WhisperController(element, whisper)` has `t` and `locale`, a string.
 
@@ -709,14 +739,33 @@ mount(App, { target: document.getElementById('app') });
 
 On a normal connection the file wins the race and the first paint is in the user's language, as before.
 
-### Tell the reader a language could not be loaded
+### Load part of a language later
 
-`setLocale` resolves `false` both when the file could not be loaded and when a newer `setLocale` took over. `loadLocale` resolves `false` only for the first, so ask it:
+A language is one file, and usually that is right: a few hundred messages are a few kilobytes. When one part of the app is large and rarely opened, give its messages files of their own and add them when the part opens. `addDictionary` merges into the language that is there:
 
 ```js
-if (await loadLocale(id)) setLocale(id);   // in memory now, so this switches at once
-else showError(t('language.unavailable'));
+// src/i18n-part.js: one part, in the fallback language and the active one
+export function part(whisper, files, fallback = 'en') {
+    const have = new Set();
+    let used = false;
+    const add = id => have.has(id) || !files[id] ? null
+        : files[id]().then(words => { have.add(id); whisper.addDictionary(id, words.default ?? words); });
+    return {
+        load: () => (used = true, Promise.all([add(fallback), add(whisper.getLocale())])),
+        // In place of setLocale: the part's words arrive with the language, so nothing shows in the fallback first.
+        setLocale: async id => { if (used) await add(id)?.catch(console.error); return whisper.setLocale(id); },
+    };
+}
 ```
+
+```js
+const reports = part(whisper, import.meta.glob('./locales/reports/*.json', { import: 'default' }));
+
+openReports.onclick = async () => { await reports.load(); showReports(); };
+picker.onchange = () => reports.setLocale(picker.value);
+```
+
+Keep the part's keys under a name of their own (`reports.title`), so the two files never hold the same key. With the Svelte entry, pass `{ getLocale, setLocale, addDictionary }` in place of the instance. `svelte-whisper check` reads one folder of locale files at a time: run it once per folder.
 
 ### Rich text
 
@@ -829,6 +878,7 @@ Measured with `npm run size` (the Svelte entry compiled as an app's Svelte plugi
 | Typical Svelte app: `init`, `t`, `getLocale`, `setLocale`, `registerLoader`, core included | 4.3 kB | 2.2 kB | 2.0 kB |
 | Svelte, every export, core included | 5.2 kB | 2.5 kB | 2.3 kB |
 | An adapter (React, Preact, Vue, Solid, Lit or Angular), on top of the core | 0.3 kB | 0.2 kB | 0.2 kB |
+| `browser()`, on top of the core, with the `matchLocale` and `localeDir` it uses | 1.2 kB | 0.6 kB | 0.5 kB |
 
 The core imports nothing. The Svelte entry imports the core and, in dev mode, its own overlay; the other adapters import only their framework. A size budget for every entry is enforced in CI, along with what each entry may load: the core no framework, an adapter no other adapter.
 
@@ -873,7 +923,7 @@ Choose something else when you need:
 
 - **Server-side rendering or localised routes**: Next, Nuxt, SvelteKit, Angular SSR, React Server Components. An instance holds one locale and the quick starts read `navigator`, which suits a page in a browser and not a server answering many readers. i18next, vue-i18n and Paraglide are built for per-request locales.
 - **ICU MessageFormat**, with `select`, gender, ordinals or nested plurals inside one message. react-intl, svelte-i18n, Lingui and i18next support it. Svelte Whisper has plural objects and placeholders, nothing more.
-- **Thousands of messages, loaded per route.** A language is one file, downloaded whole. i18next splits a language into namespaces, and Paraglide ships only the messages a page uses.
+- **Thousands of messages, loaded per route.** A language is one file, downloaded whole, and [a part of it loaded later](#load-part-of-a-language-later) is yours to wire. i18next splits a language into namespaces, and Paraglide ships only the messages a page uses.
 - **A translation ecosystem.** i18next has plugins, extraction tools and hosted services. Svelte Whisper has a CLI that checks locale files, and an editor.
 - **Placeholders checked by the compiler.** Keys are typed here; the values a message needs are checked by `svelte-whisper check`, not at the call site. Paraglide and typesafe-i18n type both.
 

@@ -29,9 +29,9 @@ test('ships the core, the adapters and the tools, and nothing else', () => {
     const top = [...new Set(files.map(file => file.split('/')[0]))].sort();
     assert.deepEqual(top, [
         'LICENSE', 'README.md', 'bin', 'dev-overlay.js', 'index.d.ts', 'index.js', 'llms.txt',
-        'angular', 'lit', 'package.json', 'preact', 'react', 'skills', 'solid', 'svelte', 'vue',
+        'angular', 'browser', 'lit', 'package.json', 'preact', 'react', 'skills', 'solid', 'svelte', 'vue',
     ].sort());
-    for (const adapter of ['svelte/index.svelte.js', 'react/index.js', 'preact/index.js', 'vue/index.js', 'solid/index.js', 'lit/index.js', 'angular/index.js']) {
+    for (const adapter of ['browser/index.js', 'svelte/index.svelte.js', 'react/index.js', 'preact/index.js', 'vue/index.js', 'solid/index.js', 'lit/index.js', 'angular/index.js']) {
         assert.ok(files.includes(adapter), adapter);
         assert.ok(files.includes(adapter.replace(/index\..*/, 'index.d.ts')), `types of ${adapter}`);
     }

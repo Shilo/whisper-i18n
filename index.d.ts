@@ -96,9 +96,10 @@ export interface Whisper<Dictionary = Registered> {
 
     /**
      * Switch locale, loading it first if needed. Synchronous when its dictionary is in memory.
-     * Resolves `true` once active, `false` if loading failed or a newer call won.
+     * Resolves `true` once active, `false` if it could not be loaded, and `undefined` if a newer call won:
+     * `if (await setLocale(id) === false)` is the place for "could not load".
      */
-    setLocale(locale: string): Promise<boolean>;
+    setLocale(locale: string): Promise<boolean | undefined>;
 
     /** The active locale, or `''` before the first one is. */
     getLocale(): string;
@@ -108,6 +109,12 @@ export interface Whisper<Dictionary = Registered> {
 
     /** Translate. Always returns a string: the message, or the key itself when there is none. */
     t: Translate<WhisperKeys<Dictionary>>;
+
+    /**
+     * Whether `t(key)` has a message to give, in the active locale or the fallback: for a key that comes
+     * from data. Unlike `t`, it reports nothing as missing and fetches nothing.
+     */
+    has(key: string): boolean;
 
     /**
      * Call `run` after every change of the locale or of a dictionary in use: a key that `t` resolved
@@ -148,6 +155,20 @@ export function formatPercent(value: number, precision?: number, locale?: string
 
 /** `Intl.DateTimeFormat` for `locale` (the platform's own when omitted), built once and reused. */
 export function formatDate(value: Date | number, options?: Intl.DateTimeFormatOptions, locale?: string): string;
+
+/** The `Intl` classes that format or compare for a locale. */
+export type IntlType = 'Collator' | 'DateTimeFormat' | 'DisplayNames' | 'ListFormat' | 'NumberFormat' | 'PluralRules' | 'RelativeTimeFormat' | 'Segmenter';
+
+/**
+ * Any `Intl` object for `locale` (the platform's own when omitted), built once and reused, as the
+ * formatters above are: `intl('ListFormat', { type: 'conjunction' }, locale).format(names)`,
+ * `intl('PluralRules', { type: 'ordinal' }, locale).select(place)`.
+ */
+export function intl<Type extends IntlType>(
+    type: Type,
+    options?: ConstructorParameters<(typeof Intl)[Type]>[1],
+    locale?: string,
+): InstanceType<(typeof Intl)[Type]>;
 
 /**
  * The language name of a locale id, in its own language by default

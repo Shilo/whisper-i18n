@@ -15,7 +15,7 @@ const catalogs: Record<string, () => Promise<unknown>> = {
 
 export interface Editor {
     /** The host's language, as the host names it. The editor shows its closest catalog, or English. */
-    setLocale(locale: string): Promise<boolean>;
+    setLocale(locale: string): Promise<boolean | undefined>;
     destroy(): void;
     readonly whisper: Whisper;
 }

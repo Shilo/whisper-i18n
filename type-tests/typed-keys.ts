@@ -1,7 +1,7 @@
 // Compile-time checks for svelte/index.d.ts, with a registered dictionary. Run with `npm run check:types`;
 // nothing here executes. The dictionary is registered on the core, 'svelte-whisper': every entry sees it.
 import {
-    t, locale, init, registerLoader, addDictionary, setLocale, loadLocale, resetLocale,
+    t, locale, init, registerLoader, addDictionary, setLocale, loadLocale, resetLocale, getChoice,
     getLocale, getLocales, detectLocale, localeName, formatNumber, formatPercent, formatDate,
     type WhisperKey, type Translate, type WhisperOptions,
 } from 'svelte-whisper/svelte';
@@ -58,7 +58,7 @@ t('greeting') satisfies string;
 // Stores, for components without runes.
 const stopT: () => void = t.subscribe(translate => { translate('nav.home') satisfies string; });
 const stopLocale: () => void = locale.subscribe(id => { id satisfies string; });
-locale.set('fr') satisfies Promise<boolean>;
+locale.set('fr') satisfies Promise<boolean | undefined>;
 stopT();
 stopLocale();
 const translate: Translate = t;
@@ -83,7 +83,8 @@ registerLoader(async locale => ({ greeting: locale satisfies string }));
 registerLoader('fr', () => ({}));
 addDictionary('fr', { greeting: 'Bonjour' });
 
-setLocale('fr') satisfies Promise<boolean>;
+setLocale('fr') satisfies Promise<boolean | undefined>;
+getChoice() satisfies string | undefined;
 loadLocale('fr') satisfies Promise<boolean>;
 resetLocale() satisfies Promise<void>;
 getLocale() satisfies string;

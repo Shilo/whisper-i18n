@@ -1,7 +1,7 @@
 // Compile-time checks for the core (index.d.ts) and the adapters without a compiler of their own, with the dictionary
 // that typed-keys.ts registers: one registration types the keys of every entry.
 import {
-    createWhisper, formatNumber, formatPercent, formatDate, localeName, matchLocale, localeDir,
+    createWhisper, formatNumber, formatPercent, formatDate, localeName, matchLocale, localeDir, intl,
     type Whisper, type WhisperKey, type WhisperOptions, type Translate,
 } from 'svelte-whisper';
 import { useWhisper as useReact } from 'svelte-whisper/react';
@@ -10,6 +10,7 @@ import { useWhisper as useSolid } from 'svelte-whisper/solid';
 import { useWhisper as usePreact } from 'svelte-whisper/preact';
 import { useWhisper as useAngular } from 'svelte-whisper/angular';
 import { WhisperController } from 'svelte-whisper/lit';
+import { browser } from 'svelte-whisper/browser';
 import { LitElement } from 'lit';
 import type { Signal } from '@angular/core';
 import { t as svelteT } from 'svelte-whisper/svelte';
@@ -53,7 +54,31 @@ whisper.registerLoader(async locale => ({ greeting: locale satisfies string }));
 // @ts-expect-error a loader must return a promise
 whisper.registerLoader('fr', () => ({}));
 whisper.loadLocale('fr') satisfies Promise<boolean>;
+whisper.setLocale('fr') satisfies Promise<boolean | undefined>;
+// @ts-expect-error a switch that a newer one overtook resolves undefined
 whisper.setLocale('fr') satisfies Promise<boolean>;
+
+declare const fromData: string;
+whisper.has(fromData) satisfies boolean;
+if (whisper.has(fromData)) whisper.t(fromData as WhisperKey);
+
+intl('ListFormat', { type: 'conjunction' }, 'en').format(['a', 'b']) satisfies string;
+intl('PluralRules', { type: 'ordinal' }).select(2) satisfies Intl.LDMLPluralRule;
+intl('RelativeTimeFormat', { numeric: 'auto' }, 'fr').format(-1, 'day') satisfies string;
+// @ts-expect-error an option of another class
+intl('ListFormat', { numeric: 'auto' });
+// @ts-expect-error not an Intl class
+intl('Locale');
+
+const language = browser(whisper, { persistKey: 'app-locale', locales: ['en', 'fr'], root: null });
+language.init({ fallback: 'en', initial: 'fr', detect: false }) satisfies Promise<void>;
+language.setLocale('fr') satisfies Promise<boolean | undefined>;
+language.resetLocale() satisfies Promise<void>;
+language.getChoice() satisfies string | undefined;
+language.detectLocale() satisfies string;
+browser(whisper, { root: document.documentElement });
+// @ts-expect-error the candidates are the helper's to order: one starting locale
+language.init({ initial: ['fr', 'en'] });
 // @ts-expect-error one locale at a time
 whisper.setLocale(['fr', 'en']);
 whisper.getLocale() satisfies string;

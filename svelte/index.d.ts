@@ -42,11 +42,18 @@ export function loadLocale(locale: string): Promise<boolean>;
 
 /**
  * Switch locale, loading it first if needed, and remember the choice when `persistKey` is set.
- * Resolves `true` once active, `false` if loading failed or a newer call won.
+ * Resolves `true` once active, `false` if it could not be loaded, and `undefined` if a newer call won.
  */
-export function setLocale(locale: string): Promise<boolean>;
+export function setLocale(locale: string): Promise<boolean | undefined>;
 
-/** Forget the stored choice and choose again as `init` did. */
+/**
+ * The locale the reader chose with `setLocale`, now or on an earlier visit (`persistKey`), or `undefined`
+ * while the app follows the browser: what a picker with an "Automatic" entry shows as selected.
+ * Reactive. It is tracked without `persistKey` too, for the visit.
+ */
+export function getChoice(): string | undefined;
+
+/** Forget the choice, stored or not, and choose again as `init` did. */
 export function resetLocale(): Promise<void>;
 
 /** The active locale. Reactive: use it in markup, `$derived` and `$effect`. */
@@ -77,7 +84,7 @@ export const t: Translate & Subscribable<Translate>;
  * `bind:value={$locale}`, or `helper($locale)` for a function of your own. In runes code use
  * `getLocale()` and `setLocale()`.
  */
-export const locale: Subscribable<string> & { set: (locale: string) => Promise<boolean> };
+export const locale: Subscribable<string> & { set: (locale: string) => Promise<boolean | undefined> };
 
 type FormatNumber = (value: number | bigint, options?: Intl.NumberFormatOptions, locale?: string) => string;
 type FormatPercent = (value: number, precision?: number, locale?: string) => string;

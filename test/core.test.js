@@ -5,7 +5,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-    createWhisper, formatNumber, formatPercent, formatDate, localeName, matchLocale, localeDir,
+    createWhisper, formatNumber, formatPercent, formatDate, localeName, matchLocale, localeDir, intl,
 } from '../index.js';
 import { withGlobals, deferred, captureConsole } from './helpers.js';
 
@@ -49,6 +49,35 @@ describe('an instance', () => {
         assert.equal(w.t('set', { name: 'Ada' }), '{ Ada }');
         assert.equal(w.t('two', { a: 1, b: 2 }), '1 { 2');
         assert.equal(w.t('open', { name: 'Ada' }), 'Hello {name');
+    });
+
+    test('has() tells whether there is a message, and reports and fetches nothing', async () => {
+        const w = createWhisper();
+        let asked = 0;
+        w.registerLoader('en', async () => (asked++, { late: 'Late' }));
+        w.addDictionary('fr', { bonjour: 'Bonjour', items: { one: '{count} article', other: '{count} articles' }, nav: { home: 'Accueil' } });
+        const reported = [];
+        await w.init({ initial: 'fr', fallback: 'en', onMissing: entry => reported.push(entry.key) });
+        assert.equal(w.has('bonjour'), true);
+        assert.equal(w.has('nav.home'), true);
+        assert.equal(w.has('items'), true, 'a plural group is a message');
+        assert.equal(w.has('nav'), false, 'a group of messages is not');
+        assert.equal(w.has('late'), false);
+        assert.equal(w.has('constructor'), false);
+        assert.deepEqual(reported, []);
+        assert.equal(asked, 0);
+        await w.loadLocale('en');
+        assert.equal(w.has('late'), true, 'the fallback counts');
+    });
+
+    test('intl() builds any Intl object once per locale and options', () => {
+        const list = intl('ListFormat', { type: 'conjunction' }, 'en');
+        assert.equal(list.format(['a', 'b', 'c']), 'a, b, and c');
+        assert.equal(intl('ListFormat', { type: 'conjunction' }, 'en'), list);
+        assert.notEqual(intl('ListFormat', { type: 'disjunction' }, 'en'), list);
+        assert.equal(intl('PluralRules', { type: 'ordinal' }, 'en').select(2), 'two');
+        assert.equal(intl('PluralRules').select(1), new Intl.PluralRules().select(1));
+        assert.equal(intl('ListFormat', undefined, 'not a tag').format(['a']), 'a');
     });
 
     test('a fallback that could not be fetched is asked for again after the next change of locale', async () => {
@@ -331,7 +360,7 @@ describe('init', () => {
         const second = w.setLocale('ja');
         slower.resolve({});
         slow.resolve({});
-        assert.deepEqual(await Promise.all([starting, first, second]), [undefined, false, true]);
+        assert.deepEqual(await Promise.all([starting, first, second]), [undefined, undefined, true]);
         assert.equal(w.getLocale(), 'ja');
     });
 

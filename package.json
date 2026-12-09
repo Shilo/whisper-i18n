@@ -46,6 +46,10 @@
       "svelte": "./svelte/index.svelte.js",
       "default": "./svelte/index.svelte.js"
     },
+    "./browser": {
+      "types": "./browser/index.d.ts",
+      "default": "./browser/index.js"
+    },
     "./react": {
       "types": "./react/index.d.ts",
       "default": "./react/index.js"
@@ -79,6 +83,7 @@
     "index.js",
     "index.d.ts",
     "dev-overlay.js",
+    "browser",
     "svelte",
     "react",
     "preact",

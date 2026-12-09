@@ -92,9 +92,9 @@ export function createWhisper() {
 
     // --- Locale ---
 
-    /** Resolves true once `locale` is active, false if it could not be loaded or a newer call won. */
+    /** Resolves true once `locale` is active, false if it could not be loaded, undefined if a newer call won. */
     function setLocale(locale) {
-        return change(locale).then(Boolean);
+        return change(locale);
     }
 
     function getLocale() {
@@ -132,6 +132,11 @@ export function createWhisper() {
         }
         value = '' + value; // a number or boolean in the JSON becomes text
         return vars == null ? value : interpolate(value, vars);
+    }
+
+    /** Whether `t(key)` has a message to give, in the active locale or the fallback. Reports nothing. */
+    function has(key) {
+        return (find(active, key) ?? find(backup, key)) !== undefined;
     }
 
     // --- Internals ---
@@ -188,7 +193,7 @@ export function createWhisper() {
         if (onMissing) onMissing({ locale: current, key });
     }
 
-    return { init, addDictionary, registerLoader, loadLocale, setLocale, getLocale, getLocales, subscribe, t, missing };
+    return { init, addDictionary, registerLoader, loadLocale, setLocale, getLocale, getLocales, subscribe, t, has, missing };
 }
 
 // --- Formatting (Intl, cached) ---
@@ -307,8 +312,11 @@ function flatten(node, prefix, out) {
     return out;
 }
 
-// Each Intl object is built once. Without a locale, the platform's own.
-function intl(type, opts, locale = '') {
+/**
+ * Any Intl object for `locale` (the platform's own when omitted), built once and reused:
+ * intl('ListFormat', { type: 'conjunction' }, locale).format(names)
+ */
+export function intl(type, opts, locale = '') {
     const cache = formatters[type] ??= new Map();
     const id = opts ? locale + JSON.stringify(opts) : locale;
     let formatter = cache.get(id);

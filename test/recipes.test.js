@@ -48,3 +48,47 @@ test('Alpine: $t and $locale follow the locale and the dictionaries', async () =
     Alpine.destroyTree?.(document.body);
     document.body.innerHTML = '';
 });
+
+test('a part of a language is added when it is opened, and comes along with every later language', async () => {
+    const script = recipe('### Load part of a language later', 'js').replace('export function part', 'return function part');
+    const part = new Function(script)();
+    const whisper = createWhisper();
+    whisper.addDictionary('en', { title: 'Title' });
+    whisper.addDictionary('fr', { title: 'Titre' });
+    whisper.addDictionary('de', { title: 'Titel' });
+    await whisper.init({ initial: 'fr', warn: false });
+
+    const asked = [];
+    const file = (id, words) => async () => (asked.push(id), { default: words });
+    const reports = part(whisper, {
+        en: file('en', { reports: { title: 'Reports', empty: 'Nothing yet' } }),
+        fr: file('fr', { reports: { title: 'Rapports' } }),
+        de: async () => { asked.push('de'); throw new Error('offline'); },
+    });
+
+    assert.equal(await reports.setLocale('fr'), true);
+    assert.deepEqual(asked, [], 'nothing of the part is fetched before it is opened');
+    await reports.load();
+    assert.deepEqual(asked.sort(), ['en', 'fr']);
+    assert.equal(whisper.t('reports.title'), 'Rapports');
+    assert.equal(whisper.t('reports.empty'), 'Nothing yet', 'the fallback has its part too');
+    assert.equal(whisper.t('title'), 'Titre', 'the language itself is untouched');
+
+    await reports.load();
+    assert.equal(asked.length, 2, 'each file once');
+
+    const seen = [];
+    whisper.subscribe(() => seen.push(whisper.getLocale() + ':' + whisper.t('reports.title')));
+    await reports.setLocale('en');
+    assert.deepEqual(seen, ['en:Reports'], 'the words are there when the language changes');
+
+    const errors = console.error;
+    console.error = () => { };
+    try {
+        assert.equal(await reports.setLocale('de'), true, 'a part that cannot be fetched does not hold the language back');
+    } finally {
+        console.error = errors;
+    }
+    assert.equal(whisper.t('reports.title'), 'Reports');
+    assert.equal(await reports.setLocale('ja'), false, 'a language the app does not have');
+});
