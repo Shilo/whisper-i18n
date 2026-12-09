@@ -531,38 +531,15 @@ describe('persistence', () => {
         });
     });
 
-    test('getChoice is what the reader chose, or undefined while the app follows the browser', async () => {
+    test('an effect may call setLocale without running again for it', async () => {
         const w = await app();
-        await withGlobals({ navigator: browser('ja-JP'), localStorage: storage() }, async () => {
+        await withGlobals({ navigator: browser('en'), localStorage: storage() }, async () => {
             await w.init({ persistKey: 'key' });
-            const seen = observe(() => w.getChoice());
-            assert.deepEqual(seen.seen, [undefined]);
-
-            await w.setLocale('ja'); // the detected language, chosen: the locale does not change, the choice does
+            let runs = 0;
+            const seen = observe(() => { runs++; w.setLocale('en'); return w.t('hello'); });
             seen.flush();
-            assert.deepEqual(seen.seen, [undefined, 'ja']);
-
-            await w.setLocale('fr');
-            seen.flush();
-            assert.equal(w.getChoice(), 'fr');
-
-            await w.resetLocale();
-            seen.flush();
-            assert.equal(w.getChoice(), undefined);
-            assert.equal(seen.seen.at(-1), undefined);
+            assert.equal(runs, 1);
             seen.stop();
-        });
-        await withGlobals({ navigator: browser('ja-JP'), localStorage: storage({ key: 'fr' }) }, async () => {
-            const again = await app();
-            await again.init({ persistKey: 'key' });
-            assert.equal(again.getChoice(), 'fr', 'the choice of an earlier visit');
-        });
-        await withGlobals({ navigator: browser('ja-JP'), localStorage: storage() }, async () => {
-            const visit = await app();
-            await visit.init();
-            await visit.setLocale('fr');
-            assert.equal(visit.getChoice(), 'fr', 'tracked for the visit without persistKey');
-            assert.deepEqual(localStorage.data, {});
         });
     });
 

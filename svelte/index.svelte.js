@@ -19,7 +19,7 @@ let stamp = 0;
 
 let options = {};
 let shown = '';
-let chosen, picked;
+let chosen;
 let conventional = true;
 
 // Vite replaces import.meta.env.* at build time; elsewhere the lookup throws and '/' stays.
@@ -53,7 +53,7 @@ whisper.subscribe(() => {
 export async function init(opts = {}) {
     options = opts;
     forget();
-    await start(persisted('getItem') || undefined);
+    await start(persisted('getItem'));
 
     // Dev overlay: a separate chunk, requested only by the Vite dev server.
     // In production builds this whole branch is removed.
@@ -92,11 +92,6 @@ export function setLocale(locale) {
 export function resetLocale() {
     persisted('removeItem');
     return start();
-}
-
-/** The locale the reader chose with setLocale(), now or on an earlier visit; undefined while the app follows the browser. Reactive. */
-export function getChoice() {
-    return version < 0 ? '' : picked;
 }
 
 /** The active locale. Reactive. */
@@ -159,7 +154,6 @@ function storeOf(value, read = () => value) {
 // Nothing chosen here is persisted; only explicit setLocale() calls are.
 function start(stored) {
     chosen = undefined; // a choice still on its way is given up
-    picked = stored;
     const config = { ...options, initial: [stored, options.detect !== false && detectLocale(), options.initial] };
     try {
         if (import.meta.env.DEV) {
@@ -183,9 +177,8 @@ function forget() {
 // is in memory, and otherwise when the download lands, before anything that follows the change runs.
 function store() {
     if (chosen === whisper.getLocale()) {
-        persisted('setItem', picked = chosen);
+        persisted('setItem', chosen);
         chosen = undefined;
-        version = ++stamp; // the choice changed, even when the locale did not
     }
 }
 

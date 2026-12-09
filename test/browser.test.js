@@ -101,6 +101,73 @@ describe('browser()', () => {
         });
     });
 
+    test('choosing the language that is already shown tells the app, once', async () => {
+        await withGlobals({ navigator: languages('ja-JP'), localStorage: storage(), document: page() }, async () => {
+            const whisper = app();
+            const language = browser(whisper, { persistKey: 'key' });
+            await language.init();
+            const seen = [];
+            whisper.subscribe(() => seen.push(language.getChoice()));
+            assert.equal(await language.setLocale('ja'), true); // detected, and now chosen
+            assert.deepEqual(seen, ['ja'], 'a picker that shows "Automatic" hears that it no longer is');
+            assert.equal(localStorage.data.key, 'ja');
+            await language.setLocale('ja');
+            assert.deepEqual(seen, ['ja'], 'the same choice again is no news');
+        });
+    });
+
+    test('a choice that failed or was overtaken is given up', async () => {
+        await withGlobals({ navigator: languages('en'), localStorage: storage(), document: page() }, async () => {
+            const whisper = app();
+            const gate = deferred();
+            let fail = true;
+            whisper.registerLoader('de', () => gate.promise);
+            whisper.registerLoader('es', async () => { if (fail) throw new Error('offline'); return { hello: 'Hola' }; });
+            const language = browser(whisper, { persistKey: 'key' });
+            await language.init();
+
+            const slow = language.setLocale('de');
+            await whisper.setLocale('fr');
+            gate.resolve({ hello: 'Hallo' });
+            assert.equal(await slow, undefined);
+            await whisper.setLocale('de'); // the instance's own: followed, not remembered
+            assert.equal(language.getChoice(), undefined);
+            assert.deepEqual(localStorage.data, {});
+
+            await captureConsole('error', () => language.setLocale('es'));
+            fail = false;
+            await whisper.setLocale('es');
+            assert.equal(whisper.getLocale(), 'es');
+            assert.equal(language.getChoice(), undefined);
+            assert.deepEqual(localStorage.data, {});
+        });
+    });
+
+    test('a stored choice that cannot be shown is no choice, and stays stored for a visit that can', async () => {
+        await withGlobals({ navigator: languages('ja-JP'), localStorage: storage({ key: 'xx' }), document: page() }, async () => {
+            const whisper = app();
+            const language = browser(whisper, { persistKey: 'key' });
+            await language.init();
+            assert.equal(whisper.getLocale(), 'ja');
+            assert.equal(language.getChoice(), undefined);
+            assert.equal(localStorage.data.key, 'xx');
+        });
+    });
+
+    test('lang and dir are written when the locale changes, not with every dictionary', async () => {
+        await withGlobals({ navigator: languages('fr'), localStorage: storage() }, async () => {
+            let writes = 0;
+            const element = { set lang(value) { writes++; }, set dir(value) { writes++; } };
+            const whisper = app();
+            await browser(whisper, { root: element }).init();
+            assert.equal(writes, 2);
+            whisper.addDictionary('fr', { more: 'Encore' });
+            assert.equal(writes, 2);
+            await whisper.setLocale('ar');
+            assert.equal(writes, 4);
+        });
+    });
+
     test('a switch that a newer one overtakes resolves undefined and is not remembered', async () => {
         await withGlobals({ navigator: languages('en'), localStorage: storage(), document: page() }, async () => {
             const whisper = app();

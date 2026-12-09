@@ -14,10 +14,10 @@ const packages = { solid: 'solid-js', angular: '@angular/core' };
 const entries = [
     ['core', 'typical', 1410, `export { createWhisper } from 'svelte-whisper';`],
     ['core', 'everything', 1920, `export * from 'svelte-whisper';`],
-    ['svelte', 'typical', 2220, `export { init, t, getLocale, setLocale, registerLoader } from 'svelte-whisper/svelte';`],
-    ['svelte', 'everything', 2560, `export * from 'svelte-whisper/svelte';`],
+    ['svelte', 'typical', 2200, `export { init, t, getLocale, setLocale, registerLoader } from 'svelte-whisper/svelte';`],
+    ['svelte', 'everything', 2530, `export * from 'svelte-whisper/svelte';`],
     // With matchLocale and localeDir, which it uses and an app may not have imported otherwise.
-    ['browser', 'helper', 720, `export * from 'svelte-whisper/browser';`],
+    ['browser', 'helper', 780, `export * from 'svelte-whisper/browser';`],
     // What an adapter adds to the core, which the app imports as well to create its instance.
     ['react', 'adapter only', 240, `export * from 'svelte-whisper/react';`],
     ['vue', 'adapter only', 240, `export * from 'svelte-whisper/vue';`],

@@ -46,14 +46,7 @@ export function loadLocale(locale: string): Promise<boolean>;
  */
 export function setLocale(locale: string): Promise<boolean | undefined>;
 
-/**
- * The locale the reader chose with `setLocale`, now or on an earlier visit (`persistKey`), or `undefined`
- * while the app follows the browser: what a picker with an "Automatic" entry shows as selected.
- * Reactive. It is tracked without `persistKey` too, for the visit.
- */
-export function getChoice(): string | undefined;
-
-/** Forget the choice, stored or not, and choose again as `init` did. */
+/** Forget the stored choice and choose again as `init` did. */
 export function resetLocale(): Promise<void>;
 
 /** The active locale. Reactive: use it in markup, `$derived` and `$effect`. */

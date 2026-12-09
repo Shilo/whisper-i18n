@@ -4,7 +4,7 @@ import { localeDir, matchLocale } from '../index.js';
 
 export function browser(whisper, { persistKey, locales, root } = {}) {
     let options = {};
-    let choice, wanted;
+    let choice, wanted, shown;
 
     // localStorage can be missing or throw (private mode, sandboxed iframes): remembering is best-effort.
     const stored = (method, value) => {
@@ -22,8 +22,11 @@ export function browser(whisper, { persistKey, locales, root } = {}) {
     // A choice is kept once it is the active locale: at once when its dictionary is in memory, else when it lands.
     const keep = () => {
         if (wanted === whisper.getLocale()) {
-            stored('setItem', choice = wanted);
+            stored('setItem', wanted);
+            const changed = choice !== wanted;
+            choice = wanted;
             wanted = undefined;
+            return changed;
         }
     };
 
@@ -32,8 +35,8 @@ export function browser(whisper, { persistKey, locales, root } = {}) {
         keep();
         const locale = whisper.getLocale();
         const element = root === undefined && typeof document !== 'undefined' ? document.documentElement : root;
-        if (element && locale) {
-            element.lang = locale;
+        if (element && locale && locale !== shown) {
+            element.lang = shown = locale;
             element.dir = localeDir(locale);
         }
     });
@@ -43,11 +46,20 @@ export function browser(whisper, { persistKey, locales, root } = {}) {
             options = opts;
             wanted = undefined;
             choice = stored('getItem') || undefined;
-            return start();
+            // A stored choice that could not be shown (a language the app dropped, or one that did not load) is no choice now.
+            return start().then(() => {
+                if (choice !== whisper.getLocale()) choice = undefined;
+            });
         },
         setLocale(locale) {
             const done = whisper.setLocale(wanted = locale);
-            keep(); // a choice that is already the active locale
+            // A choice that is already the active locale changes no locale, so the app is told of it here:
+            // adding nothing to the active dictionary calls the subscribers.
+            if (keep()) whisper.addDictionary(locale, {});
+            // One that failed or was overtaken is given up, so a later change of the instance's own is not taken for it.
+            done.then(() => {
+                if (wanted === locale) wanted = undefined;
+            });
             return done;
         },
         resetLocale() {

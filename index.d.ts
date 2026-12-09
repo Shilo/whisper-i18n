@@ -157,7 +157,10 @@ export function formatPercent(value: number, precision?: number, locale?: string
 export function formatDate(value: Date | number, options?: Intl.DateTimeFormatOptions, locale?: string): string;
 
 /** The `Intl` classes that format or compare for a locale. */
-export type IntlType = 'Collator' | 'DateTimeFormat' | 'DisplayNames' | 'ListFormat' | 'NumberFormat' | 'PluralRules' | 'RelativeTimeFormat' | 'Segmenter';
+export type IntlType = Extract<
+    'Collator' | 'DateTimeFormat' | 'DisplayNames' | 'ListFormat' | 'NumberFormat' | 'PluralRules' | 'RelativeTimeFormat' | 'Segmenter',
+    keyof typeof Intl // those the app's `lib` knows: ListFormat is ES2021, Segmenter ES2022
+>;
 
 /**
  * Any `Intl` object for `locale` (the platform's own when omitted), built once and reused, as the

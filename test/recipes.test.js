@@ -92,3 +92,30 @@ test('a part of a language is added when it is opened, and comes along with ever
     assert.equal(whisper.t('reports.title'), 'Reports');
     assert.equal(await reports.setLocale('ja'), false, 'a language the app does not have');
 });
+
+test('a part does not stand in for a language that has not been loaded yet', async () => {
+    const script = recipe('### Load part of a language later', 'js').replace('export function part', 'return function part');
+    const part = new Function(script)();
+    const whisper = createWhisper();
+    const asked = [];
+    // One loader for every locale: a locale is ready as soon as it has any words, so the part must not arrive first.
+    whisper.registerLoader(async id => (asked.push(id), { title: 'title in ' + id }));
+    await whisper.init({ initial: 'fr', fallback: 'en', warn: false });
+
+    const switched = [];
+    const reports = part(whisper, {
+        en: async () => ({ reports: { title: 'Reports' } }),
+        fr: async () => ({ reports: { title: 'Rapports' } }),
+        de: async () => ({ reports: { title: 'Berichte' } }),
+    }, { setLocale: id => (switched.push(id), whisper.setLocale(id)) });
+
+    await reports.load();
+    assert.equal(whisper.t('reports.title'), 'Rapports');
+    assert.deepEqual(asked.sort(), ['en', 'fr'], 'the fallback itself is loaded before its part is added');
+    assert.equal(await reports.setLocale('de'), true);
+    assert.deepEqual(switched, ['de'], "the app's own way of switching is used");
+    assert.equal(whisper.t('title'), 'title in de');
+    assert.equal(whisper.t('reports.title'), 'Berichte');
+    await whisper.setLocale('en');
+    assert.equal(whisper.t('title'), 'title in en');
+});

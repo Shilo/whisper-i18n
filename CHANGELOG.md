@@ -18,8 +18,7 @@ The library is now a framework-free core with adapters. The Svelte API is unchan
 - **`svelte-whisper/preact`.** The same `useWhisper(whisper)` written with `preact/hooks` alone, for apps that do not ship `preact/compat`; an app that aliases React to `preact/compat` may use `svelte-whisper/react`, which is tested that way too. Tested with Preact 10.4 and 11.
 - **`svelte-whisper/angular`.** `useWhisper(whisper)` returns `{ t, locale }` on a signal, so templates, `computed` and `effect` follow, in `OnPush` components, and without zone.js where Angular can run without it. Called where `inject()` works it ends with its owner. Tested with Angular 17, 21 and 22.
 - **`svelte-whisper/lit`.** `new WhisperController(element, whisper)`, a reactive controller with `t` and `locale`: the element renders again on a change while it is connected, and catches up when it comes back. Tested with Lit 2.0 and 3.
-- **`svelte-whisper/browser`.** `browser(whisper, { persistKey })` gives an instance of the core what the Svelte entry gives a Svelte app: detection of the reader's language, the remembered choice, `<html lang>` and `dir`. Optional, 0.6 kB with the `matchLocale` and `localeDir` it uses, and only in the bundle of an app that imports it.
-- **`getChoice()`** in the Svelte entry and on `browser()`: the locale the reader chose, or `undefined` while the app follows the browser, for a picker with an "Automatic" entry. An app no longer has to keep its own copy of the stored choice to know.
+- **`svelte-whisper/browser`.** `browser(whisper, { persistKey })` gives an instance of the core what the Svelte entry gives a Svelte app: detection of the reader's language, the remembered choice, `<html lang>` and `dir`. Its `getChoice()` is the locale the reader chose, or `undefined` while the app follows the browser, for a picker with an "Automatic" entry. Optional, 0.8 kB with the `matchLocale` and `localeDir` it uses, and only in the bundle of an app that imports it.
 - **`whisper.has(key)`**: whether there is a message for a key that comes from data, without reporting it missing or fetching the fallback.
 - **`intl(type, options, locale)`**, the cache behind the formatters, for the `Intl` classes that have no function of their own: `ListFormat`, `RelativeTimeFormat`, ordinal `PluralRules`, `Collator`.
 - **An Alpine recipe** in the README, run as written by the test suite.
@@ -38,14 +37,14 @@ The library is now a framework-free core with adapters. The Svelte API is unchan
 
 - **A `setLocale` that takes over from an `init` still loading, and then fails, no longer leaves the app without a locale.** The fallback becomes the active one, as after an `init` that could load nothing. 2.3 had the same gap.
 - **A subscriber may stop itself, or subscribe again, while a change is being told**, as a plain view does when it rebuilds itself; the one it adds waits for the next change. One that throws is logged and no longer keeps the change from the subscribers after it.
-- **A brace of the text itself no longer takes the next placeholder with it.** `"Use { and {name}"` and `"a { color: {color} }"` were returned unfilled.
+- **A brace of the text itself no longer takes the next placeholder with it.** `"Use { and {name}"` and `"a { color: {color} }"` were returned unfilled. The nearest brace opens a placeholder, so `{{name}}`, which is not this library's syntax and used to be left as it was, now reads `{Ada}`.
 - **A fallback that could not be fetched is asked for again after the next change of locale**, not only after a reload: an app that starts offline gets its fallback once it is back.
 - **`matchLocale('fr', locales)` is a type error.** A string is a list of letters, so it matched nothing; one tag is `matchLocale(['fr'], locales)`.
 
 ### Size
 
 - Core: 1,402 B gzip for `createWhisper`, 1,917 B with every export.
-- Svelte entry, core included: 2,208 B gzip for a typical app (was 1,779), 2,547 B with every export (was 2,106); 48 B of that is detection trying a language whole (below). The split costs a Svelte app about 330 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,220 and 2,560.
+- Svelte entry, core included: 2,195 B gzip for a typical app (was 1,779), 2,520 B with every export (was 2,106); 48 B of that is detection trying a language whole (below). The split costs a Svelte app about 330 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,200 and 2,530.
 - Adapters, on top of the core: Lit 202 B gzip, Vue 208, Solid 216, React 221, Preact 249, Angular 250. Each has a budget of its own.
 - Speed is unchanged for Svelte (10.6 ns for a repeated key, was 11.0) and the core alone is faster (6.5 ns).
 
