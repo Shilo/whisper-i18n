@@ -1,7 +1,7 @@
 {
   "name": "whisper-i18n",
   "version": "3.0.1",
-  "description": "Tiny runtime i18n for single-page apps: lazy-loaded locales, plurals and Intl formatting in a 1.4 kB framework-free core, with adapters for React, Vue, Angular, Svelte, Preact, Solid and Lit.",
+  "description": "Tiny runtime i18n for single-page apps: lazy-loaded locales, plurals and Intl formatting in a 1.4 kB framework-free core (1.9 kB with every helper), with adapters for React, Vue, Angular, Svelte, Preact, Solid and Lit.",
   "keywords": [
     "i18n",
     "l10n",
