@@ -83,6 +83,7 @@
 		"badRepo": "Verwende die Form besitzer/repository, zum Beispiel {example}.",
 		"noneFound": "Auf {branch} wurden keine Sprachdateien gefunden. Gib den Ordner ein, der sie enthält.",
 		"tooLarge": "Dieses Repository ist zu groß zum Durchsuchen. Gib den Ordner ein, der die Sprachdateien enthält.",
+		"folderMissing": "{dir} wurde nicht gefunden.",
 		"pickFolder": "Mehrere Ordner enthalten Sprachdateien. Wähle den, der geöffnet werden soll."
 	},
 	"loading": {
@@ -101,6 +102,7 @@
 		"lostNewKey": "neuer Schlüssel {key}",
 		"andMore": "{list} und {count} weitere",
 		"skipped": "Übersprungen: {files}. Eine Sprachdatei heißt wie eine Sprache, etwa fr.json oder pt-BR.json.",
+		"folderMoved": "{missing} wurde nicht gefunden, daher wurde stattdessen {dir} geöffnet.",
 		"noFiles": "Keine Sprachdateien (wie en.json oder pt-BR.json) in {dir} auf {branch}.",
 		"sessionExpired": "Deine GitHub-Sitzung ist abgelaufen. Melde dich erneut an.",
 		"discarded": "Änderungen verworfen.",
@@ -286,7 +288,7 @@
 		"duplicate": "{file} definiert {key} doppelt, einmal verschachtelt und einmal als Schlüssel mit Punkten. Korrigiere es zuerst im Repository.",
 		"token": "GitHub hat das Token abgelehnt. Melde dich erneut an.",
 		"rateLimit": "GitHub-Ratenlimit erreicht. Warte ein paar Minuten und versuche es erneut.",
-		"folderNotFound": "Dieser Ordner oder Branch wurde nicht gefunden. Prüfe beide Namen oder leere den Ordner, um ihn automatisch zu finden.",
+		"folderNotFound": "Dieser Ordner oder Branch wurde nicht gefunden. Prüfe beide Namen.",
 		"branchNotFound": "Dieser Branch wurde nicht gefunden. Prüfe seinen Namen.",
 		"repoNotFound": "Repository nicht gefunden. Prüfe Besitzer/Name und Branch und ob das GitHub-Konto, mit dem du angemeldet bist (oder dein Token), dieses Repository sehen kann.",
 		"conflict": "Jemand anderes hat den Branch geändert, während du gesendet hast. Lade neu, um die aktuellen Dateien zu holen, und sende dann erneut; deine Änderungen bleiben als Entwurf erhalten.",

@@ -83,6 +83,7 @@
 		"badRepo": "请使用“所有者/仓库”格式，例如 {example}。",
 		"noneFound": "在 {branch} 上没有找到语言文件。请输入存放它们的文件夹。",
 		"tooLarge": "这个仓库太大，无法搜索。请输入存放语言文件的文件夹。",
+		"folderMissing": "找不到 {dir}。",
 		"pickFolder": "有多个文件夹包含语言文件。请选择要打开的那个。"
 	},
 	"loading": {
@@ -100,6 +101,7 @@
 		"lostNewKey": "新键 {key}",
 		"andMore": "{list} 及另外 {count} 项",
 		"skipped": "已跳过 {files}：语言文件应以语言代码命名，例如 fr.json 或 pt-BR.json。",
+		"folderMoved": "找不到 {missing}，已改为打开 {dir}。",
 		"noFiles": "{branch} 分支的 {dir} 中没有语言文件（例如 en.json 或 pt-BR.json）。",
 		"sessionExpired": "你的 GitHub 会话已过期。请重新登录。",
 		"discarded": "已丢弃编辑。",
@@ -276,7 +278,7 @@
 		"duplicate": "{file} 定义了两次 {key}：一次为嵌套形式，一次为带点号的键。请先在仓库中修复。",
 		"token": "GitHub 拒绝了该令牌。请重新登录。",
 		"rateLimit": "已达到 GitHub 速率限制。请等待几分钟后重试。",
-		"folderNotFound": "找不到该文件夹或分支。请检查两个名称，或清空文件夹以自动查找。",
+		"folderNotFound": "未找到该文件夹或分支。请检查两者的名称。",
 		"branchNotFound": "未找到该分支。请检查其名称。",
 		"repoNotFound": "未找到仓库。请检查所有者/名称和分支，并确认你登录的 GitHub 账号（或你的令牌）可以访问此仓库。",
 		"conflict": "发送期间有其他人更改了该分支。请重新加载以获取最新文件，然后再次发送；你的编辑已保存为草稿。",
