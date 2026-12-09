@@ -2,7 +2,7 @@
 
 > Tiny runtime i18n for single-page apps, with any framework or none. The package, `whisper-i18n`, is a framework-free core (1.4 kB gzipped, no imports) that every app uses: `createWhisper()` makes an instance. `whisper-i18n/react`, `/preact`, `/vue`, `/solid`, `/lit` and `/angular` are one function or class each (about 0.2 kB) that make components follow an instance; `whisper-i18n/browser` adds detection, the remembered choice and `<html lang>`. `whisper-i18n/svelte` is the Svelte 5 entry: one built-in instance with that browser behaviour and a dev overlay (2.2 kB with the core), for components with or without runes. Locale files load on demand. No dependencies, no extra build plugin. Client-side only: no server-side rendering.
 
-Install with `npm install whisper-i18n`; it installs no framework. Use the entry of the app's own framework and never another one. In a Svelte app import everything from `whisper-i18n/svelte`, never from the package root: the root has no `t` or `init` export of its own, only `createWhisper()` and plain functions.
+Install with `npm install whisper-i18n`; it installs no framework. Use the entry of the app's own framework and never another one. In a Svelte app import from `whisper-i18n/svelte`; only `intl` and the types come from the package root, which has no `t` or `init` of its own, only `createWhisper()` and plain functions.
 
 ## Recommended setup (every framework except Svelte)
 
