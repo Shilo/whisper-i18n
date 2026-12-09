@@ -1,13 +1,13 @@
 ---
 name: whisper-setup
-description: Add Whisper i18n (the whisper-i18n package) to a single-page app in React, Preact, Vue, Solid, Svelte 5, Lit, Angular, Alpine or plain JavaScript, or move hard-coded UI text into locale files. Use when asked to add i18n, localization, translations or multiple languages to an app, to set up whisper-i18n, or to internationalize a component.
+description: Add Whisper i18n (the whisper-i18n package) to a single-page app in React, Preact, Vue, Solid, Svelte 5, Lit, Angular, Alpine or plain JavaScript, or move hard-coded UI text into locale files. Use when asked to add i18n, localization or multiple languages to an app that does not use whisper-i18n yet, to set up whisper-i18n, or to internationalize a component or move its text into locale files.
 ---
 
 # Set up Whisper i18n
 
 Whisper i18n is a runtime i18n library for client-side apps. The package root, `whisper-i18n`, is a framework-free core: `createWhisper()` makes an instance, and the app's components follow it through the adapter of their framework (`whisper-i18n/react`, `/preact`, `/vue`, `/solid`, `/lit`, `/angular`). `whisper-i18n/browser` adds detection, the remembered choice and `<html lang>`. A Svelte 5 app uses `whisper-i18n/svelte` instead, which holds one instance and has that browser behaviour built in. The locale files, the typed keys and the tools are the same for every framework. It runs in the browser only, so do not use it for server-side rendering.
 
-First find the app's framework in its `package.json`, and use that entry and never another one. The README's "Frameworks" section has a quick start for each.
+First find the app's framework in its `package.json`, and use that entry and never another one. The README's "Frameworks" section has a quick start for each. If the app already uses whisper-i18n and you only need to move text into locale files, go to section 6.
 
 ## 1. Install
 
@@ -72,32 +72,22 @@ Then make components follow the instance:
 
 ### Svelte
 
-The Svelte entry is a runes module that the app's Svelte plugin compiles; the app does not need runes switched on. Vite and Rollup need nothing else; an esbuild or other single-file build adds `define: { 'import.meta.env.DEV': 'false' }` to production builds, or it bundles the dev overlay. With webpack, make the `svelte-loader` rule also match `.svelte.js` files (`test: /\.svelte(\.js)?$/`). For Vitest component tests, set `resolve: { conditions: ['browser'] }`. Import everything from `whisper-i18n/svelte`, never from the package root, and skip `i18n.js` and `browser()`.
-
-`src/lib/i18n.js`:
-
-```js
-import { init, registerLoader } from 'whisper-i18n/svelte';
-
-export function setupI18n() {
-    // Each locale becomes its own lazily loaded chunk. Only the active one is downloaded.
-    registerLoader(import.meta.glob('../locales/*.json'));
-    return init({ fallback: 'en', persistKey: 'my-app-locale' });
-}
-```
+The Svelte entry is a runes module that the app's Svelte plugin compiles; the app does not need runes switched on. Vite and Rollup need nothing else; an esbuild or other single-file build adds `define: { 'import.meta.env.DEV': 'false' }` to production builds, or it bundles the dev overlay. With webpack, make the `svelte-loader` rule also match `.svelte.js` files (`test: /\.svelte(\.js)?$/`). For Vitest component tests, set `resolve: { conditions: ['browser'] }`. Import from `whisper-i18n/svelte`, not from the package root (only `intl` and the types come from there), and skip `i18n.js` and `browser()`.
 
 `src/main.js`:
 
 ```js
 import { mount } from 'svelte';
-import { setupI18n } from './lib/i18n.js';
+import { init, registerLoader } from 'whisper-i18n/svelte';
 import App from './App.svelte';
 
-await setupI18n();
+// Each locale becomes its own lazily loaded chunk. Only the active one is downloaded.
+registerLoader(import.meta.glob('./locales/*.json'));
+await init({ fallback: 'en', persistKey: 'my-app-locale' });
 mount(App, { target: document.getElementById('app') });
 ```
 
-If the build rejects top-level `await`, write `setupI18n().then(() => mount(App, { target: document.getElementById('app') }))`.
+If the build rejects top-level `await`, write `init(…).then(() => mount(App, { target: document.getElementById('app') }))`.
 
 ### Either way
 
@@ -112,9 +102,9 @@ whisper.addDictionary('en', en);
 whisper.registerLoader(import.meta.glob(['./locales/*.json', '!./locales/en.json']));
 ```
 
-In Svelte the same calls are the imported `addDictionary` and `registerLoader`, before `init` in `setupI18n`, with the paths relative to `src/lib/`: `'../locales/en.json'`.
+In Svelte the same calls are the imported `addDictionary` and `registerLoader`, before `init`.
 
-With the main language bundled, it is the active locale while the user's own file downloads. An app that must open on a slow or stalled network can then wait a limited time before rendering: `await Promise.race([language.init({ fallback: 'en' }), new Promise(done => setTimeout(done, 1500))])`, or in Svelte the same race with `setupI18n()`. It opens in the main language and switches when the file arrives.
+With the main language bundled, it is the active locale while the user's own file downloads. An app that must open on a slow or stalled network can then wait a limited time before rendering: `await Promise.race([language.init({ fallback: 'en' }), new Promise(done => setTimeout(done, 1500))])`, or in Svelte the same race with `init(…)`. It opens in the main language and switches when the file arrives.
 
 ## 4. Translate in components and modules
 
@@ -193,6 +183,17 @@ For each component:
 5. Replace `toLocaleString()`, `toFixed()` and hand-built number, currency, percent or date strings with the formatters.
 6. Use a plural object wherever the text depends on a count.
 
+While you do:
+
+- Keep keys, not text, in data and constants (`{ label: 'nav.home' }`, then `t(item.label)`), and type such fields as `WhisperKey` from `whisper-i18n`: the usage scan cannot check a key in a variable, but TypeScript can.
+- Values that are stored, exported, sent to a server or compared in code stay as they are; translate them where they are shown, by id or code. An error the user sees carries a key and its variables, and keeps its English message for logs.
+- Lists and sorting follow the locale: `intl('ListFormat', { type: 'conjunction' }, locale).format(names)` and `intl('Collator', undefined, locale).compare` (`intl` from `whisper-i18n`; in Svelte pass `getLocale()`), not `join(', ')` or a plain `sort()`.
+- No `toUpperCase()` or `toLowerCase()` on translated text: Turkish `i`, German `ß`. A form the place needs is a message of its own.
+- The same English in two roles (a "Save" button, a "Save" noun) is two keys.
+- Tests and selectors that find elements by English text (`[aria-label="Close"]`) change in the same commit: use a `data-*` attribute or the element.
+
+Add `whisper-i18n check --usage src` to the app's check or test script, so CI fails on a missing translation or a mistyped key.
+
 Then run the `whisper-translate` skill to fill the other locales, and the `whisper-audit` skill to check the locales against the source and the code against the keys:
 
 ```bash
@@ -201,37 +202,4 @@ npx whisper-i18n check --usage src
 
 ## 7. Apps with a service worker
 
-A PWA plugin's default precache list includes every locale chunk. **Leave it that way unless the app has a reason not to.** The page still requests only the language in use; the worker fetches the others in the background when the app is installed, and every language then works offline. Nothing needs configuring.
-
-Keep the locale chunks out of the precache only when the app ships many languages and the size of the install matters. Know what that costs offline first:
-
-- A file is cached only when it is requested while the worker controls the page. On a first visit the language loads before that, so it is not cached until the next online visit: a user who goes offline after one visit gets no language file, and sees keys instead of text.
-- A language the user has not opened, and a lazily loaded fallback, are not available offline.
-
-So bundle the fallback language (section 3, the `addDictionary` variant): the app then always has text, in the fallback language when the user's own is not cached yet.
-
-To do it, give the locale chunks a folder of their own, keep that folder out of the precache, and cache each file the first time it is used. In `vite.config.js`, name the chunks (Vite 8; on Vite 7 the option is `rollupOptions`):
-
-```js
-build: {
-    rolldownOptions: {
-        output: {
-            chunkFileNames: chunk =>
-                chunk.facadeModuleId?.includes('/locales/') ? 'assets/locales/[name]-[hash].js' : 'assets/[name]-[hash].js',
-        },
-    },
-},
-```
-
-Then, with `vite-plugin-pwa`:
-
-```js
-VitePWA({
-    workbox: {
-        globIgnores: ['**/assets/locales/**'],
-        runtimeCaching: [{ urlPattern: /\/assets\/locales\//, handler: 'CacheFirst' }],
-    },
-})
-```
-
-Build, then confirm that `dist/assets/locales/` holds one file per lazy language and that the generated service worker's precache list contains none of them. Then test it the way a new user meets it: a fresh browser profile, one visit, offline, reload.
+Leave the PWA plugin's default precache list alone: it includes every locale chunk, and every language then works offline. To keep locale chunks out of the precache, read [service-worker.md](service-worker.md) first.

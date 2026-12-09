@@ -11,7 +11,7 @@ Run from the app's root, with `whisper-i18n` installed:
 npx whisper-i18n check --usage src
 ```
 
-Add `--json` when you want to process the result. Pass `--dir <folder> --source <id>` if the locales are not found. The command exits 1 when a locale has missing keys, extra keys, placeholder mismatches or ignored glossary terms, or when code uses a key the source locale does not have. Unused keys and identical strings are reported but do not fail it.
+Add `--json` when you want to process the result. Pass `--dir <folder> --source <id>` if the locales are not found. The command exits 1 when a locale has missing keys, extra keys, placeholder mismatches or ignored glossary terms, or when code uses a key the source locale does not have. Unused keys and identical strings are reported but do not fail it. It compares the locale files that exist: a language with no file is not reported.
 
 ## Reading the report
 
@@ -27,7 +27,7 @@ Add `--json` when you want to process the result. Pass `--dir <folder> --source 
 
 ## Before deleting an unused key
 
-The scan is static. It counts a key as used when code calls `t()` or `$t()` with it (also as a method, such as `whisper.t()` or `i18n.t()`), or contains it as a string literal, and it treats everything under a dynamic key such as `` t(`skills.${id}`) `` or `t('skills.' + id)` as used (listed as `skills.*`). It cannot see keys built any other way: read from a server, or assembled from a prefix held in a variable. Search the code for the key's last segment before deleting it, and keep the key when in doubt.
+The scan is static. It counts a key as used when code calls `t()` or `$t()` with it (also as a method, such as `whisper.t()` or `i18n.t()`), or contains it as a string literal, and it treats everything under a dynamic key such as `` t(`skills.${id}`) `` or `t('skills.' + id)` as used (listed as `skills.*`). It cannot see keys built any other way: read from a server, or assembled from a prefix held in a variable. Search the code for the key's last segment before deleting it, and keep the key when in doubt. A key held in a variable is not checked for typos either; type such fields as `WhisperKey` so TypeScript checks them.
 
 ## Report
 
