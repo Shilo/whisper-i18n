@@ -66,6 +66,7 @@ The adapters are listed by how much each framework is downloaded from npm. [Fram
 - [Editor](#editor)
 - [Size and speed](#size-and-speed)
 - [How it compares](#how-it-compares)
+- [Used by](#used-by)
 - [Changes from 2.x](#changes-from-2x)
 
 ## Install
@@ -875,6 +876,14 @@ Choose something else when you need:
 - **Thousands of messages, loaded per route.** A language is one file, downloaded whole. i18next splits a language into namespaces, and Paraglide ships only the messages a page uses.
 - **A translation ecosystem.** i18next has plugins, extraction tools and hosted services. Svelte Whisper has a CLI that checks locale files, and an editor.
 - **Placeholders checked by the compiler.** Keys are typed here; the values a message needs are checked by `svelte-whisper check`, not at the call site. Paraglide and typesafe-i18n type both.
+
+## Used by
+
+- [PixelDoll](https://pixeldoll.app): dresses up 2D game characters with swappable, pixel-perfect equipment layers. Svelte, ten languages.
+- [Pixiful](https://pixiful.app): a minimalist pixel-art editor that embeds in any web app as a web component. The core alone, with no framework.
+- [Run! Goddess Backpack Planner](https://rgbp.app): plan and share Backpack Tech builds for Run! Goddess. Svelte.
+
+Using it in your app? Open a pull request to add it here.
 
 ## Changes from 2.x
 
