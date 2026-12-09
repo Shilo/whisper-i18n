@@ -49,11 +49,13 @@
 		"createToken": "세분화된 토큰 만들기",
 		"checking": "확인 중…",
 		"withToken": "토큰으로 로그인",
+		"remember": "{days}일 동안 로그인 유지",
+		"rememberHint": "본인 컴퓨터에서만 사용하세요. 선택하지 않으면 이 탭을 닫을 때 로그아웃됩니다.",
 		"pasteFirst": "먼저 토큰을 붙여 넣으세요.",
 		"tokenRejected": "GitHub가 이 토큰을 받아들이지 않았습니다. 토큰이 전부 복사되었는지, 만료되지 않았는지 확인하세요.",
 		"lookingTitle": "둘러보기만 하시나요?",
 		"lookingHint": "샘플 파일로 편집기를 사용해 보세요. 아무것도 전송되지 않습니다.",
-		"privacy": "토큰은 이 브라우저 탭(세션 스토리지)에만 보관되고, api.github.com으로만 전송되며, 탭을 닫으면 삭제됩니다."
+		"privacy": "토큰은 api.github.com으로만 전송됩니다. 이 탭(세션 스토리지)에 보관되며 탭을 닫으면 삭제됩니다. 이 기기에서 로그인을 유지하도록 선택한 경우는 예외입니다."
 	},
 	"auth": {
 		"service": "로그인 서비스가 {status}을(를) 반환했습니다.",
@@ -69,19 +71,25 @@
 		"repo": "저장소",
 		"repoPlaceholder": "소유자/저장소",
 		"repoHint": "GitHub URL도 사용할 수 있습니다.",
-		"repoSuggest": "입력하는 동안 내 저장소가 추천됩니다. 공개 저장소나 GitHub URL도 사용할 수 있습니다.",
+		"repoSuggest": "내 저장소 중에서 고르거나, 공개 저장소나 GitHub URL을 입력하세요.",
 		"branch": "브랜치",
 		"branchPlaceholder": "기본 브랜치",
+		"defaultBranch": "기본 브랜치",
 		"folder": "언어 파일 폴더",
+		"folderPlaceholder": "자동으로 찾기",
 		"load": "파일 불러오기",
 		"loading": "불러오는 중…",
 		"openThese": "이 파일 열기",
-		"badRepo": "소유자/저장소 형식으로 입력하세요. 예: {example}"
+		"badRepo": "소유자/저장소 형식으로 입력하세요. 예: {example}",
+		"noneFound": "{branch}에서 언어 파일을 찾지 못했습니다. 언어 파일이 있는 폴더를 입력하세요.",
+		"tooLarge": "이 저장소는 너무 커서 검색할 수 없습니다. 언어 파일이 있는 폴더를 입력하세요.",
+		"pickFolder": "언어 파일이 있는 폴더가 여러 개입니다. 열 폴더를 고르세요."
 	},
 	"loading": {
 		"demo": "샘플 파일을 여는 중…",
 		"repo": "{repo}에서 {dir}을(를) 읽는 중…",
-		"repoBranch": "{repo}의 {branch} 브랜치에서 {dir}을(를) 읽는 중…"
+		"repoBranch": "{repo}의 {branch} 브랜치에서 {dir}을(를) 읽는 중…",
+		"find": "{repo}에서 언어 파일을 찾는 중…"
 	},
 	"notes": {
 		"restored": {
@@ -268,7 +276,7 @@
 		"duplicate": "{file}에 {key}이(가) 중첩 형태와 점이 포함된 키 형태로 두 번 정의되어 있습니다. 먼저 저장소에서 수정하세요.",
 		"token": "GitHub가 토큰을 거부했습니다. 다시 로그인하세요.",
 		"rateLimit": "GitHub 요청 한도에 도달했습니다. 몇 분 기다린 뒤 다시 시도하세요.",
-		"folderNotFound": "폴더 또는 브랜치를 찾을 수 없습니다. 두 이름을 모두 확인하세요.",
+		"folderNotFound": "해당 폴더나 브랜치를 찾을 수 없습니다. 두 이름을 확인하거나, 폴더를 비워 자동으로 찾게 하세요.",
 		"branchNotFound": "브랜치를 찾을 수 없습니다. 이름을 확인하세요.",
 		"repoNotFound": "저장소를 찾을 수 없습니다. 소유자/이름과 브랜치를 확인하고, 로그인한 GitHub 계정(또는 토큰)이 이 저장소를 볼 수 있는지 확인하세요.",
 		"conflict": "보내는 동안 다른 사람이 브랜치를 변경했습니다. 새로고침해 최신 파일을 받은 뒤 다시 보내세요. 편집은 초안으로 보관됩니다.",

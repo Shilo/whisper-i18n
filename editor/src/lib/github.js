@@ -46,7 +46,7 @@ function explain(status, message, path) {
 	if (status === 403 && /rate limit/i.test(message || '')) return t('errors.rateLimit');
 	if (status === 404) {
 		if (path.includes('/contents/')) return t('errors.folderNotFound');
-		if (path.includes('/git/ref')) return t('errors.branchNotFound');
+		if (path.includes('/git/ref') || path.includes('/git/trees/')) return t('errors.branchNotFound');
 		return t('errors.repoNotFound');
 	}
 	if (status === 409 || (status === 422 && /fast.?forward/i.test(message || ''))) {
@@ -103,6 +103,39 @@ export function listUserRepos(token) {
 export async function getRepo(token, repo) {
 	const r = await api(token, `/repos/${repo}`);
 	return { defaultBranch: r.default_branch, canPush: !!r.permissions?.push };
+}
+
+/**
+ * Every file of the repository on a branch ("HEAD" for the default branch), in one request.
+ * `truncated` is true when GitHub cut a very large repository's listing short.
+ * @param {string} token @param {string} repo @param {string} ref
+ * @returns {Promise<{ tree: { path: string, type: string, sha: string }[], truncated: boolean }>}
+ */
+export async function listTree(token, repo, ref) {
+	const r = await api(token, `/repos/${repo}/git/trees/${encodePath(ref)}?recursive=1`);
+	return { tree: r.tree, truncated: !!r.truncated };
+}
+
+/** @type {Map<string, Promise<string[]>>} */
+const branchesByRepo = new Map();
+
+/**
+ * The repository's branch names (up to 100), for the branch picker: asked once per repository
+ * for the life of the page. A failure resolves to none, and the next call asks again.
+ * @param {string} token @param {string} repo
+ * @returns {Promise<string[]>}
+ */
+export function listBranches(token, repo) {
+	const key = `${token}\n${repo}`;
+	let list = branchesByRepo.get(key);
+	if (!list) {
+		list = api(token, `/repos/${repo}/branches?per_page=100`).then(
+			(bs) => bs.map((/** @type {{ name: string }} */ b) => b.name),
+			() => (branchesByRepo.delete(key), [])
+		);
+		branchesByRepo.set(key, list);
+	}
+	return list;
 }
 
 /**

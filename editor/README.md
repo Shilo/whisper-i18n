@@ -13,7 +13,8 @@ It is for the people who would rather not edit JSON or run git: the app's users,
 
 ## What it does
 
-- Reads the locale files in a folder (default `src/locales`), one file per language. Only files named like a language tag count (`en.json`, `pt-BR.json`, `zh-Hant.json`), the same rule as the `whisper-i18n` command line tool, so `tsconfig.json` or `notes.json` in the same folder are skipped. After loading, the editor names any `.json` file it skipped (`pt_BR.json` is not a language tag; `pt-BR.json` is), in a message that stays until you close it.
+- Reads the locale files in a folder, one file per language. Only files named like a language tag count (`en.json`, `pt-BR.json`, `zh-Hant.json`), the same rule as the `whisper-i18n` command line tool, so `tsconfig.json` or `notes.json` in the same folder are skipped. After loading, the editor names any `.json` file it skipped (`pt_BR.json` is not a language tag; `pt-BR.json` is), in a message that stays until you close it.
+- Finds the folder when it is left empty: one listing of the repository's files, then the folders holding two or more files named like a known language, skipping dependencies, builds and tests. The folder with the most languages opens; when several are as good, as in a monorepo, the editor asks which. Each repository keeps its own branch and folder, and the three fields list your repositories, the repository's branches and the folders found.
 - Shows one row per key and one column per language. Nested objects appear as dotted keys, the same way Whisper i18n resolves them.
 - Marks untranslated boxes (a missing key, or a `null` value, which Whisper i18n also reads as "not translated yet"), counts what is missing per language, and filters to **Missing** or **Edited** keys. **Next missing** (<kbd>Alt</kbd>+<kbd>N</kbd>) jumps to the next gap.
 - Warns when a translation drops or invents a placeholder that the source language uses: named `{name}` or indexed `{0}`. Empty braces `{}` are plain text, as in Whisper i18n.
@@ -60,7 +61,7 @@ Replace `owner/name` with your repository and `src/locales` with the folder that
 | Parameter | Meaning |
 | --- | --- |
 | `repo` | The repository, `owner/name`. Required; without it the editor asks. |
-| `path` | The locales folder. Optional, default `src/locales`. |
+| `path` | The locales folder. Optional; without it the editor finds the folder. |
 | `branch` | The branch to read and send the pull request to. Optional, default the repository's default branch. |
 | `lang` | Show only this language next to the source language, such as `fr`. Optional; the other languages can be shown again with the chips. |
 
@@ -74,7 +75,7 @@ A [fine-grained token](https://github.com/settings/personal-access-tokens/new) i
 
 If the editor says a repository was not found, check the owner/name and the branch, and that the signed-in account (or the token's repository list) can see that repository: GitHub answers "not found" for private repositories it will not show you.
 
-**Where the token lives.** The token is kept in `sessionStorage` for the open tab only. It survives a reload, is forgotten when the tab closes, and is sent only to `api.github.com`. It is never written to `localStorage`. The page ships a Content-Security-Policy that allows scripts only from the editor itself and network requests only to GitHub (and the sign-in proxy, when configured). The honest trade-off: any script running in the page could read a token in `sessionStorage`, as with every browser-only GitHub client; the CSP, the absence of third-party scripts and fonts, and a short-lived or fine-grained token are what limit that risk. Sign out to clear it immediately.
+**Where the token lives.** The token is sent only to `api.github.com`. By default it is kept in `sessionStorage` for the open tab: it survives a reload and is forgotten when the tab closes. **Keep me signed in for 30 days** keeps it in `localStorage` instead, so a new tab or visit needs no new sign-in; after 30 days the editor drops it, as a website's "remember me" would. GitHub does not expire an OAuth token by itself: revoke it under Settings → Applications to end it there, and leave the box unticked on a shared computer. The page ships a Content-Security-Policy that allows scripts only from the editor itself and network requests only to GitHub (and the sign-in proxy, when configured). The honest trade-off: any script running in the page could read a token in either storage, as with every browser-only GitHub client; the CSP, the absence of third-party scripts and fonts, and a short-lived or fine-grained token are what limit that risk. Sign out to clear it immediately.
 
 ## Sign in with GitHub (OAuth device flow)
 
@@ -170,12 +171,13 @@ The interface text is in `src/locales/`, one file per language; `en.json` is the
 | `src/lib/doc.svelte.js` | The document model: values, edits, keys, languages, drafts |
 | `src/lib/json.js` | Locale file parsing, format-preserving writes, placeholder checks |
 | `src/lib/lang.js` | Which file names are locales, and language names from `Intl` |
-| `src/lib/github.js` | GitHub REST calls: read files, commit, fork, pull request, the account's repositories |
+| `src/lib/github.js` | GitHub REST calls: read files, commit, fork, pull request, the account's repositories, branches and file listing |
+| `src/lib/detect.js` | Finding the locales folder in a repository's file listing |
 | `src/lib/i18n.js`, `src/locales/` | The interface languages: setup with `whisper-i18n/svelte`, and one file per language |
-| `src/lib/auth.js`, `session.svelte.js` | Device flow, token sign-in, stored settings |
-| `src/lib/components/` | `Grid`, `Toolbar`, `StatusBar`, `ReviewDialog`, `SignIn`, dialogs |
+| `src/lib/auth.js`, `session.svelte.js` | Device flow, token sign-in, staying signed in, stored settings per repository |
+| `src/lib/components/` | `Grid`, `Toolbar`, `StatusBar`, `ReviewDialog`, `SignIn`, `Combobox` (the pickers of the connect form), dialogs |
 | `src/lib/demo.js` | Sample files for the demo, loaded on demand (`demo-large.js`: the dev-only stress test) |
-| `test/` | `node --test` suites for `json.js`, `doc.svelte.js`, `github.js` and the interface languages; `setup.js` compiles runes modules on the fly with `svelte/compiler` and starts the interface in English |
+| `test/` | `node --test` suites for `json.js`, `doc.svelte.js`, `github.js`, `detect.js`, `session.svelte.js` and the interface languages; `setup.js` compiles runes modules on the fly with `svelte/compiler` and starts the interface in English |
 
 The visual system is documented in [`DESIGN.md`](../DESIGN.md).
 

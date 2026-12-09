@@ -49,11 +49,13 @@
 		"createToken": "Créez un jeton à granularité fine",
 		"checking": "Vérification…",
 		"withToken": "Se connecter avec le jeton",
+		"remember": "Rester connecté pendant {days} jours",
+		"rememberHint": "Seulement sur un ordinateur qui vous appartient. Sinon, vous êtes déconnecté à la fermeture de cet onglet.",
 		"pasteFirst": "Collez d’abord un jeton.",
 		"tokenRejected": "GitHub n’a pas accepté ce jeton. Vérifiez qu’il a été copié en entier et qu’il n’a pas expiré.",
 		"lookingTitle": "Juste un coup d’œil ?",
 		"lookingHint": "Essayez l’éditeur sur des fichiers d’exemple. Rien n’est envoyé nulle part.",
-		"privacy": "Votre jeton reste dans cet onglet du navigateur (session storage), n’est envoyé qu’à api.github.com et est oublié à la fermeture de l’onglet."
+		"privacy": "Votre jeton n’est envoyé qu’à api.github.com. Il reste dans cet onglet (session storage) et est oublié à sa fermeture, sauf si vous choisissez de rester connecté sur cet appareil."
 	},
 	"auth": {
 		"service": "Le service de connexion a renvoyé {status}.",
@@ -69,19 +71,25 @@
 		"repo": "Dépôt",
 		"repoPlaceholder": "propriétaire/dépôt",
 		"repoHint": "Une URL GitHub fonctionne aussi.",
-		"repoSuggest": "Vos dépôts sont suggérés pendant la saisie. Tout dépôt public ou toute URL GitHub fonctionne aussi.",
+		"repoSuggest": "Choisissez l’un de vos dépôts, ou saisissez n’importe quel dépôt public ou URL GitHub.",
 		"branch": "Branche",
 		"branchPlaceholder": "branche par défaut",
+		"defaultBranch": "la branche par défaut",
 		"folder": "Dossier des langues",
+		"folderPlaceholder": "trouver automatiquement",
 		"load": "Charger les fichiers",
 		"loading": "Chargement…",
 		"openThese": "Ouvrir ces fichiers",
-		"badRepo": "Utilisez la forme propriétaire/dépôt, par exemple {example}."
+		"badRepo": "Utilisez la forme propriétaire/dépôt, par exemple {example}.",
+		"noneFound": "Aucun fichier de langue trouvé sur {branch}. Saisissez le dossier qui les contient.",
+		"tooLarge": "Ce dépôt est trop volumineux pour être parcouru. Saisissez le dossier qui contient les fichiers de langue.",
+		"pickFolder": "Plusieurs dossiers contiennent des fichiers de langue. Choisissez celui à ouvrir."
 	},
 	"loading": {
 		"demo": "Ouverture des fichiers d’exemple…",
 		"repo": "Lecture de {dir} dans {repo}…",
-		"repoBranch": "Lecture de {dir} dans {repo} sur {branch}…"
+		"repoBranch": "Lecture de {dir} dans {repo} sur {branch}…",
+		"find": "Recherche des fichiers de langue dans {repo}…"
 	},
 	"notes": {
 		"restored": {
@@ -288,7 +296,7 @@
 		"duplicate": "{file} définit {key} deux fois, une fois imbriquée et une fois en clé avec points. Corrigez-le d’abord dans le dépôt.",
 		"token": "GitHub a refusé le jeton. Reconnectez-vous.",
 		"rateLimit": "Limite de requêtes GitHub atteinte. Attendez quelques minutes et réessayez.",
-		"folderNotFound": "Ce dossier ou cette branche est introuvable. Vérifiez les deux noms.",
+		"folderNotFound": "Ce dossier ou cette branche est introuvable. Vérifiez les deux noms, ou videz le dossier pour le trouver automatiquement.",
 		"branchNotFound": "Cette branche est introuvable. Vérifiez son nom.",
 		"repoNotFound": "Dépôt introuvable. Vérifiez le propriétaire/nom et la branche, et que le compte GitHub avec lequel vous êtes connecté (ou votre jeton) peut voir ce dépôt.",
 		"conflict": "Quelqu’un d’autre a modifié la branche pendant votre envoi. Rechargez pour obtenir les derniers fichiers, puis renvoyez ; vos modifications sont conservées comme brouillon.",

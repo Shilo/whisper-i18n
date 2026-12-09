@@ -27,10 +27,10 @@ async function post(path, params) {
 
 /**
  * Start the device flow. Resolves with the code to show; `done` settles when
- * the user approves (or the code expires, or `cancel` is called).
+ * the user approves (or the code expires, or `cancel` is called). `remember` keeps the token on this device.
  * @returns {Promise<{ userCode: string, verificationUri: string, done: Promise<void>, cancel: () => void }>}
  */
-export async function startDeviceFlow() {
+export async function startDeviceFlow(remember = false) {
 	if (!oauthAvailable) throw new Error(t('auth.notConfigured'));
 	// OAuth Apps cannot be limited to one repository: `repo` is the scope that can read
 	// and write private repositories too. A fine-grained token is the narrower option.
@@ -60,7 +60,7 @@ export async function startDeviceFlow() {
 			if (r?.access_token) {
 				// The device code is spent once GitHub issues a token, so this ends the flow
 				// either way: signed in, or a visible error and a fresh start.
-				return finishSignIn(r.access_token).then(
+				return finishSignIn(r.access_token, remember).then(
 					() => resolve(),
 					(e) => reject(new Error(t('auth.profile', { error: e.message })))
 				);
@@ -86,12 +86,12 @@ export async function startDeviceFlow() {
 }
 
 /**
- * Validate a token against GitHub and keep it for this tab.
- * @param {string} token
+ * Validate a token against GitHub and keep it for this tab, or on this device when `remember` is set.
+ * @param {string} token @param {boolean} [remember]
  */
-export async function finishSignIn(token) {
+export async function finishSignIn(token, remember = false) {
 	const t = token.trim();
 	const user = await getUser(t);
-	setSession(t, user);
+	setSession(t, user, remember);
 	return user;
 }

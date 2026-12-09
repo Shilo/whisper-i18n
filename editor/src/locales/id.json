@@ -49,11 +49,13 @@
 		"createToken": "Buat token fine-grained",
 		"checking": "Memeriksa…",
 		"withToken": "Masuk dengan token",
+		"remember": "Tetap masuk selama {days} hari",
+		"rememberHint": "Hanya di komputer milik Anda sendiri. Jika tidak, Anda akan keluar saat tab ini ditutup.",
 		"pasteFirst": "Tempel token terlebih dahulu.",
 		"tokenRejected": "GitHub tidak menerima token itu. Pastikan token disalin utuh dan belum kedaluwarsa.",
 		"lookingTitle": "Hanya ingin melihat?",
 		"lookingHint": "Coba editor dengan berkas contoh. Tidak ada yang dikirim ke mana pun.",
-		"privacy": "Token Anda tetap di tab browser ini (session storage), hanya dikirim ke api.github.com, dan dilupakan saat tab ditutup."
+		"privacy": "Token Anda hanya dikirim ke api.github.com. Token disimpan di tab ini (session storage) dan dilupakan saat tab ditutup, kecuali Anda memilih tetap masuk di perangkat ini."
 	},
 	"auth": {
 		"service": "Layanan masuk mengembalikan {status}.",
@@ -69,19 +71,25 @@
 		"repo": "Repositori",
 		"repoPlaceholder": "pemilik/repositori",
 		"repoHint": "URL GitHub juga bisa.",
-		"repoSuggest": "Repositori Anda disarankan saat Anda mengetik. Repositori publik atau URL GitHub apa pun juga bisa.",
+		"repoSuggest": "Pilih salah satu repositori Anda, atau ketik repositori publik atau URL GitHub mana pun.",
 		"branch": "Branch",
 		"branchPlaceholder": "branch bawaan",
+		"defaultBranch": "branch bawaan",
 		"folder": "Folder bahasa",
+		"folderPlaceholder": "temukan otomatis",
 		"load": "Muat berkas",
 		"loading": "Memuat…",
 		"openThese": "Buka berkas ini",
-		"badRepo": "Gunakan format pemilik/repositori, misalnya {example}."
+		"badRepo": "Gunakan format pemilik/repositori, misalnya {example}.",
+		"noneFound": "Tidak ada file bahasa di {branch}. Ketik folder yang berisi file tersebut.",
+		"tooLarge": "Repositori ini terlalu besar untuk dicari. Ketik folder yang berisi file bahasa.",
+		"pickFolder": "Beberapa folder berisi file bahasa. Pilih folder yang akan dibuka."
 	},
 	"loading": {
 		"demo": "Membuka berkas contoh…",
 		"repo": "Membaca {dir} dari {repo}…",
-		"repoBranch": "Membaca {dir} dari {repo} di branch {branch}…"
+		"repoBranch": "Membaca {dir} dari {repo} di branch {branch}…",
+		"find": "Mencari file bahasa di {repo}…"
 	},
 	"notes": {
 		"restored": {
@@ -268,7 +276,7 @@
 		"duplicate": "{file} mendefinisikan {key} dua kali, sekali bersarang dan sekali sebagai kunci bertitik. Perbaiki dulu di repositori.",
 		"token": "GitHub menolak token. Silakan masuk lagi.",
 		"rateLimit": "Batas permintaan GitHub tercapai. Tunggu beberapa menit lalu coba lagi.",
-		"folderNotFound": "Folder atau branch itu tidak ditemukan. Periksa kedua nama.",
+		"folderNotFound": "Folder atau branch itu tidak ditemukan. Periksa kedua nama, atau kosongkan folder agar ditemukan otomatis.",
 		"branchNotFound": "Branch itu tidak ditemukan. Periksa namanya.",
 		"repoNotFound": "Repositori tidak ditemukan. Periksa pemilik/nama dan branch, serta pastikan akun GitHub yang Anda gunakan untuk masuk (atau token Anda) dapat melihat repositori ini.",
 		"conflict": "Orang lain mengubah branch saat Anda mengirim. Muat ulang untuk mendapatkan berkas terbaru, lalu kirim lagi; suntingan Anda tetap tersimpan sebagai draf.",

@@ -49,11 +49,13 @@
 		"createToken": "Create a fine-grained token",
 		"checking": "Checking…",
 		"withToken": "Sign in with token",
+		"remember": "Keep me signed in for {days} days",
+		"rememberHint": "Only on a computer that is yours. Otherwise you are signed out when this tab closes.",
 		"pasteFirst": "Paste a token first.",
 		"tokenRejected": "GitHub did not accept that token. Check it was copied in full and has not expired.",
 		"lookingTitle": "Just looking?",
 		"lookingHint": "Try the editor on sample files. Nothing is sent anywhere.",
-		"privacy": "Your token stays in this browser tab (session storage), is sent only to api.github.com, and is forgotten when the tab closes."
+		"privacy": "Your token is sent only to api.github.com. It stays in this tab (session storage) and is forgotten when the tab closes, unless you choose to stay signed in on this device."
 	},
 	"auth": {
 		"service": "The sign-in service returned {status}.",
@@ -69,19 +71,25 @@
 		"repo": "Repository",
 		"repoPlaceholder": "owner/repository",
 		"repoHint": "A GitHub URL works too.",
-		"repoSuggest": "Your repositories are suggested as you type. Any public repository or GitHub URL works too.",
+		"repoSuggest": "Pick one of your repositories, or type any public repository or GitHub URL.",
 		"branch": "Branch",
 		"branchPlaceholder": "default branch",
+		"defaultBranch": "the default branch",
 		"folder": "Locales folder",
+		"folderPlaceholder": "find automatically",
 		"load": "Load files",
 		"loading": "Loading…",
 		"openThese": "Open these files",
-		"badRepo": "Use the form owner/repository, for example {example}."
+		"badRepo": "Use the form owner/repository, for example {example}.",
+		"noneFound": "No locale files were found on {branch}. Type the folder that holds them.",
+		"tooLarge": "This repository is too large to search. Type the folder that holds the locale files.",
+		"pickFolder": "Several folders hold locale files. Pick the one to open."
 	},
 	"loading": {
 		"demo": "Opening sample files…",
 		"repo": "Reading {dir} from {repo}…",
-		"repoBranch": "Reading {dir} from {repo} on {branch}…"
+		"repoBranch": "Reading {dir} from {repo} on {branch}…",
+		"find": "Looking for the locale files in {repo}…"
 	},
 	"notes": {
 		"restored": {
@@ -278,7 +286,7 @@
 		"duplicate": "{file} defines {key} twice, once nested and once as a dotted key. Fix it in the repository first.",
 		"token": "GitHub rejected the token. Sign in again.",
 		"rateLimit": "GitHub rate limit reached. Wait a few minutes and try again.",
-		"folderNotFound": "That folder or branch was not found. Check both names.",
+		"folderNotFound": "That folder or branch was not found. Check both names, or clear the folder to find it automatically.",
 		"branchNotFound": "That branch was not found. Check its name.",
 		"repoNotFound": "Repository not found. Check the owner/name and branch, and that the GitHub account you signed in with (or your token) can see this repository.",
 		"conflict": "Someone else changed the branch while you were sending. Reload to get the latest files, then send again; your edits are kept as a draft.",
