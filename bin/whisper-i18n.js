@@ -35,7 +35,8 @@ A usage error (bad arguments, unreadable files) exits 2 and changes nothing.`;
 const PLURAL = /^(zero|one|two|few|many|other|\d+)$/;
 // en, fil, pt-BR, zh-Hant, sr-Latn-RS. Keeps notes.json, and paths such as ../x, out of the locale set.
 const LOCALE_ID = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;
-const CODE = new Set(['.svelte', '.vue', '.js', '.ts', '.mjs', '.jsx', '.tsx']);
+// .html: Angular templates (templateUrl), where `i18n.t('key')` is written.
+const CODE = new Set(['.svelte', '.vue', '.html', '.js', '.ts', '.mjs', '.jsx', '.tsx']);
 const SKIP = new Set(['node_modules', 'dist', 'build', '.svelte-kit', '.git']);
 
 class UsageError extends Error { }

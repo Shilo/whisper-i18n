@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **`check --usage` reads `.html` files.** Keys used only in Angular templates (`templateUrl`) were reported as unused, and a mistyped key there went unnoticed.
+
 ## 3.0.1
 
 - **The `whisper-i18n` command ships again.** npm dropped it from 3.0.0 while publishing, because its path in `package.json` started with `./`. A test now runs a dry publish and fails on any correction npm would make.

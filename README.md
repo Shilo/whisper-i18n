@@ -873,7 +873,7 @@ Do not assemble a sentence from translated pieces. `t('your') + ' ' + t('cart')`
 
 PWA plugins precache every build chunk by default, locale chunks included. That is the right setup for most apps, and it needs no configuration: the page still requests only the language in use, the worker fetches the others in the background on install, and every language works offline.
 
-An app with many languages can keep them out of the precache and cache each one on first use instead. That saves the downloads and costs offline coverage: a first visit is not cached at all, because its language loads before the worker controls the page. Bundle the fallback language if you do this. The [`whisper-setup` skill](skills/whisper-setup/SKILL.md#7-apps-with-a-service-worker) has the `vite-plugin-pwa` configuration and the trade-offs.
+An app with many languages can keep them out of the precache and cache each one on first use instead. That saves the downloads and costs offline coverage: a first visit is not cached at all, because its language loads before the worker controls the page. Bundle the fallback language if you do this. The [`whisper-setup` skill](skills/whisper-setup/service-worker.md) has the `vite-plugin-pwa` configuration and the trade-offs.
 
 ### Tests
 
@@ -917,7 +917,7 @@ npx whisper-i18n apply fr new.json   # merge translations, drop stale keys, keep
 npx whisper-i18n sync                # tidy every locale without translating
 ```
 
-`check` exits with an error when a locale is out of step with the source, or when `--usage` finds code using a key that does not exist, so it works as a CI gate. The scan reads your code as text: it checks every key written as a string straight inside `t(` or `$t(`, also as a method (`whisper.t(`), in comments too, and takes `` t(`nav.${id}`) `` as using everything under `nav.`. A key passed in a variable is not checked.
+`check` exits with an error when a locale is out of step with the source, or when `--usage` finds code using a key that does not exist, so it works as a CI gate. The scan reads your code as text (`.js`, `.ts`, `.jsx`, `.tsx`, `.mjs`, `.svelte`, `.vue` and `.html` files, so Angular templates too): it checks every key written as a string straight inside `t(` or `$t(`, also as a method (`whisper.t(`), in comments too, and takes `` t(`nav.${id}`) `` as using everything under `nav.`. A key passed in a variable is not checked.
 
 `check` finds the locale folder itself, or reads it from `package.json`:
 
@@ -925,7 +925,7 @@ npx whisper-i18n sync                # tidy every locale without translating
 { "whisper-i18n": { "locales": "src/locales", "source": "en" } }
 ```
 
-Only files named like a language tag (`fr.json`, `pt-BR.json`) are treated as locales. Fixed terms that must never be retranslated go in `glossary/<locale>.json` beside the locale files, in the same shape. `apply` and `sync` write them over anything else, and `check` fails if one is changed.
+Only files named like a language tag (`fr.json`, `pt-BR.json`) are treated as locales. Messages that must never be retranslated go in `glossary/<locale>.json` beside the locale files, in the same shape: each entry pins the whole message of its key. `apply` and `sync` write them over anything else, and `check` fails if one is changed. A term inside longer sentences is not enforced; list such terms in `TRANSLATING.md`.
 
 ### Agent skills
 

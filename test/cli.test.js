@@ -119,6 +119,16 @@ return <h1>{t('hello', { name })}</h1>;`,
         assert.deepEqual(report.dynamic, ['skills.*']);
     });
 
+    test('scans the .html templates of an Angular app', t => {
+        const p = project({
+            'src/locales/en.json': { hello: 'Hello', orphan: 'Orphan' },
+            'src/app/cart.component.html': `<h1>{{ i18n.t('hello') }}</h1>\n<p>{{ i18n.t('nav.typo') }}</p>`,
+        }, t);
+        const report = p.json('check', '--usage', 'src');
+        assert.deepEqual(report.unused, ['orphan']);
+        assert.deepEqual(report.undefined.map(({ key, file, line }) => [key, file.split('/').pop(), line]), [['nav.typo', 'cart.component.html', 2]]);
+    });
+
     test('reads the folder and source locale from package.json', t => {
         const p = project({
             'package.json': { 'whisper-i18n': { locales: 'i18n', source: 'de' } },
