@@ -6,9 +6,13 @@
 	import { languageName } from '../lang.js';
 	import { split } from '../i18n.js';
 	import { REMEMBER_DAYS } from '../session.svelte.js';
+	import RepoIntro from './RepoIntro.svelte';
 
-	/** @type {{ ondemo: () => void }} */
-	let { ondemo } = $props();
+	/**
+	 * `invite`: the repository a shared link opens, shown in place of the editor's introduction.
+	 * @type {{ ondemo: () => void, invite?: { repo: string, branch: string, dir: string, source: string } | null }}
+	 */
+	let { ondemo, invite = null } = $props();
 
 	let showToken = $state(!oauthAvailable);
 	let token = $state('');
@@ -83,6 +87,9 @@
 </script>
 
 <div class="page">
+	{#if invite}
+		<RepoIntro {...invite} {ondemo} />
+	{:else}
 	<section class="intro">
 		<h1>{t('signIn.headline')}</h1>
 		<p>
@@ -106,6 +113,7 @@
 			</figcaption>
 		</figure>
 	</section>
+	{/if}
 
 	<section class="form" aria-labelledby="signin-title">
 		<header>
@@ -181,6 +189,7 @@
 
 		{#if error}<p class="error-text block-pad" role="alert">{error}</p>{/if}
 
+		{#if !invite}
 		<div class="block demo">
 			<div>
 				<h3>{t('signIn.lookingTitle')}</h3>
@@ -188,6 +197,7 @@
 			</div>
 			<button class="btn" onclick={ondemo}>{t('common.openDemo')}</button>
 		</div>
+		{/if}
 
 		<footer class="hint">{t('signIn.privacy')}</footer>
 	</section>

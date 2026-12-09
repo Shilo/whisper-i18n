@@ -57,6 +57,20 @@
 		"lookingHint": "Probiere den Editor mit Beispieldateien aus. Nichts wird irgendwohin gesendet.",
 		"privacy": "Dein Token wird nur an api.github.com gesendet. Es bleibt in diesem Tab (Session Storage) und wird beim Schließen des Tabs vergessen, außer du bleibst auf diesem Gerät angemeldet."
 	},
+	"invite": {
+		"kicker": "Übersetzung",
+		"title": "Hilf, {name} zu übersetzen",
+		"intro": "Melde dich mit GitHub an, ergänze, was in deiner Sprache fehlt, und schicke es {owner} als Pull Request zur Prüfung.",
+		"languages": {
+			"one": "{count} Sprache",
+			"other": "{count} Sprachen"
+		},
+		"source": "Quelle",
+		"notFound": "{repo} wurde nicht gefunden",
+		"notFoundHint": "Es ist vielleicht privat: Melde dich mit einem Konto an, das es sehen kann. Sonst prüfe den Link mit der Person, die ihn geschickt hat.",
+		"demo": "Nur mal schauen? {link}.",
+		"pageTitle": "{name} übersetzen · Whisper-i18n-Editor"
+	},
 	"auth": {
 		"service": "Der Anmeldedienst hat {status} zurückgegeben.",
 		"notConfigured": "Die GitHub-Anmeldung ist für diese Kopie des Editors nicht eingerichtet. Verwende stattdessen ein Token.",

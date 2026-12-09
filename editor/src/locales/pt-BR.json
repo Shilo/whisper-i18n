@@ -57,6 +57,20 @@
 		"lookingHint": "Experimente o editor com arquivos de exemplo. Nada é enviado.",
 		"privacy": "Seu token é enviado apenas para api.github.com. Ele fica nesta aba (session storage) e é esquecido quando a aba fecha, a menos que você escolha continuar conectado neste dispositivo."
 	},
+	"invite": {
+		"kicker": "Tradução",
+		"title": "Ajude a traduzir {name}",
+		"intro": "Entre com o GitHub, preencha o que falta no seu idioma e envie para {owner} como um pull request para revisão.",
+		"languages": {
+			"one": "{count} idioma",
+			"other": "{count} idiomas"
+		},
+		"source": "origem",
+		"notFound": "{repo} não foi encontrado",
+		"notFoundHint": "Talvez seja privado: entre com uma conta que tenha acesso. Caso contrário, confira o link com quem o enviou.",
+		"demo": "Só dando uma olhada? {link}.",
+		"pageTitle": "Traduzir {name} · Editor do Whisper i18n"
+	},
 	"auth": {
 		"service": "O serviço de login retornou {status}.",
 		"notConfigured": "O login com o GitHub não está configurado nesta cópia do editor. Use um token.",

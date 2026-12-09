@@ -27,6 +27,9 @@
 	let loadError = $state('');
 	/** Loading found several locale folders and none clearly the one: the form opens its folder list. */
 	let pickFolder = $state(false);
+	/** The repository a shared link names (?repo=): its start screen introduces that repository. */
+	/** @type {{ repo: string, branch: string, dir: string, source: string } | null} */
+	let invite = $state(null);
 	/** Language requested by a shared link (?lang=fr): show it next to the source. */
 	let focusLang = '';
 
@@ -68,6 +71,7 @@
 			// A shared link describes one repository: what it leaves out takes the defaults,
 			// not whatever this browser used last.
 			saveConfig({ repo: p.get('repo') ?? '', branch: p.get('branch') || '', dir: p.get('path') || '' });
+			invite = { repo: config.repo, branch: config.branch, dir: config.dir, source: config.source };
 		}
 		focusLang = p.get('lang') || '';
 		if (p.has('demo')) return void openDemo(p.get('demo') === 'large');
@@ -446,7 +450,7 @@
 </script>
 
 <svelte:window {onkeydown} />
-<svelte:head><title>{t('app.title')}</title></svelte:head>
+<svelte:head><title>{invite ? t('invite.pageTitle', { name: invite.repo.split('/').pop() ?? '' }) : t('app.title')}</title></svelte:head>
 
 <div class="app" class:fill={view === 'editor'}>
 	<AppBar
@@ -459,7 +463,7 @@
 
 	<main id="main">
 		{#if view === 'start'}
-			<SignIn ondemo={() => openDemo()} />
+			<SignIn ondemo={() => openDemo()} {invite} />
 		{:else if view === 'connect'}
 			<div class="narrow">
 				<section class="panel" aria-labelledby="connect-title">

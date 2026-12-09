@@ -58,6 +58,8 @@ A link can open the editor on your repository's locale folder, so a reader of yo
 
 Replace `owner/name` with your repository and `src/locales` with the folder that holds `en.json` and the rest. Someone who follows the link signs in with GitHub, fills in what is missing, and sends you a pull request from a fork; you review it like any other.
 
+The link opens on a page about your repository, not the editor's own introduction: **Help translate** with its name, owner, description and languages, read from GitHub without signing in. A link to a repository that does not exist (or is private) says so before anyone signs in.
+
 | Parameter | Meaning |
 | --- | --- |
 | `repo` | The repository, `owner/name`. Required; without it the editor asks. |
@@ -175,7 +177,7 @@ The interface text is in `src/locales/`, one file per language; `en.json` is the
 | `src/lib/detect.js` | Finding the locales folder in a repository's file listing |
 | `src/lib/i18n.js`, `src/locales/` | The interface languages: setup with `whisper-i18n/svelte`, and one file per language |
 | `src/lib/auth.js`, `session.svelte.js` | Device flow, token sign-in, staying signed in, stored settings per repository |
-| `src/lib/components/` | `Grid`, `Toolbar`, `StatusBar`, `ReviewDialog`, `SignIn`, `Combobox` (the pickers of the connect form), dialogs |
+| `src/lib/components/` | `Grid`, `Toolbar`, `StatusBar`, `ReviewDialog`, `SignIn`, `RepoIntro` (the start page of a shared link), `Combobox` (the pickers of the connect form), dialogs |
 | `src/lib/demo.js` | Sample files for the demo, loaded on demand (`demo-large.js`: the dev-only stress test) |
 | `test/` | `node --test` suites for `json.js`, `doc.svelte.js`, `github.js`, `detect.js`, `session.svelte.js` and the interface languages; `setup.js` compiles runes modules on the fly with `svelte/compiler` and starts the interface in English |
 

@@ -57,6 +57,20 @@
 		"lookingHint": "Essayez l’éditeur sur des fichiers d’exemple. Rien n’est envoyé nulle part.",
 		"privacy": "Votre jeton n’est envoyé qu’à api.github.com. Il reste dans cet onglet (session storage) et est oublié à sa fermeture, sauf si vous choisissez de rester connecté sur cet appareil."
 	},
+	"invite": {
+		"kicker": "Traduction",
+		"title": "Aidez à traduire {name}",
+		"intro": "Connectez-vous avec GitHub, complétez ce qui manque dans votre langue et envoyez-le à {owner} sous forme de pull request à relire.",
+		"languages": {
+			"one": "{count} langue",
+			"other": "{count} langues"
+		},
+		"source": "source",
+		"notFound": "{repo} est introuvable",
+		"notFoundHint": "Il est peut-être privé : connectez-vous avec un compte qui y a accès. Sinon, vérifiez le lien auprès de la personne qui vous l’a envoyé.",
+		"demo": "Juste un coup d’œil ? {link}.",
+		"pageTitle": "Traduire {name} · Éditeur Whisper i18n"
+	},
 	"auth": {
 		"service": "Le service de connexion a renvoyé {status}.",
 		"notConfigured": "La connexion GitHub n’est pas configurée pour cette copie de l’éditeur. Utilisez plutôt un jeton.",
