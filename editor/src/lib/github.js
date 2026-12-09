@@ -1,6 +1,7 @@
 // Minimal GitHub REST client. Every call goes straight from the browser to
 // api.github.com with the user's token; there is no server in between.
 
+import { t } from 'whisper-i18n/svelte';
 import { isLocaleFile } from './lang.js';
 
 const API = 'https://api.github.com';
@@ -41,17 +42,17 @@ export async function api(token, path, opts = {}) {
 
 /** @param {number} status @param {string | undefined} message @param {string} path */
 function explain(status, message, path) {
-	if (status === 401) return 'GitHub rejected the token. Sign in again.';
-	if (status === 403 && /rate limit/i.test(message || '')) return 'GitHub rate limit reached. Wait a few minutes and try again.';
+	if (status === 401) return t('errors.token');
+	if (status === 403 && /rate limit/i.test(message || '')) return t('errors.rateLimit');
 	if (status === 404) {
-		if (path.includes('/contents/')) return 'That folder or branch was not found. Check both names.';
-		if (path.includes('/git/ref')) return 'That branch was not found. Check its name.';
-		return 'Repository not found. Check the owner/name and branch, and that the GitHub account you signed in with (or your token) can see this repository.';
+		if (path.includes('/contents/')) return t('errors.folderNotFound');
+		if (path.includes('/git/ref')) return t('errors.branchNotFound');
+		return t('errors.repoNotFound');
 	}
 	if (status === 409 || (status === 422 && /fast.?forward/i.test(message || ''))) {
-		return 'Someone else changed the branch while you were sending. Reload to get the latest files, then send again; your edits are kept as a draft.';
+		return t('errors.conflict');
 	}
-	return `GitHub returned ${status}${message ? `: ${message}` : ''}.`;
+	return message ? t('errors.statusMessage', { status, message }) : t('errors.status', { status });
 }
 
 /** @param {string} p */
@@ -61,6 +62,38 @@ const encodePath = (p) => p.split('/').map(encodeURIComponent).join('/');
 export async function getUser(token) {
 	const u = await api(token, '/user');
 	return { login: u.login, avatar: u.avatar_url };
+}
+
+/** @type {Map<string, Promise<string[]>>} */
+const reposByToken = new Map();
+
+/**
+ * The signed-in account's repositories ("owner/name"), most recently pushed first, for suggestions
+ * while typing. Up to three pages of 100; asked once per token for the life of the page.
+ * A failure resolves to what was read, and the next call asks again.
+ * @param {string} token
+ * @returns {Promise<string[]>}
+ */
+export function listUserRepos(token) {
+	let list = reposByToken.get(token);
+	if (!list) {
+		list = (async () => {
+			/** @type {string[]} */
+			const names = [];
+			try {
+				for (let page = 1; page <= 3; page++) {
+					const repos = await api(token, `/user/repos?sort=pushed&per_page=100&page=${page}`);
+					names.push(...repos.map((/** @type {{ full_name: string }} */ r) => r.full_name));
+					if (repos.length < 100) break;
+				}
+			} catch {
+				reposByToken.delete(token);
+			}
+			return names;
+		})();
+		reposByToken.set(token, list);
+	}
+	return list;
 }
 
 /**
@@ -80,7 +113,7 @@ export async function getRepo(token, repo) {
  */
 export async function listLocaleFiles(token, repo, branch, dir) {
 	const items = await api(token, `/repos/${repo}/contents/${encodePath(dir)}?ref=${encodeURIComponent(branch)}`);
-	if (!Array.isArray(items)) throw new GitHubError(`${dir} is a file, not a folder.`, 400);
+	if (!Array.isArray(items)) throw new GitHubError(t('errors.notFolder', { dir }), 400);
 	const json = items.filter((i) => i.type === 'file' && i.name.endsWith('.json'));
 	return {
 		files: json.filter((i) => isLocaleFile(i.name)).map((i) => ({ name: i.name, path: i.path, sha: i.sha })),
@@ -150,7 +183,7 @@ export async function submit(o) {
 	const stale = o.files.filter((f) => (shaByPath.get(f.path) ?? null) !== f.sha);
 	if (stale.length) {
 		throw new GitHubError(
-			`${stale.map((f) => f.path.split('/').pop()).join(', ')} changed on ${o.branch} since you loaded it. Reload to get the latest version; your edits are kept as a draft.`,
+			t('errors.stale', { files: stale.map((f) => f.path.split('/').pop()).join(', '), branch: o.branch }),
 			409
 		);
 	}

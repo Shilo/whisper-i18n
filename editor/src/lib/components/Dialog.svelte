@@ -1,4 +1,5 @@
 <script>
+	import { t } from 'whisper-i18n/svelte';
 	import Icon from './Icon.svelte';
 
 	/**
@@ -34,7 +35,7 @@
 	{#if open}
 		<header>
 			<h2 {id}>{title}</h2>
-			<button class="btn quiet icon" aria-label="Close" onclick={() => el?.close()}><Icon name="x" /></button>
+			<button class="btn quiet icon" aria-label={t('common.close')} onclick={() => el?.close()}><Icon name="x" /></button>
 		</header>
 		<div class="body">{@render children()}</div>
 		{#if footer}<footer>{@render footer()}</footer>{/if}

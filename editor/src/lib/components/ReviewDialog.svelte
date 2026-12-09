@@ -2,7 +2,9 @@
 	import Dialog from './Dialog.svelte';
 	import Icon from './Icon.svelte';
 	import { showPlaceholder } from '../json.js';
+	import { t } from 'whisper-i18n/svelte';
 	import { languageName } from '../lang.js';
+	import { split } from '../i18n.js';
 	import { auth } from '../session.svelte.js';
 
 	/**
@@ -39,7 +41,7 @@
 	});
 
 	let changeTotal = $derived(files.reduce((n, f) => n + f.changes.length, 0));
-	let langList = $derived(files.map((f) => languageName(f.lang)).join(', '));
+	let langList = $derived(files.map((f) => languageName(f.lang, true)).join(', '));
 
 	let renamedTo = $derived(Object.fromEntries(Object.entries(doc.renamed).map(([to, from]) => [from, to])));
 
@@ -48,6 +50,7 @@
 	$effect(() => {
 		if (open) {
 			const langs = files.filter((f) => f.lang !== doc.source).map((f) => f.lang);
+			// Read on GitHub by the repository's maintainers, so in English, as the commit conventions are.
 			title = langs.length && langs.length <= 3 ? `i18n: update ${langs.join(', ')} translations` : 'i18n: update translations';
 			body = '';
 		}
@@ -83,24 +86,24 @@
 	}
 </script>
 
-<Dialog bind:open title="Review changes" wide>
+<Dialog bind:open title={t('review.title')} wide>
 	{#if files.length === 0}
-		<p class="hint">Nothing to send. Edits you make in the grid appear here.</p>
+		<p class="hint">{t('review.nothing')}</p>
 	{:else}
-		<dl class="totals" aria-label="Summary">
-			<div><dt class="caption">Files</dt><dd>{files.length}</dd></div>
-			<div><dt class="caption">Added</dt><dd>{totals.added}</dd></div>
-			<div><dt class="caption">Changed</dt><dd>{totals.changed}</dd></div>
-			<div><dt class="caption">Removed</dt><dd>{totals.removed}</dd></div>
-			<div class="issues" class:alert={totals.warnings}><dt class="caption">Placeholder issues</dt><dd>{totals.warnings}</dd></div>
+		<dl class="totals" aria-label={t('review.summary')}>
+			<div><dt class="caption">{t('review.files')}</dt><dd>{files.length}</dd></div>
+			<div><dt class="caption">{t('review.added')}</dt><dd>{totals.added}</dd></div>
+			<div><dt class="caption">{t('review.changed')}</dt><dd>{totals.changed}</dd></div>
+			<div><dt class="caption">{t('review.removed')}</dt><dd>{totals.removed}</dd></div>
+			<div class="issues" class:alert={totals.warnings}><dt class="caption">{t('review.issues')}</dt><dd>{totals.warnings}</dd></div>
 		</dl>
 
 		{#each files as f (f.lang)}
 			<section class="file" aria-label="{f.path}">
 				<header>
 					<h3><code>{f.path}</code></h3>
-					<span class="hint">{languageName(f.lang)}{f.isNew ? ' · new file' : ''} · {f.changes.length} {f.changes.length === 1 ? 'change' : 'changes'}</span>
-					<button class="btn quiet mini" onclick={() => download(f)} title="Download {f.lang}.json with your changes">
+					<span class="hint">{languageName(f.lang)}{f.isNew ? ` · ${t('review.newFile')}` : ''} · {t('review.changes', { count: f.changes.length })}</span>
+					<button class="btn quiet mini" onclick={() => download(f)} title={t('review.download', { file: `${f.lang}.json` })}>
 						<Icon name="download" size={15} /> <span>JSON</span>
 					</button>
 				</header>
@@ -110,21 +113,26 @@
 						<li>
 							<code class="key">{c.key}</code>
 							<div class="diff">
-								{#if c.before !== undefined}<del lang={f.lang} dir="auto"><span class="visually-hidden">Before: </span>{c.before}</del>{/if}
-								{#if c.after !== undefined}<ins lang={f.lang} dir="auto"><span class="visually-hidden">After: </span>{c.after}</ins>
-								{:else if renamedTo[c.key]}<span class="moved">renamed to <code>{renamedTo[c.key]}</code></span>
-								{:else}<span class="removed">removed</span>{/if}
-								{#if doc.renamed[c.key]}<span class="moved">renamed from <code>{doc.renamed[c.key]}</code></span>{/if}
+								{#if c.before !== undefined}<del lang={f.lang} dir="auto"><span class="visually-hidden">{t('review.before')} </span>{c.before}</del>{/if}
+								{#if c.after !== undefined}<ins lang={f.lang} dir="auto"><span class="visually-hidden">{t('review.after')} </span>{c.after}</ins>
+								{:else if renamedTo[c.key]}<span class="moved"
+										>{#each split(t('review.renamedTo')) as part, i (i)}{#if i % 2}<code>{renamedTo[c.key]}</code>{:else}{part}{/if}{/each}</span
+									>
+								{:else}<span class="removed">{t('review.removedValue')}</span>{/if}
+								{#if doc.renamed[c.key]}<span class="moved"
+										>{#each split(t('review.renamedFrom')) as part, i (i)}{#if i % 2}<code>{doc.renamed[c.key]}</code>{:else}{part}{/if}{/each}</span
+									>{/if}
 								{#if w}
 									<p class="warn-text">
-										{#if w.missing.length}Missing {w.missing.map(showPlaceholder).join(' ')}{/if}
+										{#if w.missing.length}{t('grid.missingPlaceholders', { placeholders: w.missing.map(showPlaceholder).join(' ') })}{/if}
 										{#if w.missing.length && w.extra.length} · {/if}
-										{#if w.extra.length}Not in source: {w.extra.map(showPlaceholder).join(' ')}{/if}
+										{#if w.extra.length}{t('grid.extraPlaceholders', { placeholders: w.extra.map(showPlaceholder).join(' ') })}{/if}
 									</p>
 								{/if}
 							</div>
 							{#if doc.keys.includes(c.key)}
-								<button class="btn quiet icon mini" aria-label={doc.renamed[c.key] ? `Undo renaming ${doc.renamed[c.key]}` : `Undo this change to ${c.key}`} title="Undo" onclick={() => revert(f.lang, c.key)}>
+								<button class="btn quiet icon mini" aria-label={doc.renamed[c.key] ? t('review.undoRename', { key: doc.renamed[c.key] }) : t('review.undoChange', { key: c.key })}
+									title={t('common.undo')} onclick={() => revert(f.lang, c.key)}>
 									<Icon name="undo" size={15} />
 								</button>
 							{/if}
@@ -135,30 +143,28 @@
 		{/each}
 
 		<fieldset class="send">
-			<legend class="caption">Send to <code>{repo}</code></legend>
+			<legend class="caption">{#each split(t('review.sendTo')) as part, i (i)}{#if i % 2}<code>{repo}</code>{:else}{part}{/if}{/each}</legend>
 			<label class="option">
 				<input type="radio" name="mode" value="pr" bind:group={mode} />
 				<span>
-					<strong>Open a pull request</strong>
-					<span class="hint">
-						{canPush || demo ? `A new branch off ${branch}, for review.` : `Your fork gets a branch; the pull request goes to ${repo}.`}
-					</span>
+					<strong>{t('review.pr')}</strong>
+					<span class="hint">{canPush || demo ? t('review.prHint', { branch }) : t('review.prForkHint', { repo })}</span>
 				</span>
 			</label>
 			<label class="option" class:off={!canPush && !demo}>
 				<input type="radio" name="mode" value="commit" bind:group={mode} disabled={!canPush && !demo} />
 				<span>
-					<strong>Commit to {branch}</strong>
-					<span class="hint">{canPush || demo ? 'Straight to the branch. For maintainers.' : 'Needs write access to the repository.'}</span>
+					<strong>{t('review.commit', { branch })}</strong>
+					<span class="hint">{canPush || demo ? t('review.commitHint') : t('review.commitNeeds')}</span>
 				</span>
 			</label>
 			<div class="field">
-				<label class="caption" for="r-title">{mode === 'pr' ? 'Pull request title' : 'Commit message'}</label>
+				<label class="caption" for="r-title">{mode === 'pr' ? t('review.prTitle') : t('review.commitMessage')}</label>
 				<input id="r-title" class="input" bind:value={title} />
 			</div>
 			{#if mode === 'pr'}
 				<div class="field">
-					<label class="caption" for="r-body">Note for the reviewer <span class="opt">optional</span></label>
+					<label class="caption" for="r-body">{t('review.note')} <span class="opt">{t('common.optional')}</span></label>
 					<textarea id="r-body" class="input" rows="2" bind:value={body}></textarea>
 				</div>
 			{/if}
@@ -169,22 +175,22 @@
 		{#if files.length}
 			<section class="declaration" aria-labelledby="decl-title">
 				<p>
-					<span id="decl-title" class="caption">Declaration</span>
-					{changeTotal}
-					{changeTotal === 1 ? 'change' : 'changes'} to {langList} in <code>{repo}</code>,
-					{mode === 'pr' ? 'as a pull request into' : 'committed straight to'} <code>{branch}</code>{#if totals.warnings}, with
-						<strong class="alert-text">{totals.warnings} placeholder {totals.warnings === 1 ? 'issue' : 'issues'}</strong>{/if}.{#if demo}{' '}Demo: nothing leaves this tab.{/if}
+					<span id="decl-title" class="caption">{t('review.declaration')}</span>
+					{#each split(t(mode === 'pr' ? (totals.warnings ? 'review.declPrIssues' : 'review.declPr') : totals.warnings ? 'review.declCommitIssues' : 'review.declCommit')) as part, i (i)}{#if !(i % 2)}{part}{:else if part === 'changes'}{t('review.changes', { count: changeTotal })}{:else if part === 'langs'}{langList}{:else if part === 'repo'}<code
+								>{repo}</code
+							>{:else if part === 'branch'}<code>{branch}</code>{:else}<strong class="alert-text">{t('review.issueCount', { count: totals.warnings })}</strong
+							>{/if}{/each}{#if demo}{' '}{t('review.demoNote')}{/if}
 				</p>
 				<p class="sign">
-					<span class="signature">{demo ? 'demo visitor' : auth.user?.login || 'you'}</span>
-					<span class="caption">Sender</span>
+					<span class="signature">{demo ? t('review.demoVisitor') : auth.user?.login || t('review.you')}</span>
+					<span class="caption">{t('review.sender')}</span>
 				</p>
 			</section>
 		{/if}
-		<button class="btn" type="button" onclick={() => (open = false)}>Keep editing</button>
+		<button class="btn" type="button" onclick={() => (open = false)}>{t('common.keepEditing')}</button>
 		<button class="btn primary" type="button" disabled={!files.length || sending} onclick={send}>
 			<Icon name="send" size={16} />
-			{sending ? 'Sending…' : mode === 'pr' ? 'Open pull request' : `Commit to ${branch}`}
+			{sending ? t('review.sending') : mode === 'pr' ? t('review.openPr') : t('review.commit', { branch })}
 		</button>
 	{/snippet}
 </Dialog>

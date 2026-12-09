@@ -1,5 +1,6 @@
 <script>
 	import Dialog from './Dialog.svelte';
+	import { t } from 'whisper-i18n/svelte';
 	import { languageName } from '../lang.js';
 
 	/**
@@ -44,10 +45,10 @@
 	}
 </script>
 
-<Dialog bind:open title={renaming ? 'Rename key' : 'Add a key'}>
+<Dialog bind:open title={renaming ? t('key.renameTitle') : t('key.add')}>
 	<form id="key-form" class="form" onsubmit={submit} novalidate>
 		<div class="field">
-			<label class="caption" for="k-key">Key</label>
+			<label class="caption" for="k-key">{t('key.key')}</label>
 			<!-- svelte-ignore a11y_autofocus -->
 			<input
 				id="k-key"
@@ -65,21 +66,21 @@
 			{#if touched && error}
 				<p id="k-key-hint" class="error-text">{error}</p>
 			{:else}
-				<p id="k-key-hint" class="hint">Dots make groups. Files that use nested objects get a nested entry; flat files keep the dotted key.</p>
+				<p id="k-key-hint" class="hint">{t('key.hint')}</p>
 			{/if}
 		</div>
 		{#if renaming}
-			<p class="hint">The key is renamed in every language file. Code that uses the old key will need updating.</p>
+			<p class="hint">{t('key.renameHint')}</p>
 		{:else}
 			<div class="field">
-				<label class="caption" for="k-text">{languageName(doc.source)} text <span class="opt">optional</span></label>
+				<label class="caption" for="k-text">{t('key.text', { lang: languageName(doc.source) })} <span class="opt">{t('common.optional')}</span></label>
 				<textarea id="k-text" class="input" rows="2" bind:value={text} lang={doc.source} dir="auto"></textarea>
 			</div>
 		{/if}
 	</form>
 	{#snippet footer()}
-		<button class="btn" type="button" onclick={() => (open = false)}>Cancel</button>
-		<button class="btn solid" type="submit" form="key-form">{renaming ? 'Rename' : 'Add key'}</button>
+		<button class="btn" type="button" onclick={() => (open = false)}>{t('common.cancel')}</button>
+		<button class="btn solid" type="submit" form="key-form">{renaming ? t('key.submitRename') : t('key.submitAdd')}</button>
 	{/snippet}
 </Dialog>
 

@@ -4,7 +4,9 @@
 	import { getRepo, listLocaleFiles, readFile, submit } from './lib/github.js';
 	import { LocaleDoc } from './lib/doc.svelte.js';
 	import { notify, dismiss } from './lib/toast.svelte.js';
+	import { t } from 'whisper-i18n/svelte';
 	import { languageName } from './lib/lang.js';
+	import { split } from './lib/i18n.js';
 	import AppBar from './lib/components/AppBar.svelte';
 	import SignIn from './lib/components/SignIn.svelte';
 	import ConnectForm from './lib/components/ConnectForm.svelte';
@@ -106,16 +108,16 @@
 		const lost = raw ? d.applyDraft(raw) : [];
 		const n = d.changeCount();
 		const notes = [];
-		if (n) notes.push(`Restored ${n} unsent ${n === 1 ? 'edit' : 'edits'} from your last visit.`);
-		if (lost.length) notes.push(`The files changed on GitHub since your last visit. Not restored: ${describeLost(lost)}.`);
+		if (n) notes.push(t('notes.restored', { count: n }));
+		if (lost.length) notes.push(t('notes.lost', { items: describeLost(lost) }));
 		if (skipped.length) {
-			notes.push(`Skipped ${skipped.join(', ')}: a locale file is named like a language, such as fr.json or pt-BR.json.`);
+			notes.push(t('notes.skipped', { files: skipped.join(', ') }));
 		}
 		// Messages about the previous document, and their buttons, do not carry over.
 		dismiss('pinned');
 		dismiss();
 		// A message that names files or lost edits stays until it is closed.
-		if (notes.length) notify(notes.join(' '), 'info', n ? { label: 'Discard', run: () => (discardOpen = true) } : undefined, !!(lost.length || skipped.length));
+		if (notes.length) notify(notes.join(' '), 'info', n ? { label: t('common.discard'), run: () => (discardOpen = true) } : undefined, !!(lost.length || skipped.length));
 		const langs = d.langs;
 		hidden = focusLang && langs.includes(focusLang) ? langs.filter((l) => l !== d.source && l !== focusLang) : [];
 		query = '';
@@ -133,12 +135,12 @@
 		const cells = new Map();
 		const items = [];
 		for (const l of lost) {
-			if (!l.lang) items.push(l.to ? `rename ${l.key} → ${l.to}` : `new key ${l.key}`);
+			if (!l.lang) items.push(l.to ? t('notes.lostRename', { from: l.key, to: l.to }) : t('notes.lostNewKey', { key: l.key }));
 			else if (cells.has(l.key)) cells.get(l.key)?.push(l.lang);
 			else cells.set(l.key, [l.lang]);
 		}
 		items.unshift(...[...cells].map(([key, langs]) => `${key} (${langs.join(', ')})`));
-		return items.length > 5 ? `${items.slice(0, 5).join(', ')} and ${items.length - 5} more` : items.join(', ');
+		return items.length > 5 ? t('notes.andMore', { list: items.slice(0, 5).join(', '), count: items.length - 5 }) : items.join(', ');
 	}
 
 	async function load() {
@@ -148,19 +150,19 @@
 		loadError = '';
 		loadUI();
 		try {
-			const t = auth.token;
+			const token = auth.token;
 			// With no branch given, the folder can only be listed once the default branch is known.
 			const [repo, listed] = await Promise.all([
-				getRepo(t, config.repo),
-				config.branch ? listLocaleFiles(t, config.repo, config.branch, config.dir) : null
+				getRepo(token, config.repo),
+				config.branch ? listLocaleFiles(token, config.repo, config.branch, config.dir) : null
 			]);
 			const b = config.branch || repo.defaultBranch;
-			const { files: list, skipped } = listed ?? (await listLocaleFiles(t, config.repo, b, config.dir));
-			if (!list.length) throw new Error(`No locale files (such as en.json or pt-BR.json) in ${config.dir} on ${b}.`);
+			const { files: list, skipped } = listed ?? (await listLocaleFiles(token, config.repo, b, config.dir));
+			if (!list.length) throw new Error(t('notes.noFiles', { dir: config.dir, branch: b }));
 			branch = b;
 			canPush = repo.canPush;
 			mode = canPush ? config.mode : 'pr';
-			const texts = await Promise.all(list.map((f) => readFile(t, config.repo, b, f.path)));
+			const texts = await Promise.all(list.map((f) => readFile(token, config.repo, b, f.path)));
 			await open(
 				list.map((f, i) => ({ ...f, text: texts[i] })),
 				skipped
@@ -169,7 +171,7 @@
 			if (e.status === 401) {
 				clearSession();
 				view = 'start';
-				notify('Your GitHub session expired. Sign in again.', 'error');
+				notify(t('notes.sessionExpired'), 'error');
 				return;
 			}
 			loadError = e.message;
@@ -266,7 +268,7 @@
 		hidden = hidden.filter((l) => d.langs.includes(l));
 		discardOpen = false;
 		dismiss('pinned');
-		notify('Edits discarded.');
+		notify(t('notes.discarded'));
 	}
 
 	// ── Filtering ─────────────────────────────────────────────────────
@@ -309,7 +311,7 @@
 			const lang = order.find((l) => d.isMissing(l, key));
 			if (lang) return void grid.focusCell(key, lang);
 		}
-		notify(`Nothing missing in ${langs.map(languageName).join(', ')}.`, 'success');
+		notify(t('notes.nothingMissing', { langs: langs.map((l) => languageName(l, true)).join(', ') }), 'success');
 	}
 
 	/** @param {KeyboardEvent} e */
@@ -341,7 +343,7 @@
 	/** @param {string} lang */
 	async function afterLang(lang) {
 		hidden = hidden.filter((l) => l !== lang);
-		notify(`${languageName(lang)} added. Its file is created when you send.`, 'success');
+		notify(t('notes.langAdded', { lang: languageName(lang) }), 'success');
 		await tick();
 		const d = doc;
 		const key = d && visibleKeys.find((k) => !d.deleted[k] && d.isMissing(lang, k));
@@ -358,13 +360,11 @@
 			if (demo) {
 				await new Promise((r) => setTimeout(r, 700));
 				reviewOpen = false;
-				notify(
-					`Demo: this would ${o.mode === 'pr' ? 'open a pull request' : 'commit'} with ${n} ${n === 1 ? 'change' : 'changes'}. Nothing was sent.`,
-					'success'
-				);
+				notify(t(o.mode === 'pr' ? 'notes.demoPr' : 'notes.demoCommit', { count: n }), 'success');
 				return;
 			}
 			saveConfig({ mode: o.mode });
+			// The pull request is read on GitHub, by the repository's maintainers: in English.
 			const body = [
 				o.body,
 				`${n} ${n === 1 ? 'change' : 'changes'} in ${o.files.map((f) => '`' + f.path + '`').join(', ')}.`,
@@ -389,9 +389,9 @@
 			reviewOpen = false;
 			await load();
 			if (result.mode === 'pr') {
-				notify(`Pull request #${result.number} opened.`, 'success', { label: 'View on GitHub', href: result.url });
+				notify(t('notes.prOpened', { number: result.number }), 'success', { label: t('notes.viewOnGitHub'), href: result.url });
 			} else {
-				notify(`Committed to ${branch}.`, 'success');
+				notify(t('notes.committed', { branch }), 'success');
 			}
 		} catch (e) {
 			notify(e.message, 'error');
@@ -402,6 +402,7 @@
 </script>
 
 <svelte:window {onkeydown} />
+<svelte:head><title>{t('app.title')}</title></svelte:head>
 
 <div class="app" class:fill={view === 'editor'}>
 	<AppBar
@@ -419,8 +420,10 @@
 			<div class="narrow">
 				<section class="panel" aria-labelledby="connect-title">
 					<header>
-						<h1 id="connect-title">Open locale files</h1>
-						<p class="hint">Point the editor at the folder that holds one <code>.json</code> file per language.</p>
+						<h1 id="connect-title">{t('connect.title')}</h1>
+						<p class="hint">
+							{#each split(t('connect.hint')) as part, i (i)}{#if i % 2}<code>.json</code>{:else}{part}{/if}{/each}
+						</p>
 					</header>
 					{#if loadError}
 						<p class="load-error" role="alert">{loadError}</p>
@@ -430,7 +433,7 @@
 					</div>
 				</section>
 				<p class="hint aside">
-					Want a quick tour first? <button class="link" onclick={() => openDemo()}>Open the demo</button>.
+					{#each split(t('connect.tour')) as part, i (i)}{#if i % 2}<button class="link" onclick={() => openDemo()}>{t('common.openDemo')}</button>{:else}{part}{/if}{/each}
 				</p>
 			</div>
 		{:else if view === 'editor' && doc && ui}
@@ -446,18 +449,18 @@
 			/>
 			{#if doc.keys.length === 0}
 				<div class="empty">
-					<h2>These files have no strings yet.</h2>
-					<p class="hint">Add the first key and its {languageName(doc.source)} text.</p>
-					<button class="btn solid" onclick={() => ((renaming = null), (keyOpen = true))}><Icon name="plus" size={16} /> Add a key</button>
+					<h2>{t('empty.noStrings')}</h2>
+					<p class="hint">{t('empty.addFirst', { lang: languageName(doc.source, true) })}</p>
+					<button class="btn solid" onclick={() => ((renaming = null), (keyOpen = true))}><Icon name="plus" size={16} /> {t('empty.addKey')}</button>
 				</div>
 			{:else if visibleKeys.length === 0}
 				<div class="empty">
 					<h2>
-						{#if query}Nothing matches “{query}”.
-						{:else if filter === 'missing'}Nothing is missing in the languages shown.
-						{:else}No edits yet.{/if}
+						{#if query}{t('empty.noMatch', { query })}
+						{:else if filter === 'missing'}{t('empty.noneMissing')}
+						{:else}{t('empty.noEdits')}{/if}
 					</h2>
-					<button class="btn" onclick={() => ((query = ''), (filter = 'all'))}>Show all keys</button>
+					<button class="btn" onclick={() => ((query = ''), (filter = 'all'))}>{t('empty.showAll')}</button>
 				</div>
 			{:else}
 				<ui.Grid bind:this={grid} {doc} langs={visibleLangs} keys={visibleKeys} onrename={(k) => ((renaming = k), (keyOpen = true))} />
@@ -466,7 +469,11 @@
 		{:else}
 			<div class="skeleton" aria-busy="true">
 				<p class="caption" aria-live="polite">
-					{#if view === 'loading'}{demo ? 'Opening sample files…' : `Reading ${config.dir} from ${config.repo}${config.branch ? ` on ${config.branch}` : ''}…`}{/if}
+					{#if view === 'loading'}{demo
+							? t('loading.demo')
+							: config.branch
+								? t('loading.repoBranch', { dir: config.dir, repo: config.repo, branch: config.branch })
+								: t('loading.repo', { dir: config.dir, repo: config.repo })}{/if}
 				</p>
 				{#each { length: 9 } as _, i (i)}
 					<div class="sk-row"><span></span><span></span><span></span><span></span></div>
@@ -490,23 +497,19 @@
 		branch={demo ? 'main' : branch}
 		onsend={send}
 	/>
-	<Dialog bind:open={discardOpen} title="Discard all edits?">
-		<p>
-			{edits}
-			{edits === 1 ? 'edit' : 'edits'} will be thrown away and the files go back to how they are on {demo ? 'the sample' : branch}. This
-			cannot be undone.
-		</p>
+	<Dialog bind:open={discardOpen} title={t('discard.title')}>
+		<p>{demo ? t('discard.bodyDemo', { count: edits }) : t('discard.body', { count: edits, branch })}</p>
 		{#snippet footer()}
-			<button class="btn" onclick={() => (discardOpen = false)}>Keep editing</button>
-			<button class="btn danger" onclick={discard}><Icon name="trash" size={16} /> Discard edits</button>
+			<button class="btn" onclick={() => (discardOpen = false)}>{t('common.keepEditing')}</button>
+			<button class="btn danger" onclick={discard}><Icon name="trash" size={16} /> {t('discard.confirm')}</button>
 		{/snippet}
 	</Dialog>
 {/if}
 
-<Dialog bind:open={settingsOpen} title={demo ? 'Demo settings' : 'Repository'}>
+<Dialog bind:open={settingsOpen} title={demo ? t('bar.demoSettings') : t('settings.title')}>
 	{#if doc}
 		<div class="field">
-			<label class="caption" for="s-source">Source language</label>
+			<label class="caption" for="s-source">{t('settings.source')}</label>
 			<select
 				id="s-source"
 				class="input"
@@ -518,20 +521,20 @@
 			>
 				{#each doc.langs as l (l)}<option value={l}>{languageName(l)} ({l})</option>{/each}
 			</select>
-			<p class="hint">Other languages are checked against its placeholders.</p>
+			<p class="hint">{t('settings.sourceHint')}</p>
 		</div>
 	{/if}
 	{#if demo}
-		<p class="hint">The demo uses built-in sample files. Sign in to open your own repository.</p>
-		<button class="btn" onclick={() => ((settingsOpen = false), exitDemo())}>Exit demo</button>
+		<p class="hint">{t('settings.demoHint')}</p>
+		<button class="btn" onclick={() => ((settingsOpen = false), exitDemo())}>{t('common.exitDemo')}</button>
 	{:else}
 		{#if doc}<hr />{/if}
 		{#if doc && edits}
-			<p class="hint">Your {edits} unsent {edits === 1 ? 'edit stays' : 'edits stay'} saved as a draft for {config.repo} if you switch.</p>
+			<p class="hint">{t('settings.draftKept', { count: edits, repo: config.repo })}</p>
 		{/if}
-		<ConnectForm initial={config} submitLabel="Open these files" onsubmit={connect} />
+		<ConnectForm initial={config} submitLabel={t('connect.openThese')} onsubmit={connect} />
 		<hr />
-		<button class="btn quiet danger" onclick={() => ((settingsOpen = false), handleSignOut())}><Icon name="out" size={16} /> Sign out</button>
+		<button class="btn quiet danger" onclick={() => ((settingsOpen = false), handleSignOut())}><Icon name="out" size={16} /> {t('common.signOut')}</button>
 	{/if}
 </Dialog>
 

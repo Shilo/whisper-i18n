@@ -1,6 +1,8 @@
 <script>
 	import { untrack } from 'svelte';
-	import { normaliseRepo } from '../session.svelte.js';
+	import { t } from 'whisper-i18n/svelte';
+	import { auth, normaliseRepo } from '../session.svelte.js';
+	import { listUserRepos } from '../github.js';
 
 	/**
 	 * @type {{
@@ -11,7 +13,7 @@
 	 *   children?: import('svelte').Snippet
 	 * }}
 	 */
-	let { initial, submitLabel = 'Load files', busy = false, onsubmit, children } = $props();
+	let { initial, submitLabel = '', busy = false, onsubmit, children } = $props();
 
 	// Local copies so that cancelling a dialog leaves the saved settings untouched.
 	const start = untrack(() => ({ ...initial }));
@@ -19,6 +21,18 @@
 	let branch = $state(start.branch);
 	let dir = $state(start.dir);
 	let error = $state('');
+
+	// The signed-in account's own repositories, offered as the field is typed in. Any other
+	// owner/repository can still be entered: people without write access get a fork.
+	/** @type {string[]} */
+	let suggestions = $state([]);
+	$effect(() => {
+		const token = auth.token;
+		if (!token) return void (suggestions = []);
+		let live = true;
+		listUserRepos(token).then((names) => live && (suggestions = names));
+		return () => (live = false);
+	});
 
 	// The branch belongs to the repository: another repository starts on its default branch,
 	// and typing the saved repository again brings its saved branch back.
@@ -34,7 +48,7 @@
 	function submit(e) {
 		e.preventDefault();
 		const r = normaliseRepo(repo);
-		if (!/^[\w.-]+\/[\w.-]+$/.test(r)) return (error = 'Use the form owner/repository, for example Shilo/whisper-i18n.');
+		if (!/^[\w.-]+\/[\w.-]+$/.test(r)) return (error = t('connect.badRepo', { example: 'Shilo/whisper-i18n' }));
 		error = '';
 		repo = r;
 		onsubmit({ repo: r, branch: branch.trim(), dir: dir.trim().replace(/^\/+|\/+$/g, '') || 'src/locales' });
@@ -43,14 +57,15 @@
 
 <form class="connect" onsubmit={submit} novalidate>
 	<div class="field">
-		<label class="caption" for="c-repo">Repository</label>
+		<label class="caption" for="c-repo">{t('connect.repo')}</label>
 		<input
 			id="c-repo"
 			class="input mono"
 			bind:value={repo}
 			oninput={changeRepo}
 			data-focus
-			placeholder="owner/repository"
+			placeholder={t('connect.repoPlaceholder')}
+			list={suggestions.length ? 'c-repos' : undefined}
 			autocomplete="off"
 			autocapitalize="off"
 			spellcheck="false"
@@ -58,21 +73,26 @@
 			aria-describedby="c-repo-hint"
 			aria-invalid={!!error}
 		/>
-		<p id="c-repo-hint" class="hint">A GitHub URL works too.</p>
+		{#if suggestions.length}
+			<datalist id="c-repos">
+				{#each suggestions as name (name)}<option value={name}></option>{/each}
+			</datalist>
+		{/if}
+		<p id="c-repo-hint" class="hint">{suggestions.length ? t('connect.repoSuggest') : t('connect.repoHint')}</p>
 	</div>
 	<div class="row">
 		<div class="field">
-			<label class="caption" for="c-branch">Branch</label>
-			<input id="c-branch" class="input mono" bind:value={branch} placeholder="default branch" autocapitalize="off" spellcheck="false" />
+			<label class="caption" for="c-branch">{t('connect.branch')}</label>
+			<input id="c-branch" class="input mono" bind:value={branch} placeholder={t('connect.branchPlaceholder')} autocapitalize="off" spellcheck="false" />
 		</div>
 		<div class="field">
-			<label class="caption" for="c-dir">Locales folder</label>
+			<label class="caption" for="c-dir">{t('connect.folder')}</label>
 			<input id="c-dir" class="input mono" bind:value={dir} placeholder="src/locales" autocapitalize="off" spellcheck="false" />
 		</div>
 	</div>
 	{#if error}<p class="error-text" role="alert">{error}</p>{/if}
 	{@render children?.()}
-	<button class="btn solid submit" disabled={busy}>{busy ? 'Loading…' : submitLabel}</button>
+	<button class="btn solid submit" disabled={busy}>{busy ? t('connect.loading') : submitLabel || t('connect.load')}</button>
 </form>
 
 <style>

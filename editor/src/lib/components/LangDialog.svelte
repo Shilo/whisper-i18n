@@ -1,6 +1,8 @@
 <script>
 	import Dialog from './Dialog.svelte';
+	import { t } from 'whisper-i18n/svelte';
 	import { languageName, LANG_PATTERN } from '../lang.js';
+	import { split } from '../i18n.js';
 
 	/** @type {{ open: boolean, doc: import('../doc.svelte.js').LocaleDoc, ondone: (lang: string) => void }} */
 	let { open = $bindable(), doc, ondone } = $props();
@@ -15,11 +17,11 @@
 	let c = $derived(code.trim());
 	let error = $derived(
 		!c
-			? 'Enter a language code.'
+			? t('lang.enter')
 			: !LANG_PATTERN.test(c)
-				? 'Use a code like de, pt-BR or zh-Hant.'
+				? t('lang.pattern')
 				: doc.langs.includes(c)
-					? 'That language is already here.'
+					? t('lang.exists')
 					: null
 	);
 	let name = $derived(!error ? languageName(c) : '');
@@ -35,9 +37,9 @@
 	}
 </script>
 
-<Dialog bind:open title="Add a language">
+<Dialog bind:open title={t('lang.title')}>
 	<form id="lang-form" class="field" onsubmit={submit} novalidate>
-		<label class="caption" for="l-code">Language code</label>
+		<label class="caption" for="l-code">{t('lang.code')}</label>
 		<!-- svelte-ignore a11y_autofocus -->
 		<input
 			id="l-code"
@@ -56,12 +58,13 @@
 			<p id="l-hint" class="error-text">{error}</p>
 		{:else}
 			<p id="l-hint" class="hint">
-				{#if name && name !== c}{name}. {/if}Creates <code>{doc.dir}/{c || 'xx'}.json</code> when you send your changes.
+				{#if name && name !== c}{name}. {/if}{#each split(t('lang.creates')) as part, i (i)}{#if i % 2}<code>{doc.dir}/{c || 'xx'}.json</code
+					>{:else}{part}{/if}{/each}
 			</p>
 		{/if}
 	</form>
 	{#snippet footer()}
-		<button class="btn" type="button" onclick={() => (open = false)}>Cancel</button>
-		<button class="btn solid" type="submit" form="lang-form">Add language</button>
+		<button class="btn" type="button" onclick={() => (open = false)}>{t('common.cancel')}</button>
+		<button class="btn solid" type="submit" form="lang-form">{t('lang.submit')}</button>
 	{/snippet}
 </Dialog>

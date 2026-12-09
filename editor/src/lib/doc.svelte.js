@@ -2,6 +2,7 @@
 // keys, plus the user's edits. Edits are always derived by comparing the
 // current values with what was loaded, so undoing an edit by hand clears it.
 
+import { t } from 'whisper-i18n/svelte';
 import { parseFile, flatten, serialize, comparePlaceholders } from './json.js';
 import { LANG_PATTERN } from './lang.js';
 
@@ -54,13 +55,13 @@ export class LocaleDoc {
 			try {
 				parsed = parseFile(f.text);
 			} catch (e) {
-				throw new Error(`${f.name} is not valid JSON (${e.message}). Fix it in the repository first.`);
+				throw new Error(e.notObject ? t('errors.notObject', { file: f.name }) : t('errors.invalidJson', { file: f.name, detail: e.message }));
 			}
 			let flat;
 			try {
 				flat = flatten(parsed.data);
 			} catch (e) {
-				throw new Error(`${f.name} ${e.message}. Fix it in the repository first.`);
+				throw new Error(t('errors.duplicate', { file: f.name, key: e.key }));
 			}
 			const { strings, other, empty, keys, groups } = flat;
 			this.files[lang] = { path: f.path, sha: f.sha, parsed };
@@ -210,12 +211,12 @@ export class LocaleDoc {
 	 * @returns {string | null} an error message, or null when the key is acceptable
 	 */
 	validateKey(key, current = '') {
-		if (!key.trim()) return 'Enter a key.';
-		if (key !== key.trim() || /\s/.test(key)) return 'Keys cannot contain spaces.';
-		if (/^\.|\.$|\.\./.test(key)) return 'Dots separate path segments; a segment cannot be empty.';
-		if (key !== current && this.keys.includes(key)) return 'That key already exists.';
+		if (!key.trim()) return t('key.enter');
+		if (key !== key.trim() || /\s/.test(key)) return t('key.spaces');
+		if (/^\.|\.$|\.\./.test(key)) return t('key.emptySegment');
+		if (key !== current && this.keys.includes(key)) return t('key.exists');
 		const clash = this.keys.find((k) => k !== current && (k.startsWith(key + '.') || key.startsWith(k + '.')));
-		if (clash) return `Conflicts with “${clash}”: a key cannot be both a string and a group.`;
+		if (clash) return t('key.conflict', { key: clash });
 		return null;
 	}
 

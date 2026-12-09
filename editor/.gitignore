@@ -17,6 +17,3 @@ Thumbs.db
 
 # Vite
 vite.config.js.timestamp-*
-
-# Tests
-/test/.build
