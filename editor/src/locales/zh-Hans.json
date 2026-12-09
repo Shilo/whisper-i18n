@@ -35,12 +35,6 @@
 		"stillMissing": "仍缺失",
 		"title": "使用 GitHub 登录",
 		"why": "读取文件和创建拉取请求时需要。",
-		"enterCode": "在 GitHub 上输入此代码，然后回到这里。",
-		"code": "设备代码",
-		"copy": "复制代码",
-		"copied": "已复制",
-		"openDevice": "打开 github.com/login/device",
-		"waiting": "正在等待授权",
 		"continue": "通过 GitHub 继续",
 		"scope": "GitHub 会请求你授权访问所有公开和私有仓库（OAuth 应用无法限定到单个仓库）。如果只想授权单个仓库，请改用细粒度令牌。",
 		"useToken": "改用个人访问令牌",
@@ -60,7 +54,7 @@
 	"auth": {
 		"service": "登录服务返回了 {status}。",
 		"notConfigured": "此编辑器副本未配置 GitHub 登录。请改用令牌。",
-		"expired": "代码已过期。请重新开始。",
+		"stale": "此次登录未在这个标签页中完成。请重新开始。",
 		"profile": "GitHub 已批准登录，但加载你的个人资料失败：{error} 请重试。",
 		"declined": "已在 GitHub 上拒绝登录。"
 	},

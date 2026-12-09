@@ -35,12 +35,6 @@
 		"stillMissing": "ainda faltando",
 		"title": "Entrar com o GitHub",
 		"why": "Necessário para ler os arquivos e abrir um pull request.",
-		"enterCode": "Digite este código no GitHub e depois volte aqui.",
-		"code": "Código do dispositivo",
-		"copy": "Copiar código",
-		"copied": "Copiado",
-		"openDevice": "Abrir github.com/login/device",
-		"waiting": "Aguardando aprovação",
 		"continue": "Continuar com o GitHub",
 		"scope": "O GitHub pede que você permita o acesso aos seus repositórios públicos e privados (apps OAuth não podem ser limitados a um só). Para acessar um único repositório, use um token de acesso refinado.",
 		"useToken": "Usar um token de acesso pessoal",
@@ -60,7 +54,7 @@
 	"auth": {
 		"service": "O serviço de login retornou {status}.",
 		"notConfigured": "O login com o GitHub não está configurado nesta cópia do editor. Use um token.",
-		"expired": "O código expirou. Comece de novo.",
+		"stale": "Esse login não terminou nesta aba. Comece de novo.",
 		"profile": "O GitHub aprovou o login, mas não foi possível carregar seu perfil: {error} Tente novamente.",
 		"declined": "O login foi recusado no GitHub."
 	},

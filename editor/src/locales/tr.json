@@ -35,12 +35,6 @@
 		"stillMissing": "hâlâ eksik",
 		"title": "GitHub ile giriş yapın",
 		"why": "Dosyaları okumak ve pull request açmak için gerekli.",
-		"enterCode": "Bu kodu GitHub'a girin, sonra buraya dönün.",
-		"code": "Cihaz kodu",
-		"copy": "Kodu kopyala",
-		"copied": "Kopyalandı",
-		"openDevice": "github.com/login/device adresini aç",
-		"waiting": "Onay bekleniyor",
 		"continue": "GitHub ile devam et",
 		"scope": "GitHub, herkese açık ve özel depolarınıza erişim izni vermenizi ister (OAuth uygulamaları tek bir depoyla sınırlandırılamaz). Yalnızca tek bir depoya erişim için ayrıntılı izinli bir token kullanın.",
 		"useToken": "Kişisel erişim token'ı kullan",
@@ -60,7 +54,7 @@
 	"auth": {
 		"service": "Giriş hizmeti {status} yanıtı verdi.",
 		"notConfigured": "Düzenleyicinin bu kopyasında GitHub ile giriş yapılandırılmamış. Bunun yerine token kullanın.",
-		"expired": "Kodun süresi doldu. Baştan başlayın.",
+		"stale": "Bu oturum açma bu sekmede tamamlanmadı. Yeniden başlayın.",
 		"profile": "GitHub girişi onayladı, ancak profiliniz yüklenemedi: {error} Tekrar deneyin.",
 		"declined": "Giriş GitHub'da reddedildi."
 	},

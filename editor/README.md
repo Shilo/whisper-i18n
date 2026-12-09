@@ -77,60 +77,26 @@ If the editor says a repository was not found, check the owner/name and the bran
 
 **Where the token lives.** The token is sent only to `api.github.com`. By default it is kept in `sessionStorage` for the open tab: it survives a reload and is forgotten when the tab closes. **Keep me signed in for 30 days** keeps it in `localStorage` instead, so a new tab or visit needs no new sign-in; after 30 days the editor drops it, as a website's "remember me" would. GitHub does not expire an OAuth token by itself: revoke it under Settings → Applications to end it there, and leave the box unticked on a shared computer. The page ships a Content-Security-Policy that allows scripts only from the editor itself and network requests only to GitHub (and the sign-in proxy, when configured). The honest trade-off: any script running in the page could read a token in either storage, as with every browser-only GitHub client; the CSP, the absence of third-party scripts and fonts, and a short-lived or fine-grained token are what limit that risk. Sign out to clear it immediately.
 
-## Sign in with GitHub (OAuth device flow)
+## Sign in with GitHub
 
-Without configuration the editor offers token sign-in only. To enable **Continue with GitHub**, the deployment needs a GitHub OAuth App and a tiny CORS proxy, because GitHub's OAuth endpoints do not send CORS headers.
+Without configuration the editor offers token sign-in only. To enable **Continue with GitHub**, the deployment needs a GitHub OAuth App and a small sign-in proxy.
 
-The editor uses the [device flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#device-flow): the user enters a short code on github.com, and the page polls for the token. No client secret is involved, so nothing secret is built into the page. The editor requests the `repo` scope, so people can open private repositories too; a fine-grained token remains the narrower alternative (see [Tokens](#tokens)).
+The editor uses GitHub's [web flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#web-application-flow): **Continue with GitHub** goes to github.com and comes back signed in. GitHub asks for approval the first time only; an account that already approved the app comes straight back, in one click. Turning the returned code into a token needs the app's client secret, so the proxy holds it and adds it: nothing secret is built into the page. PKCE and a random `state` tie the code to the tab that asked for it. After sign-in the editor returns to the address it left from, shared-link parameters included. The editor requests the `repo` scope, so people can open private repositories too; a fine-grained token remains the narrower alternative (see [Tokens](#tokens)).
 
 ### 1. Register an OAuth App
 
 1. Go to [github.com/settings/developers](https://github.com/settings/developers) → **New OAuth App**.
-2. Homepage URL: your Pages URL, for example `https://your-name.github.io/whisper-i18n/`. Authorization callback URL: the same URL (the device flow does not use it, but GitHub requires one).
-3. Register, then on the app's page tick **Enable Device Flow** and copy the **Client ID**. Do not create a client secret.
+2. Homepage URL and **Authorization callback URL**: your Pages URL, for example `https://your-name.github.io/whisper-i18n/`. GitHub sends people back there, so it must be the editor's exact address.
+3. Register, copy the **Client ID**, then **Generate a new client secret** and copy it (GitHub shows it once).
 
-### 2. Deploy the CORS proxy (Cloudflare Worker)
+### 2. Deploy the sign-in proxy (Cloudflare Worker)
 
-Create a Worker (dashboard: **Workers & Pages → Create → Hello World**, then **Edit code**), paste this, and deploy:
+The proxy is [`sign-in-worker.js`](sign-in-worker.js), tested by `test/sign-in-worker.test.js`. It answers only the editor's origins (edit `ALLOWED_ORIGINS` at its top) and signs only this app's code exchange with the secret.
 
-```js
-// Forwards the two OAuth device-flow endpoints to github.com and adds CORS headers.
-// It stores nothing and handles no secrets; requests carry only the public client ID.
-const ALLOWED_PATHS = new Set(['/login/device/code', '/login/oauth/access_token']);
-// The origins that host the editor: the deployed site, plus the local dev server (npm run dev)
-// and the local preview of a build (npm run preview) if you use them.
-const ALLOWED_ORIGINS = new Set(['https://your-name.github.io', 'http://localhost:5173', 'http://localhost:4173']);
+1. Create a Worker (dashboard: **Workers & Pages → Create → Hello World**, then **Edit code**), paste `sign-in-worker.js`, and deploy.
+2. Under the Worker's **Settings → Variables and Secrets**, add `GITHUB_CLIENT_ID` (type Text) and `GITHUB_CLIENT_SECRET` (type Secret), then deploy again.
 
-export default {
-  async fetch(req) {
-    const origin = req.headers.get('Origin');
-    const cors = {
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Accept',
-      'Access-Control-Max-Age': '86400',
-      Vary: 'Origin',
-      // Echo the caller's origin only when it is on the list; browsers block the rest.
-      ...(ALLOWED_ORIGINS.has(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
-    };
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    const { pathname } = new URL(req.url);
-    if (req.method !== 'POST' || !ALLOWED_PATHS.has(pathname)) {
-      return new Response('Not found', { status: 404, headers: cors });
-    }
-    const res = await fetch('https://github.com' + pathname, {
-      method: 'POST',
-      body: await req.text(),
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-    });
-    return new Response(await res.text(), {
-      status: res.status,
-      headers: { ...cors, 'Content-Type': 'application/json' },
-    });
-  },
-};
-```
-
-Copy the Worker URL, for example `https://whisper-auth.your-account.workers.dev`. With [Wrangler](https://developers.cloudflare.com/workers/wrangler/) instead: `npm create cloudflare@latest whisper-auth`, replace `src/index.js` with the code above, then `npx wrangler deploy`.
+Copy the Worker URL, for example `https://whisper-auth.your-account.workers.dev`. With [Wrangler](https://developers.cloudflare.com/workers/wrangler/) instead: `npx wrangler deploy sign-in-worker.js --name whisper-auth`, then `npx wrangler secret put GITHUB_CLIENT_SECRET`.
 
 ### 3. Configure the build
 
@@ -167,6 +133,7 @@ The interface text is in `src/locales/`, one file per language; `en.json` is the
 | Path | Purpose |
 | --- | --- |
 | `index.html`, `src/main.js` | Page shell and the entry that mounts the app |
+| `sign-in-worker.js` | The sign-in proxy, a Cloudflare Worker that adds the client secret to the code exchange |
 | `src/App.svelte` | Screen flow: sign-in, connect, loading, editor; drafts and sending |
 | `src/lib/doc.svelte.js` | The document model: values, edits, keys, languages, drafts |
 | `src/lib/json.js` | Locale file parsing, format-preserving writes, placeholder checks |
@@ -174,7 +141,7 @@ The interface text is in `src/locales/`, one file per language; `en.json` is the
 | `src/lib/github.js` | GitHub REST calls: read files, commit, fork, pull request, the account's repositories, branches and file listing |
 | `src/lib/detect.js` | Finding the locales folder in a repository's file listing |
 | `src/lib/i18n.js`, `src/locales/` | The interface languages: setup with `whisper-i18n/svelte`, and one file per language |
-| `src/lib/auth.js`, `session.svelte.js` | Device flow, token sign-in, staying signed in, stored settings per repository |
+| `src/lib/auth.js`, `session.svelte.js` | GitHub sign-in (web flow with PKCE), token sign-in, staying signed in, stored settings per repository |
 | `src/lib/components/` | `Grid`, `Toolbar`, `StatusBar`, `ReviewDialog`, `SignIn`, `Combobox` (the pickers of the connect form), dialogs |
 | `src/lib/demo.js` | Sample files for the demo, loaded on demand (`demo-large.js`: the dev-only stress test) |
 | `test/` | `node --test` suites for `json.js`, `doc.svelte.js`, `github.js`, `detect.js`, `session.svelte.js` and the interface languages; `setup.js` compiles runes modules on the fly with `svelte/compiler` and starts the interface in English |

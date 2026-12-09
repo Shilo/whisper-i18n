@@ -35,12 +35,6 @@
 		"stillMissing": "still missing",
 		"title": "Sign in with GitHub",
 		"why": "Needed to read the files and open a pull request.",
-		"enterCode": "Enter this code on GitHub, then come back here.",
-		"code": "Device code",
-		"copy": "Copy code",
-		"copied": "Copied",
-		"openDevice": "Open github.com/login/device",
-		"waiting": "Waiting for approval",
 		"continue": "Continue with GitHub",
 		"scope": "GitHub asks you to allow access to your public and private repositories (OAuth apps cannot be limited to one). For access to a single repository, use a fine-grained token instead.",
 		"useToken": "Use a personal access token instead",
@@ -60,7 +54,7 @@
 	"auth": {
 		"service": "The sign-in service returned {status}.",
 		"notConfigured": "GitHub sign-in is not configured for this copy of the editor. Use a token instead.",
-		"expired": "The code expired. Start again.",
+		"stale": "That sign-in did not finish in this tab. Start again.",
 		"profile": "GitHub approved the sign-in, but loading your profile failed: {error} Try again.",
 		"declined": "Sign-in was declined on GitHub."
 	},

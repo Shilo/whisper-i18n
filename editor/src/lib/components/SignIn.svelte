@@ -1,58 +1,31 @@
 <script>
-	import { tick } from 'svelte';
-	import { oauthAvailable, startDeviceFlow, finishSignIn, PAT_URL } from '../auth.js';
+	import { oauthAvailable, startSignIn, finishSignIn, PAT_URL } from '../auth.js';
 	import { t } from 'whisper-i18n/svelte';
-	import Icon from './Icon.svelte';
 	import { languageName } from '../lang.js';
 	import { split } from '../i18n.js';
 	import { REMEMBER_DAYS } from '../session.svelte.js';
 
-	/** @type {{ ondemo: () => void }} */
-	let { ondemo } = $props();
+	/** `failed`: why a sign-in that came back from GitHub did not finish. */
+	/** @type {{ ondemo: () => void, failed?: string }} */
+	let { ondemo, failed = '' } = $props();
 
 	let showToken = $state(!oauthAvailable);
 	let token = $state('');
 	/** Keep the token on this device for 30 days, not only in this tab: the reader's choice, off at first. */
 	let remember = $state(false);
 	let busy = $state(false);
-	let error = $state('');
-	/** @type {{ userCode: string, verificationUri: string, cancel: () => void } | null} */
-	let device = $state.raw(null);
-	let copied = $state(false);
-	/** @type {HTMLButtonElement | undefined} */ let githubButton = $state();
-	/** @type {HTMLAnchorElement | undefined} */ let deviceLink = $state();
-
-	/** Focus a control once the block it lives in has been rendered. */
-	const focusSoon = (/** @type {() => HTMLElement | undefined} */ el) => tick().then(() => el()?.focus());
+	// svelte-ignore state_referenced_locally
+	let error = $state(failed);
 
 	async function github() {
 		error = '';
 		busy = true;
 		try {
-			const flow = await startDeviceFlow(remember);
-			device = flow;
-			focusSoon(() => deviceLink);
-			flow.done.then(
-				() => (device = null),
-				(e) => {
-					if (device !== flow) return; // cancelled
-					error = e.message;
-					device = null;
-					focusSoon(() => githubButton);
-				}
-			);
+			await startSignIn(remember); // leaves for github.com
 		} catch (e) {
 			error = e.message;
-			focusSoon(() => githubButton);
-		} finally {
 			busy = false;
 		}
-	}
-
-	function cancel() {
-		device?.cancel();
-		device = null;
-		focusSoon(() => githubButton);
 	}
 
 	/** @param {SubmitEvent} e */
@@ -68,16 +41,6 @@
 			error = err.status === 401 ? t('signIn.tokenRejected') : err.message;
 		} finally {
 			busy = false;
-		}
-	}
-
-	async function copyCode() {
-		try {
-			await navigator.clipboard.writeText(device?.userCode ?? '');
-			copied = true;
-			setTimeout(() => (copied = false), 2000);
-		} catch {
-			/* clipboard blocked; the code is visible and selectable */
 		}
 	}
 </script>
@@ -113,71 +76,54 @@
 			<p class="hint">{t('signIn.why')}</p>
 		</header>
 
-		{#if device}
-			<div class="block device">
-				<p>{t('signIn.enterCode')}</p>
-				<div class="code">
-					<output aria-label={t('signIn.code')}>{device.userCode}</output>
-					<button class="btn icon" onclick={copyCode} aria-label={copied ? t('signIn.copied') : t('signIn.copy')}>
-						<Icon name={copied ? 'check' : 'copy'} />
-					</button>
-				</div>
-				<a class="btn solid wide" href={device.verificationUri} target="_blank" rel="noopener noreferrer" bind:this={deviceLink}>
-					{t('signIn.openDevice')} <Icon name="external" size={16} />
-				</a>
-				<p class="waiting" aria-live="polite"><span class="pulse" aria-hidden="true"></span>{t('signIn.waiting')}</p>
-				<button class="btn quiet" onclick={cancel}>{t('common.cancel')}</button>
+		{#if oauthAvailable}
+			<div class="block">
+				<button class="btn solid wide" onclick={github} disabled={busy} aria-describedby="scope-hint" data-focus>
+					<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"
+						><path
+							d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+						/></svg
+					>
+					{t('signIn.continue')}
+				</button>
+				<p id="scope-hint" class="hint">{t('signIn.scope')}</p>
+				{#if !showToken}
+					<button class="btn quiet" onclick={() => (showToken = true)}>{t('signIn.useToken')}</button>
+				{/if}
 			</div>
-		{:else}
-			{#if oauthAvailable}
-				<div class="block">
-					<button class="btn solid wide" onclick={github} disabled={busy} bind:this={githubButton} aria-describedby="scope-hint" data-focus>
-						<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"
-							><path
-								d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
-							/></svg
-						>
-						{t('signIn.continue')}
-					</button>
-					<p id="scope-hint" class="hint">{t('signIn.scope')}</p>
-					{#if !showToken}
-						<button class="btn quiet" onclick={() => (showToken = true)}>{t('signIn.useToken')}</button>
-					{/if}
-				</div>
-			{/if}
-
-			{#if showToken}
-				<form class="block" onsubmit={useToken}>
-					<div class="field">
-						<label class="caption" for="token">{t('signIn.token')}</label>
-						<input
-							id="token"
-							class="input mono"
-							type="password"
-							autocomplete="off"
-							spellcheck="false"
-							placeholder="github_pat_…"
-							bind:value={token}
-							data-focus
-						/>
-						<!-- Contents and Pull requests are the permissions as GitHub names them, in English. -->
-						<p class="hint">
-							{#each split(t('signIn.tokenHint')) as part, i (i)}{#if part === 'link' && i % 2}<a
-										href={PAT_URL}
-										target="_blank"
-										rel="noopener noreferrer">{t('signIn.createToken')}</a
-									>{:else if i % 2}<strong>{part === 'contents' ? 'Contents' : 'Pull requests'}</strong>{:else}{part}{/if}{/each}
-						</p>
-					</div>
-					<button class="btn solid wide" disabled={busy}>{busy ? t('signIn.checking') : t('signIn.withToken')}</button>
-				</form>
-			{/if}
-
-			<label class="block remember">
-				<input type="checkbox" bind:checked={remember} />
-				<span>{t('signIn.remember', { days: REMEMBER_DAYS })}<span class="hint">{t('signIn.rememberHint')}</span></span>
-			</label>
 		{/if}
+
+		{#if showToken}
+			<form class="block" onsubmit={useToken}>
+				<div class="field">
+					<label class="caption" for="token">{t('signIn.token')}</label>
+					<input
+						id="token"
+						class="input mono"
+						type="password"
+						autocomplete="off"
+						spellcheck="false"
+						placeholder="github_pat_…"
+						bind:value={token}
+						data-focus
+					/>
+					<!-- Contents and Pull requests are the permissions as GitHub names them, in English. -->
+					<p class="hint">
+						{#each split(t('signIn.tokenHint')) as part, i (i)}{#if part === 'link' && i % 2}<a
+									href={PAT_URL}
+									target="_blank"
+									rel="noopener noreferrer">{t('signIn.createToken')}</a
+								>{:else if i % 2}<strong>{part === 'contents' ? 'Contents' : 'Pull requests'}</strong>{:else}{part}{/if}{/each}
+					</p>
+				</div>
+				<button class="btn solid wide" disabled={busy}>{busy ? t('signIn.checking') : t('signIn.withToken')}</button>
+			</form>
+		{/if}
+
+		<label class="block remember">
+			<input type="checkbox" bind:checked={remember} />
+			<span>{t('signIn.remember', { days: REMEMBER_DAYS })}<span class="hint">{t('signIn.rememberHint')}</span></span>
+		</label>
 
 		{#if error}<p class="error-text block-pad" role="alert">{error}</p>{/if}
 
@@ -373,40 +319,5 @@
 		background: var(--paper);
 		font-size: var(--t-cap);
 		line-height: 1.5;
-	}
-	.device p {
-		color: var(--ink-2);
-	}
-	.code {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-		padding: 0.5rem 0.5rem 0.5rem 1rem;
-		border: 1px dashed var(--rule-strong);
-		background: var(--paper);
-	}
-	.code output {
-		font: 600 1.75rem/1.2 var(--mono);
-		letter-spacing: 0.12em;
-		user-select: all;
-	}
-	.waiting {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: var(--t-sm);
-	}
-	.pulse {
-		width: 0.5rem;
-		height: 0.5rem;
-		border-radius: 50%;
-		background: var(--form-ink);
-		animation: pulse 1.6s var(--ease) infinite;
-	}
-	@keyframes pulse {
-		50% {
-			opacity: 0.25;
-		}
 	}
 </style>

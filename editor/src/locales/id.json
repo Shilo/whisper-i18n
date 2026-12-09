@@ -35,12 +35,6 @@
 		"stillMissing": "masih kosong",
 		"title": "Masuk dengan GitHub",
 		"why": "Diperlukan untuk membaca berkas dan membuka pull request.",
-		"enterCode": "Masukkan kode ini di GitHub, lalu kembali ke sini.",
-		"code": "Kode perangkat",
-		"copy": "Salin kode",
-		"copied": "Tersalin",
-		"openDevice": "Buka github.com/login/device",
-		"waiting": "Menunggu persetujuan",
 		"continue": "Lanjutkan dengan GitHub",
 		"scope": "GitHub meminta Anda mengizinkan akses ke repositori publik dan privat Anda (aplikasi OAuth tidak bisa dibatasi ke satu repositori). Untuk akses ke satu repositori saja, gunakan token fine-grained.",
 		"useToken": "Gunakan token akses pribadi",
@@ -60,7 +54,7 @@
 	"auth": {
 		"service": "Layanan masuk mengembalikan {status}.",
 		"notConfigured": "Masuk dengan GitHub belum dikonfigurasi untuk salinan editor ini. Gunakan token.",
-		"expired": "Kode sudah kedaluwarsa. Mulai lagi.",
+		"stale": "Proses masuk itu tidak selesai di tab ini. Mulai lagi.",
 		"profile": "GitHub menyetujui proses masuk, tetapi profil Anda gagal dimuat: {error} Coba lagi.",
 		"declined": "Proses masuk ditolak di GitHub."
 	},

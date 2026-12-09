@@ -35,12 +35,6 @@
 		"stillMissing": "encore manquant",
 		"title": "Se connecter avec GitHub",
 		"why": "Nécessaire pour lire les fichiers et ouvrir une pull request.",
-		"enterCode": "Saisissez ce code sur GitHub, puis revenez ici.",
-		"code": "Code de l’appareil",
-		"copy": "Copier le code",
-		"copied": "Copié",
-		"openDevice": "Ouvrir github.com/login/device",
-		"waiting": "En attente d’autorisation",
 		"continue": "Continuer avec GitHub",
 		"scope": "GitHub vous demande d’autoriser l’accès à vos dépôts publics et privés (une application OAuth ne peut pas être limitée à un seul). Pour accéder à un seul dépôt, utilisez plutôt un jeton à granularité fine.",
 		"useToken": "Utiliser plutôt un jeton d’accès personnel",
@@ -60,7 +54,7 @@
 	"auth": {
 		"service": "Le service de connexion a renvoyé {status}.",
 		"notConfigured": "La connexion GitHub n’est pas configurée pour cette copie de l’éditeur. Utilisez plutôt un jeton.",
-		"expired": "Le code a expiré. Recommencez.",
+		"stale": "Cette connexion ne s’est pas terminée dans cet onglet. Recommencez.",
 		"profile": "GitHub a approuvé la connexion, mais le chargement de votre profil a échoué : {error} Réessayez.",
 		"declined": "La connexion a été refusée sur GitHub."
 	},

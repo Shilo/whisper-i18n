@@ -35,12 +35,6 @@
 		"stillMissing": "aún falta",
 		"title": "Iniciar sesión con GitHub",
 		"why": "Necesario para leer los archivos y abrir un pull request.",
-		"enterCode": "Introduce este código en GitHub y luego vuelve aquí.",
-		"code": "Código de dispositivo",
-		"copy": "Copiar código",
-		"copied": "Copiado",
-		"openDevice": "Abrir github.com/login/device",
-		"waiting": "Esperando la aprobación",
 		"continue": "Continuar con GitHub",
 		"scope": "GitHub te pide permitir el acceso a tus repositorios públicos y privados (las apps OAuth no se pueden limitar a uno). Para acceder a un solo repositorio, usa en su lugar un token específico (fine-grained).",
 		"useToken": "Usar un token de acceso personal",
@@ -60,7 +54,7 @@
 	"auth": {
 		"service": "El servicio de inicio de sesión devolvió {status}.",
 		"notConfigured": "El inicio de sesión con GitHub no está configurado en esta copia del editor. Usa un token.",
-		"expired": "El código caducó. Empieza de nuevo.",
+		"stale": "Ese inicio de sesión no terminó en esta pestaña. Vuelve a empezar.",
 		"profile": "GitHub aprobó el inicio de sesión, pero no se pudo cargar tu perfil: {error} Inténtalo de nuevo.",
 		"declined": "El inicio de sesión se rechazó en GitHub."
 	},

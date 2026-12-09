@@ -35,12 +35,6 @@
 		"stillMissing": "fehlt noch",
 		"title": "Mit GitHub anmelden",
 		"why": "Nötig, um die Dateien zu lesen und einen Pull Request zu öffnen.",
-		"enterCode": "Gib diesen Code auf GitHub ein und komm dann hierher zurück.",
-		"code": "Gerätecode",
-		"copy": "Code kopieren",
-		"copied": "Kopiert",
-		"openDevice": "github.com/login/device öffnen",
-		"waiting": "Warte auf Freigabe",
 		"continue": "Weiter mit GitHub",
 		"scope": "GitHub bittet dich, den Zugriff auf deine öffentlichen und privaten Repositorys zu erlauben (OAuth-Apps lassen sich nicht auf eines beschränken). Für Zugriff auf ein einzelnes Repository verwende stattdessen ein Fine-grained Token.",
 		"useToken": "Stattdessen ein Personal Access Token verwenden",
@@ -60,7 +54,7 @@
 	"auth": {
 		"service": "Der Anmeldedienst hat {status} zurückgegeben.",
 		"notConfigured": "Die GitHub-Anmeldung ist für diese Kopie des Editors nicht eingerichtet. Verwende stattdessen ein Token.",
-		"expired": "Der Code ist abgelaufen. Fang noch einmal an.",
+		"stale": "Diese Anmeldung wurde in diesem Tab nicht abgeschlossen. Fang noch einmal an.",
 		"profile": "GitHub hat die Anmeldung freigegeben, aber dein Profil konnte nicht geladen werden: {error} Versuche es noch einmal.",
 		"declined": "Die Anmeldung wurde auf GitHub abgelehnt."
 	},

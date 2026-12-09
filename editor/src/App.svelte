@@ -10,6 +10,7 @@
 	import { split } from './lib/i18n.js';
 	import AppBar from './lib/components/AppBar.svelte';
 	import SignIn from './lib/components/SignIn.svelte';
+	import { finishRedirect, isRedirect } from './lib/auth.js';
 	import ConnectForm from './lib/components/ConnectForm.svelte';
 	import Dialog from './lib/components/Dialog.svelte';
 	import Toast from './lib/components/Toast.svelte';
@@ -25,6 +26,8 @@
 	let branch = $state('');
 	let canPush = $state(false);
 	let loadError = $state('');
+	/** Why a sign-in that came back from GitHub did not finish, for the sign-in screen. */
+	let signInFailed = $state('');
 	/** Loading found several locale folders and none clearly the one: the form opens its folder list. */
 	let pickFolder = $state(false);
 	/** Language requested by a shared link (?lang=fr): show it next to the source. */
@@ -62,7 +65,16 @@
 	const draftKey = () => (demo ? `whisper.draft:${demo}` : `whisper.draft:${config.repo}@${branch}:${config.dir}`);
 
 	// ── Start-up ──────────────────────────────────────────────────────
-	onMount(() => {
+	onMount(async () => {
+		// GitHub sending the reader back from sign-in: finish it, and the address is again the
+		// one the reader left from, shared-link parameters and all.
+		if (isRedirect()) {
+			try {
+				await finishRedirect();
+			} catch (e) {
+				signInFailed = e.message;
+			}
+		}
 		const p = new URLSearchParams(location.search);
 		if (p.get('repo')) {
 			// A shared link describes one repository: what it leaves out takes the defaults,
@@ -459,7 +471,7 @@
 
 	<main id="main">
 		{#if view === 'start'}
-			<SignIn ondemo={() => openDemo()} />
+			<SignIn ondemo={() => openDemo()} failed={signInFailed} />
 		{:else if view === 'connect'}
 			<div class="narrow">
 				<section class="panel" aria-labelledby="connect-title">
