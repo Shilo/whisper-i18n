@@ -2,7 +2,7 @@
     import {
         t, getLocale, setLocale, resetLocale,
         localeName, formatNumber, formatDate,
-    } from 'svelte-whisper/svelte';
+    } from 'whisper-i18n/svelte';
     import { greeting } from './greeting.js';
     import LanguageGates from './lib/LanguageGates.svelte';
     import DownloadBoard from './lib/DownloadBoard.svelte';
@@ -27,7 +27,7 @@
 </script>
 
 <header class="band">
-    <p class="wordmark"><Pictogram name="mark" /> svelte-whisper</p>
+    <p class="wordmark"><Pictogram name="mark" /> whisper-i18n</p>
     <nav aria-label={t('nav.languages')}>
         <!-- setLocale() remembers the choice, because init() was given a persistKey. -->
         <LanguageGates onchoose={setLocale} />
@@ -127,10 +127,10 @@
 </main>
 
 <footer>
-    <a href="https://github.com/Shilo/svelte-whisper/tree/main/example/src">
+    <a href="https://github.com/Shilo/whisper-i18n/tree/main/example/src">
         {t('footer.source')} <Pictogram name="arrow" />
     </a>
-    <a href="https://github.com/Shilo/svelte-whisper">
+    <a href="https://github.com/Shilo/whisper-i18n">
         {t('footer.repo')} <Pictogram name="arrow" />
     </a>
 </footer>

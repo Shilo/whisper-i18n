@@ -1,4 +1,4 @@
-// svelte-whisper/svelte — the core, reactive for Svelte 5 single-page apps: one instance for the app,
+// whisper-i18n/svelte — the core, reactive for Svelte 5 single-page apps: one instance for the app,
 // a signal that markup follows, stores for components without runes, and the browser side of a
 // standalone app (the user's languages, the remembered choice, <html lang>).
 import {

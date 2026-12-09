@@ -1,4 +1,4 @@
-// svelte-whisper/angular in real components, compiled in the browser's way (JIT) and rendered into
+// whisper-i18n/angular in real components, compiled in the browser's way (JIT) and rendered into
 // happy-dom, and in computeds and effects.
 import { window } from './dom.js';
 import { counted } from './counted.js';

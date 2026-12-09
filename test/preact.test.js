@@ -1,4 +1,4 @@
-// svelte-whisper/preact in real components, rendered by Preact into happy-dom; and svelte-whisper/react
+// whisper-i18n/preact in real components, rendered by Preact into happy-dom; and whisper-i18n/react
 // in a Preact app that stands preact/compat in for React.
 import './dom.js';
 import { counted } from './counted.js';
@@ -121,10 +121,10 @@ test('the adapter imports preact/hooks only, so an app without preact/compat doe
     assert.deepEqual([...source.matchAll(/from '([^']+)'/g)].map(match => match[1]), ['preact/hooks']);
 });
 
-test('svelte-whisper/react works in a Preact app that stands preact/compat in for React', async t => {
+test('whisper-i18n/react works in a Preact app that stands preact/compat in for React', async t => {
     // What a bundler alias (react → preact/compat) does: the React adapter's two hooks, from Preact.
     const compat = await import('preact/compat');
-    if (!compat.useSyncExternalStore) return t.skip('this Preact has no useSyncExternalStore: use svelte-whisper/preact');
+    if (!compat.useSyncExternalStore) return t.skip('this Preact has no useSyncExternalStore: use whisper-i18n/preact');
     const source = readFileSync(new URL('../react/index.js', import.meta.url), 'utf8');
     assert.match(source, /^import \{ useMemo, useSyncExternalStore \} from 'react';$/m);
     const aliased = source.replace(/^import .* from 'react';$/m, 'const { useMemo, useSyncExternalStore } = compat;');

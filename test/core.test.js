@@ -447,7 +447,7 @@ describe('missing keys', () => {
     test('warn on the console unless a hook is given', async () => {
         const w = await english({}, { warn: undefined });
         const warnings = await captureConsole('warn', () => { w.t('a.b'); w.t('a.b'); });
-        assert.deepEqual(warnings, [['svelte-whisper: Missing "a.b" for locale "en"']]);
+        assert.deepEqual(warnings, [['whisper-i18n: Missing "a.b" for locale "en"']]);
         const quiet = await english({}, { warn: undefined, onMissing() { } });
         assert.equal((await captureConsole('warn', () => quiet.t('a'))).length, 0);
     });

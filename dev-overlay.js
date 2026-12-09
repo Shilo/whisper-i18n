@@ -1,6 +1,6 @@
-// svelte-whisper dev overlay: lists missing translation keys while you work.
+// whisper-i18n dev overlay: lists missing translation keys while you work.
 // init() imports it only under import.meta.env.DEV, so it never reaches a production build.
-// Everything lives in a closed shadow root on #svelte-whisper-devtools and leaves the page alone.
+// Everything lives in a closed shadow root on #whisper-i18n-devtools and leaves the page alone.
 
 const CSS = `
 :host { all: initial; --fg: #ececf1; --muted: #a9adb8; --line: #3a3c44; --hover: #2a2c33; --amber: #f5b83d; --amber-fg: #f5c35a; --amber-bg: #3a2f12; --ok: #7ee2a0; }
@@ -70,7 +70,7 @@ const ICONS = {
 };
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
 
-const POSITION_KEY = 'svelte-whisper-devtools';
+const POSITION_KEY = 'whisper-i18n-devtools';
 let mounted = false;
 
 export function mount({ keys, listen, clear }) {
@@ -78,7 +78,7 @@ export function mount({ keys, listen, clear }) {
     mounted = true;
 
     const host = document.createElement('div');
-    host.id = 'svelte-whisper-devtools';
+    host.id = 'whisper-i18n-devtools';
     const root = host.attachShadow({ mode: 'closed' });
     root.innerHTML = `<style>${CSS}</style>
 <button class="badge" type="button" aria-expanded="false" aria-controls="panel" hidden

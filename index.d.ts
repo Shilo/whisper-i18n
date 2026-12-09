@@ -5,7 +5,7 @@
  * ```ts
  * import type en from './locales/en.json';
  *
- * declare module 'svelte-whisper' {
+ * declare module 'whisper-i18n' {
  *     interface Register {
  *         dictionary: typeof en;
  *     }

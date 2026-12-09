@@ -1,4 +1,4 @@
-// svelte-whisper — tiny runtime i18n. This is the core: plain JavaScript that knows nothing of a
+// whisper-i18n — tiny runtime i18n. This is the core: plain JavaScript that knows nothing of a
 // framework, the page, storage or the browser's languages. Adapters (./svelte, ./react and the others)
 // make an instance reactive; an app without a framework uses one as it is.
 
@@ -83,7 +83,7 @@ export function createWhisper() {
                     return true;
                 }
             } catch (error) {
-                console.error(`svelte-whisper: Failed to load locale "${locale}"`, error);
+                console.error(`whisper-i18n: Failed to load locale "${locale}"`, error);
             }
             return false;
             // Cleared once settled, so a failed load can be retried.
@@ -189,7 +189,7 @@ export function createWhisper() {
         const seen = missing[current] ??= new Set();
         if (seen.has(key)) return;
         seen.add(key);
-        if (warn) console.warn(`svelte-whisper: Missing "${key}" for locale "${current}"`);
+        if (warn) console.warn(`whisper-i18n: Missing "${key}" for locale "${current}"`);
         if (onMissing) onMissing({ locale: current, key });
     }
 

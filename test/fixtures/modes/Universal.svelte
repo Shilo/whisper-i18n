@@ -1,6 +1,6 @@
 <script>
     // Neither runes nor legacy syntax: the compiler's `runes` option decides the mode.
-    import { t, locale, formatNumber, formatPercent, formatDate } from 'svelte-whisper/svelte';
+    import { t, locale, formatNumber, formatPercent, formatDate } from 'whisper-i18n/svelte';
 
     const date = Date.UTC(2026, 2, 5, 12);
     const month = { month: 'long', timeZone: 'UTC' };

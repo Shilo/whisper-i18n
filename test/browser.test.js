@@ -1,4 +1,4 @@
-// svelte-whisper/browser: the reader's languages, the remembered choice and <html lang>, for an instance of the core.
+// whisper-i18n/browser: the reader's languages, the remembered choice and <html lang>, for an instance of the core.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWhisper } from '../index.js';

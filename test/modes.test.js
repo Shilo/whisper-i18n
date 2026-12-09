@@ -27,7 +27,7 @@ async function components(runes, library) {
             source = `<svelte:options runes={${syntax[name]}} />\n${source}`;
         }
         const code = compile(source, { filename: `${name}.svelte`, runes, generate: 'client' }).js.code
-            .replace(/(['"])svelte-whisper\/svelte\1/g, JSON.stringify(library))
+            .replace(/(['"])whisper-i18n\/svelte\1/g, JSON.stringify(library))
             .replace(/(['"])\.\/(\w+)\.svelte\1/g, (_, quote, child) => JSON.stringify(url[child]));
         url[name] = emit(`${name}-${id}`, code);
     }

@@ -1,4 +1,4 @@
-// Reports what svelte-whisper adds to a production bundle, and fails when an entry outgrows its budget
+// Reports what whisper-i18n adds to a production bundle, and fails when an entry outgrows its budget
 // or pulls in something it must not. Run: npm run size
 import { build } from 'esbuild';
 import { gzipSync, brotliCompressSync } from 'node:zlib';
@@ -12,27 +12,27 @@ const packages = { solid: 'solid-js', angular: '@angular/core' };
 // Gzipped bytes. Raise deliberately, never by accident.
 // `typical` is what a typical app imports; everything else is tree-shaken away.
 const entries = [
-    ['core', 'typical', 1410, `export { createWhisper } from 'svelte-whisper';`],
-    ['core', 'everything', 1920, `export * from 'svelte-whisper';`],
-    ['svelte', 'typical', 2200, `export { init, t, getLocale, setLocale, registerLoader } from 'svelte-whisper/svelte';`],
-    ['svelte', 'everything', 2530, `export * from 'svelte-whisper/svelte';`],
+    ['core', 'typical', 1410, `export { createWhisper } from 'whisper-i18n';`],
+    ['core', 'everything', 1920, `export * from 'whisper-i18n';`],
+    ['svelte', 'typical', 2200, `export { init, t, getLocale, setLocale, registerLoader } from 'whisper-i18n/svelte';`],
+    ['svelte', 'everything', 2530, `export * from 'whisper-i18n/svelte';`],
     // With matchLocale and localeDir, which it uses and an app may not have imported otherwise.
-    ['browser', 'helper', 780, `export * from 'svelte-whisper/browser';`],
+    ['browser', 'helper', 780, `export * from 'whisper-i18n/browser';`],
     // What an adapter adds to the core, which the app imports as well to create its instance.
-    ['react', 'adapter only', 240, `export * from 'svelte-whisper/react';`],
-    ['vue', 'adapter only', 240, `export * from 'svelte-whisper/vue';`],
-    ['preact', 'adapter only', 260, `export * from 'svelte-whisper/preact';`],
-    ['solid', 'adapter only', 240, `export * from 'svelte-whisper/solid';`],
-    ['lit', 'adapter only', 220, `export * from 'svelte-whisper/lit';`],
-    ['angular', 'adapter only', 260, `export * from 'svelte-whisper/angular';`],
+    ['react', 'adapter only', 240, `export * from 'whisper-i18n/react';`],
+    ['vue', 'adapter only', 240, `export * from 'whisper-i18n/vue';`],
+    ['preact', 'adapter only', 260, `export * from 'whisper-i18n/preact';`],
+    ['solid', 'adapter only', 240, `export * from 'whisper-i18n/solid';`],
+    ['lit', 'adapter only', 220, `export * from 'whisper-i18n/lit';`],
+    ['angular', 'adapter only', 260, `export * from 'whisper-i18n/angular';`],
 ];
 
 // The package's own entries, resolved as an app's bundler resolves them. The Svelte adapter is
 // compiled first, as an app's Svelte plugin compiles it for production.
 const whisper = {
-    name: 'svelte-whisper',
+    name: 'whisper-i18n',
     setup(build) {
-        build.onResolve({ filter: /^svelte-whisper(\/\w+)?$/ }, ({ path }) => {
+        build.onResolve({ filter: /^whisper-i18n(\/\w+)?$/ }, ({ path }) => {
             const entry = path.split('/')[1];
             return entry === 'svelte'
                 ? { path: 'svelte', namespace: 'whisper' }
@@ -46,7 +46,7 @@ const whisper = {
 
 let failed = false;
 const fail = message => { failed = true; console.log(`  ✖ ${message}`); };
-console.log('svelte-whisper bundle size (minified, production build)\n');
+console.log('whisper-i18n bundle size (minified, production build)\n');
 
 for (const [entry, name, budget, contents] of entries) {
     const result = await build({

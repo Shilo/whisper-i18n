@@ -1,4 +1,4 @@
-// svelte-whisper/browser — the browser side of a standalone app, for an instance of the core: the
+// whisper-i18n/browser — the browser side of a standalone app, for an instance of the core: the
 // reader's languages, the remembered choice and <html lang>. What the Svelte entry does for a Svelte app.
 import { localeDir, matchLocale } from '../index.js';
 

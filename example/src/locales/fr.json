@@ -1,5 +1,5 @@
 {
-    "meta": { "title": "svelte-whisper · démo en direct" },
+    "meta": { "title": "whisper-i18n · démo en direct" },
     "nav": { "languages": "Langue", "size": "{size} kB gzip" },
     "day": { "morning": "Bonjour.", "afternoon": "Bonjour.", "evening": "Bonsoir." },
     "hero": {
@@ -49,5 +49,5 @@
         "note": "Cette carte utilise un composant en mode historique, avec export let et les runes désactivées. Le composant place $ devant chaque appel et réagit au même sélecteur de langue et au même compteur.",
         "locale": "Langue active : {locale}"
     },
-    "footer": { "source": "Lire le code source", "repo": "svelte-whisper sur GitHub" }
+    "footer": { "source": "Lire le code source", "repo": "whisper-i18n sur GitHub" }
 }

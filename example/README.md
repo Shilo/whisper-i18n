@@ -1,7 +1,9 @@
-# svelte-whisper example
+# Whisper i18n example
 
-A single-page Svelte 5 + Vite app that shows what svelte-whisper does, and how little code it takes.
-Read `src/` as documentation: it is the recommended setup, kept small on purpose.
+A single-page Svelte 5 + Vite app that shows what Whisper i18n does, and how little code it takes.
+Read `src/` as documentation: it is the recommended setup for a Svelte app, kept small on purpose.
+It uses the Svelte entry, `whisper-i18n/svelte`; apps in React, Preact, Vue, Solid, Lit, Angular or plain JavaScript
+use the core and an adapter instead, as in the [Frameworks](../README.md#frameworks) section of the README.
 
 ![The demo in light mode](../docs/assets/demo-light.png)
 
@@ -36,8 +38,8 @@ npm run build     # each locale becomes its own chunk in dist/assets/locales/
 npm run preview
 ```
 
-The example depends on the library in the parent folder (`"svelte-whisper": "file:.."`).
-To deploy under a sub-path, set `BASE_PATH`: `BASE_PATH=/svelte-whisper/demo/ npm run build`. The Pages workflow does this and serves the demo at https://shilo.github.io/svelte-whisper/demo/.
+The example depends on the library in the parent folder (`"whisper-i18n": "file:.."`).
+To deploy under a sub-path, set `BASE_PATH`: `BASE_PATH=/whisper-i18n/demo/ npm run build`. The Pages workflow does this and serves the demo at https://shilo.github.io/whisper-i18n/demo/.
 
 ## Source map
 

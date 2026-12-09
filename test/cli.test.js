@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { main, flatten } from '../bin/svelte-whisper.js';
+import { main, flatten } from '../bin/whisper-i18n.js';
 
 /** A throwaway project: `{ 'src/locales/en.json': {...}, 'src/App.svelte': '...' }`. */
 function project(files, t) {
@@ -121,7 +121,7 @@ return <h1>{t('hello', { name })}</h1>;`,
 
     test('reads the folder and source locale from package.json', t => {
         const p = project({
-            'package.json': { 'svelte-whisper': { locales: 'i18n', source: 'de' } },
+            'package.json': { 'whisper-i18n': { locales: 'i18n', source: 'de' } },
             'i18n/de.json': { hallo: 'Hallo' },
             'i18n/en.json': { hallo: 'Hello' },
         }, t);
@@ -238,7 +238,7 @@ describe('diff', () => {
 describe('cli', () => {
     test('prints help and rejects unknown commands', t => {
         const p = project({ 'src/locales/en.json': {} }, t);
-        assert.match(main(['--help']).out, /svelte-whisper — locale tools/);
+        assert.match(main(['--help']).out, /whisper-i18n — locale tools/);
         assert.equal(main([]).code, 1);
         assert.throws(() => p.run('nope'), /Unknown command "nope"/);
         assert.equal(p.run('keys').code, 0);
@@ -246,7 +246,7 @@ describe('cli', () => {
 
     test('runs as an executable', t => {
         const p = project({ 'src/locales/en.json': { a: 'A' }, 'src/locales/fr.json': {} }, t);
-        const bin = join(import.meta.dirname, '../bin/svelte-whisper.js');
+        const bin = join(import.meta.dirname, '../bin/whisper-i18n.js');
         assert.throws(
             () => execFileSync(process.execPath, [bin, 'check'], { cwd: p.cwd, encoding: 'utf8', stdio: 'pipe' }),
             error => error.status === 1 && /✖ fr: 1 missing/.test(error.stdout),

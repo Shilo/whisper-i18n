@@ -1,5 +1,5 @@
 <script>
-    import { t } from 'svelte-whisper/svelte';
+    import { t } from 'whisper-i18n/svelte';
     import Legacy from './Legacy.svelte';
 
     let { name = 'runes parent' } = $props();

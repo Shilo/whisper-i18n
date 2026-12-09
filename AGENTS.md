@@ -1,6 +1,6 @@
-# Working on svelte-whisper
+# Working on Whisper i18n
 
-A tiny runtime i18n library for single-page apps: a framework-free core at the package root, and adapters for React, Preact, Vue, Solid, Svelte 5, Lit and Angular as subpaths. Read `README.md` for what it does and `llms.txt` for how apps use it.
+Whisper i18n (the npm package `whisper-i18n`; write "Whisper i18n" in prose) is a tiny runtime i18n library for single-page apps: a framework-free core at the package root, and adapters for React, Vue, Angular, Svelte 5, Preact, Solid and Lit as subpaths. No framework comes first: write docs for an app on any of them. Read `README.md` for what it does and `llms.txt` for how apps use it.
 
 ## What the project optimises for
 
@@ -25,13 +25,13 @@ In this order: simplicity, runtime speed, bundle size, and as little network tra
 
 | Path | What it is |
 |---|---|
-| `index.js`, `index.d.ts` | The core and its types: `svelte-whisper` |
-| `svelte/` | The Svelte adapter, a runes module, and its types: `svelte-whisper/svelte` |
-| `react/`, `preact/`, `vue/`, `solid/`, `angular/` | `useWhisper` for each framework: `svelte-whisper/react` and so on |
-| `lit/` | `WhisperController`, a reactive controller: `svelte-whisper/lit` |
-| `browser/` | `browser()`, the browser side of a standalone app for an instance of the core: `svelte-whisper/browser` |
+| `index.js`, `index.d.ts` | The core and its types: `whisper-i18n` |
+| `svelte/` | The Svelte adapter, a runes module, and its types: `whisper-i18n/svelte` |
+| `react/`, `preact/`, `vue/`, `solid/`, `angular/` | `useWhisper` for each framework: `whisper-i18n/react` and so on |
+| `lit/` | `WhisperController`, a reactive controller: `whisper-i18n/lit` |
+| `browser/` | `browser()`, the browser side of a standalone app for an instance of the core: `whisper-i18n/browser` |
 | `dev-overlay.js` | Dev-only missing-key overlay, vanilla JS in a Shadow DOM, mounted by the Svelte adapter |
-| `bin/svelte-whisper.js` | Locale tools (`check`, `diff`, `apply`, `sync`, `keys`), Node only, zero dependencies |
+| `bin/whisper-i18n.js` | Locale tools (`check`, `diff`, `apply`, `sync`, `keys`), Node only, zero dependencies |
 | `skills/` | Agent skills shipped to consumers; they drive the CLI |
 | `test/` | `node --test` suites, one per entry (`core`, `browser`, `svelte`, `react`, `preact`, `vue`, `solid`, `lit`, `angular`), each mounting real components of its framework in happy-dom; `recipes.test.js` runs the README's recipes as written (Alpine against Alpine, a part of a language); `modes.test.js` mounts the components in `fixtures/modes/` in happy-dom; `embedded.test.js` runs a Svelte host with framework-free editors from `fixtures/embedded/`; `package.test.js` packs and installs the package |
 | `type-tests/` | Compile-time checks of every entry's `index.d.ts`, with and without a registered dictionary |
@@ -57,3 +57,11 @@ npm run bench        # micro-benchmarks
 - Published claims about size and speed must come from `npm run size` and `npm run bench`.
 - `setLocale` must stay synchronous when the dictionary is already in memory, in the core and through every adapter.
 - Commit messages follow Conventional Commits.
+
+## Releasing
+
+npm publishes through `.github/workflows/publish.yml` with trusted publishing: no token exists, and nobody publishes by hand.
+
+1. Move the changes under a new `## x.y.z` heading in `CHANGELOG.md`; the workflow turns that section into the GitHub Release.
+2. On `main`, with `npm run check` passing: `npm version patch|minor|major` (it commits and tags), then `git push --follow-tags`.
+3. The workflow runs the checks again, publishes the version with provenance and creates the release. A version already on npm is skipped, so a failed run can be re-run.

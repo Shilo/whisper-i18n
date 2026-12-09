@@ -1,4 +1,4 @@
-// svelte-whisper/solid in real reactive roots. Solid's client build is the one with reactivity,
+// whisper-i18n/solid in real reactive roots. Solid's client build is the one with reactivity,
 // which `npm test` selects with --conditions=browser.
 import { counted } from './counted.js';
 import { test } from 'node:test';

@@ -3,17 +3,17 @@
 import {
     createWhisper, formatNumber, formatPercent, formatDate, localeName, matchLocale, localeDir, intl,
     type Whisper, type WhisperKey, type WhisperOptions, type Translate,
-} from 'svelte-whisper';
-import { useWhisper as useReact } from 'svelte-whisper/react';
-import { useWhisper as useVue } from 'svelte-whisper/vue';
-import { useWhisper as useSolid } from 'svelte-whisper/solid';
-import { useWhisper as usePreact } from 'svelte-whisper/preact';
-import { useWhisper as useAngular } from 'svelte-whisper/angular';
-import { WhisperController } from 'svelte-whisper/lit';
-import { browser } from 'svelte-whisper/browser';
+} from 'whisper-i18n';
+import { useWhisper as useReact } from 'whisper-i18n/react';
+import { useWhisper as useVue } from 'whisper-i18n/vue';
+import { useWhisper as useSolid } from 'whisper-i18n/solid';
+import { useWhisper as usePreact } from 'whisper-i18n/preact';
+import { useWhisper as useAngular } from 'whisper-i18n/angular';
+import { WhisperController } from 'whisper-i18n/lit';
+import { browser } from 'whisper-i18n/browser';
 import { LitElement } from 'lit';
 import type { Signal } from '@angular/core';
-import { t as svelteT } from 'svelte-whisper/svelte';
+import { t as svelteT } from 'whisper-i18n/svelte';
 
 // --- Core ---
 

@@ -1,17 +1,65 @@
-# svelte-whisper
+# Whisper i18n
 
-> Tiny runtime i18n for single-page apps. The package root, `svelte-whisper`, is a framework-free core (1.4 kB gzipped, no imports); `svelte-whisper/svelte` is the Svelte 5 API on top of it (2.2 kB with the core), for components with or without runes; `svelte-whisper/react`, `/preact`, `/vue`, `/solid`, `/lit` and `/angular` are one function or class each. Locale files load on demand. No dependencies, no extra build plugin. Client-side only: the Svelte entry keeps state in the module, so do not use it for server-side rendering.
+> Tiny runtime i18n for single-page apps, with any framework or none. The package, `whisper-i18n`, is a framework-free core (1.4 kB gzipped, no imports) that every app uses: `createWhisper()` makes an instance. `whisper-i18n/react`, `/preact`, `/vue`, `/solid`, `/lit` and `/angular` are one function or class each (about 0.2 kB) that make components follow an instance; `whisper-i18n/browser` adds detection, the remembered choice and `<html lang>`. `whisper-i18n/svelte` is the Svelte 5 entry: one built-in instance with that browser behaviour and a dev overlay (2.2 kB with the core), for components with or without runes. Locale files load on demand. No dependencies, no extra build plugin. Client-side only: no server-side rendering.
 
-Install with `npm install github:Shilo/svelte-whisper`; it installs no framework. In a Svelte app import everything from `svelte-whisper/svelte`, never from the package root: the root has no `t` or `init` export. Most of this file is about the Svelte entry; see "Without Svelte" for the rest.
+Install with `npm install whisper-i18n`; it installs no framework. Use the entry of the app's own framework and never another one. In a Svelte app import everything from `whisper-i18n/svelte`, never from the package root: the root has no `t` or `init` export of its own, only `createWhisper()` and plain functions.
 
-The Svelte entry requires Svelte 5 (any 5.x; Svelte 4 is not supported). It is a runes module (`svelte/index.svelte.js`) that the app's Svelte plugin compiles, whatever the app's own `runes` setting is: the app does not have to switch runes on. Vite, Rollup and esbuild need no configuration; webpack's `svelte-loader` rule must also match `.svelte.js` files (`test: /\.svelte(\.js)?$/`), and Vitest component tests need `resolve: { conditions: ['browser'] }`, as for any runes module and Svelte 5 component test.
+## Recommended setup (every framework except Svelte)
 
-## Recommended setup
+```js
+// src/i18n.js: one instance per app. An app embedded in another one creates its own per embed.
+import { createWhisper } from 'whisper-i18n';
+import { browser } from 'whisper-i18n/browser';
+
+export const whisper = createWhisper();
+export const { t } = whisper; // instance functions are plain functions; call sites read t('key')
+
+whisper.registerLoader(import.meta.glob('./locales/*.json')); // file name = locale id, one lazy chunk each
+// Optional: stored choice → browser language → initial → fallback; keeps <html lang> and dir in step.
+export const language = browser(whisper, { persistKey: 'my-app-locale' });
+await language.init({ fallback: 'en' });
+```
+
+Where the build target has no top-level `await` (the default in Vite 5 and 6), render after `init(…).then(…)`. Switch with `language.setLocale(id)` (remembered) or `whisper.setLocale(id)` (not remembered); `language.resetLocale()` forgets the choice; `language.getChoice()` is the reader's choice, or `undefined` while the app follows the browser (for a picker with an "Automatic" entry). Without `browser()`: `await whisper.init({ fallback: 'en', initial: [localStorage.getItem('locale'), matchLocale(navigator.languages, whisper.getLocales())] })`; `initial` takes an id or a list, empty entries are skipped, the first that loads wins, then the fallback.
+
+Then, in components:
+
+- React, Preact, Vue, Solid, Angular: `import { useWhisper } from 'whisper-i18n/react'` (or `/preact`, `/vue`, `/solid`, `/angular`), then `const { t, locale } = useWhisper(whisper)` in a component. `locale` is a string in React and Preact, a ref in Vue, an accessor in Solid, a signal in Angular. In React and Preact `t` changes identity on each change, so list it in dependency arrays. In Vue, Solid and Angular it may also be called once in a module for the whole app. In Angular call it in a field initializer (`readonly i18n = useWhisper(whisper)`) and write `{{ i18n.t('key') }}` and `i18n.locale()` in the template; the Angular CLI has no `import.meta.glob`, so register each file: `whisper.registerLoader('fr', () => import('./locales/fr.json'))`. A Preact app that aliases `react` to `preact/compat` may use either `/preact` or `/react`.
+- Lit: `import { WhisperController } from 'whisper-i18n/lit'`, then `i18n = new WhisperController(this, whisper)` as a class field of the element, and `this.i18n.t('key')` and `this.i18n.locale` in `render()`. A custom element without Lit subscribes itself: `whisper.subscribe(render)` in `connectedCallback`, and call what it returns in `disconnectedCallback`.
+- No framework: `whisper.subscribe(render)` calls `render` after every change of the locale or a dictionary in use, and returns the stop function.
+- Alpine has no adapter: before `Alpine.start()`, `const changes = Alpine.reactive({ count: 0 }); whisper.subscribe(() => { changes.count++; }); Alpine.magic('t', () => (key, vars) => changes.count < 0 ? '' : whisper.t(key, vars));`, then `x-text="$t('key')"`.
+- Svelte: see "Svelte" below; no `i18n.js` and no `browser()`.
+
+## Rules for writing code with it
+
+- `t('key', vars)` is the only translate function. It always returns a string: the key itself when the key is missing everywhere. List items are addressed by index (`rules.0`). It returns the text of the moment; components follow the locale through their adapter, or in Svelte because `t` is reactive.
+- Keys are dotted paths into nested JSON: `nav.settings.title`.
+- Placeholders: `{name}` with an object, `{0}` with an array. Unmatched placeholders stay visible.
+- Plurals: the dictionary value is an object keyed by `Intl.PluralRules` category (`one`, `few`, `many`, `other`, …) or an exact number (`"0"`); pass a numeric `count`. Always include `other`.
+- Never build a sentence by joining translated fragments. One sentence, one key.
+- Format with `formatNumber(value, intlOptions?, locale?)` and `formatDate(value, intlOptions?, locale?)`; never bare `toLocaleString()` or `toFixed()`. Percentages are `formatPercent(value, precision?, locale?)`. The core's are plain functions: pass the locale third, `formatNumber(n, options, whisper.getLocale())` (without it, the platform's own locale). The Svelte entry's follow the active locale and are reactive. `intl(type, options, locale)` gives any other `Intl` object, cached (`intl('ListFormat', { type: 'conjunction' }, locale).format(names)`).
+- `localeName(id)` returns a language's own name, cased as a label (`ja` → `日本語`, `es` → `Español`; Georgian and names with their own capital such as `isiZulu` are left alone); do not add translation keys or a table for language names. For a name inside a sentence pass `true` third to get the platform's name unchanged: `localeName(id, locale, true)`.
+- `getLocale()` reads the active locale. `setLocale(id)` switches: resolves `true` when active, `false` if the load failed, `undefined` if a newer switch overtook it. `loadLocale(id)` preloads. A failed download is `await setLocale(id) === false`.
+- `browser().init` and the Svelte entry's `init` choose the starting locale: stored choice (`persistKey`) → browser language (`detect`, default on) → `initial` → `fallback`. Only explicit `setLocale` calls are stored; `resetLocale()` forgets the choice and follows the browser again. The core's own `whisper.init` tries only `initial`, then `fallback`. While a locale downloads, a fallback added with `addDictionary` is the active one, so an app may render after a short wait (`Promise.race` of `init` and a timer) and the text switches when the file arrives.
+- `browser()` and the Svelte entry set `<html lang>` and `dir`; do not do it by hand. With the core alone, `localeDir(id)` gives `'rtl'` or `'ltr'`, set on the app's own element.
+- `addDictionary(id, dict)` adds translations already in memory (bundled main language, tests). `registerLoader(id => …)` with a function alone registers one loader for every locale that has neither a loader of its own nor a dictionary.
+- `whisper.has(key)`: whether there is a message, without reporting it missing.
+- A locale id is a language tag (`pt-BR`, not `pt_BR`). `count` must be a number, not a string.
+- Client-side only: no SSR, no per-request locale. Browsers from Chrome 93, Firefox 92, Safari 15.4.
+- Outside Vite there is no `import.meta.glob`: `registerLoader(id => import(`./locales/${id}.json`))` and keep your own list of ids for `matchLocale`, for `browser(whisper, { locales })` and for the picker, because `getLocales()` then lists only what has loaded.
+- A key missing from the active locale falls back to the fallback locale and is reported once: `init({ onMissing({ locale, key }) {} })`, else `console.warn`. `whisper.missing` lists what was reported, by locale. In a Svelte app in Vite dev mode a dev overlay lists them; it is never requested in production.
+- Typed keys: augment `Register` with `dictionary: typeof en` in a `.d.ts` file. The module to augment is the core, `declare module 'whisper-i18n'`, whichever entry the app imports; it types `t` in every entry.
+- The core never reads or writes the page, `localStorage`, `navigator` or the network. An instance has `init`, `addDictionary`, `registerLoader`, `loadLocale`, `setLocale`, `getLocale`, `getLocales`, `t`, `has`, `subscribe` and `missing`. `init` options: `fallback`, `initial` (an id or a list), `onMissing`, `warn`.
+- Embedded app (an editor in a host page): one instance per editor, the host passes its locale in and calls the editor's own `setLocale` when it changes; the editor sets `lang`/`dir` on its own element only, shows no picker and stores nothing. Its typed keys come from `createWhisper<typeof en>()`, never from `Register`, which belongs to the host.
+
+## Svelte
+
+The Svelte entry requires Svelte 5 (any 5.x; Svelte 4 is not supported). It is a runes module (`svelte/index.svelte.js`) that the app's Svelte plugin compiles, whatever the app's own `runes` setting is: the app does not have to switch runes on. Vite, Rollup and esbuild need no configuration; webpack's `svelte-loader` rule must also match `.svelte.js` files (`test: /\.svelte(\.js)?$/`), and Vitest component tests need `resolve: { conditions: ['browser'] }`, as for any runes module and Svelte 5 component test. A build that writes one file (esbuild without splitting) needs `define: { 'import.meta.env.DEV': 'false' }` in production, or the dev overlay is bundled. It keeps state in the module, so do not use it for server-side rendering.
 
 ```js
 // src/main.js
 import { mount } from 'svelte';
-import { init, registerLoader } from 'svelte-whisper/svelte';
+import { init, registerLoader } from 'whisper-i18n/svelte';
 import App from './App.svelte';
 
 registerLoader(import.meta.glob('./locales/*.json')); // file name = locale id, one lazy chunk each
@@ -19,11 +67,9 @@ await init({ fallback: 'en', persistKey: 'my-app-locale' });
 mount(App, { target: document.getElementById('app') });
 ```
 
-Where the build target has no top-level `await` (the default in Vite 5 and 6), write `init({ … }).then(() => mount(…))`.
-
 ```svelte
 <script>
-    import { t, getLocale, setLocale, getLocales, localeName, formatNumber } from 'svelte-whisper/svelte';
+    import { t, getLocale, setLocale, getLocales, localeName, formatNumber } from 'whisper-i18n/svelte';
     let { count, total } = $props();
     const title = $derived(t('nav.settings'));
 </script>
@@ -35,71 +81,22 @@ Where the build target has no top-level `await` (the default in Vite 5 and 6), w
 </select>
 ```
 
-## Rules for writing code with it
-
 - First check whether the component is a legacy one, meaning it uses `export let`, `$:`, `$$props` or `$$restProps`, or runes are switched off for it (`<svelte:options runes={false} />`, or `runes: false` in the compiler options). If not, call the functions: `t('key')`, `getLocale()`, `formatNumber(n)`. In a legacy component Svelte only follows stores, so put `$` in front: `$t('key')`, `$locale`, `$formatNumber(n)`, `$formatPercent(x)`, `$formatDate(d)`; a plain `t()` there is not followed reliably. The `$` forms also work in every other component. Only `t`, `locale` and the formatters have a `$` form; a helper of your own stays a plain call, so hand it `$t` or `$locale`. In `.js`/`.ts` files call the plain functions. Match whichever kind the component already is; do not convert it. `tr()` was 1.x and does not exist.
-- `t('key', vars)` is the only translate function. Use it in markup, `<script>`, `$derived`, `$effect`, event handlers and plain `.js`/`.ts` modules. It is reactive: callers inside markup, `$derived` or `$effect` re-run when the locale or a dictionary changes. It always returns a string: the key itself when the key is missing everywhere. List items are addressed by index (`rules.0`).
-- Keys are dotted paths into nested JSON: `nav.settings.title`.
-- Placeholders: `{name}` with an object, `{0}` with an array. Unmatched placeholders stay visible.
-- Plurals: the dictionary value is an object keyed by `Intl.PluralRules` category (`one`, `few`, `many`, `other`, …) or an exact number (`"0"`); pass a numeric `count`. Always include `other`.
-- Never build a sentence by joining translated fragments. One sentence, one key.
-- Format with `formatNumber(value, intlOptions?, locale?)` and `formatDate(value, intlOptions?, locale?)`; never bare `toLocaleString()` or `toFixed()`. Percentages are `formatPercent(value, precision?, locale?)`. They follow the active locale and are reactive.
-- `localeName(id)` returns a language's own name, cased as a label (`ja` → `日本語`, `es` → `Español`; Georgian and names with their own capital such as `isiZulu` are left alone); do not add translation keys or a table for language names. For a name inside a sentence pass `true` third to get the platform's name unchanged: `localeName(id, getLocale(), true)`.
-- `getLocale()` reads the active locale (reactive). `setLocale(id)` switches: resolves `true` when active, `false` if the load failed, `undefined` if a newer switch overtook it. `loadLocale(id)` preloads. `resetLocale()` forgets the stored choice and follows the browser again.
-- `init` chooses the starting locale: stored choice (`persistKey`) → browser language (`detect`, default on) → `initial` → `fallback`. Only explicit `setLocale` calls are stored. While that locale downloads, a fallback added with `addDictionary` is the active one, so an app may mount after a short wait (`Promise.race` of `init` and a timer) and the text switches when the file arrives.
-- The Svelte entry sets `<html lang>` and `dir`; do not do it by hand.
-- `addDictionary(id, dict)` adds translations already in memory (bundled main language, tests).
-- A locale id is a language tag (`pt-BR`, not `pt_BR`). `count` must be a number, not a string.
-- Client-side only: no SSR, no per-request locale. Browsers from Chrome 93, Firefox 92, Safari 15.4.
-- Outside Vite there is no `import.meta.glob`: `registerLoader(id => import(`./locales/${id}.json`))` and keep your own list of ids for `matchLocale` and the picker, because `getLocales()` then lists only what has loaded.
-- A build that writes one file (esbuild without splitting) needs `define: { 'import.meta.env.DEV': 'false' }` in production, or the Svelte entry's dev overlay is bundled.
-- A failed download is `await setLocale(id) === false`; `undefined` means a newer switch won.
+- `t`, `getLocale` and the formatters are reactive: callers inside markup, `$derived` or `$effect`, also through a helper in a plain `.js`/`.ts` module, re-run when the locale or a dictionary changes.
+- The functions are the instance's, bound to the entry's own: `init` also takes `persistKey`, `detect` and `devOverlay`; `setLocale` remembers the choice; `resetLocale()` and `detectLocale()` are added.
 - With no loaders registered, a locale is fetched from `{base}locales/{id}.json`.
-- A key missing from the active locale falls back to the fallback locale and is reported once: `init({ onMissing({ locale, key }) {} })`, else `console.warn`. In Vite dev mode a dev overlay lists them; it is never requested in production.
-- Typed keys: augment `Register` with `dictionary: typeof en` in a `.d.ts` file. The module to augment is the core, `declare module 'svelte-whisper'`, also in a Svelte app; it types `t` in every entry.
-
-## Without Svelte
-
-```js
-// src/i18n.js: one instance per app. An app embedded in another one creates its own per embed.
-import { createWhisper, matchLocale, localeDir, formatNumber } from 'svelte-whisper';
-
-export const whisper = createWhisper();
-export const { t } = whisper; // instance functions are plain functions; call sites read t('key')
-
-whisper.registerLoader(import.meta.glob('./locales/*.json'));
-await whisper.init({
-    fallback: 'en',
-    // The app supplies the candidates; the first that loads wins, then the fallback. Empty entries are skipped.
-    initial: [localStorage.getItem('locale'), matchLocale(navigator.languages, whisper.getLocales())],
-});
-
-whisper.subscribe(render); // called after every change of the locale or a dictionary in use; returns the stop function
-```
-
-- `svelte-whisper/browser` does detection, the remembered choice and `<html lang>`/`dir` for an instance, as the Svelte entry does: `const language = browser(whisper, { persistKey: 'locale' }); await language.init({ fallback: 'en' });` then `language.setLocale(id)`, `language.resetLocale()`, and `language.getChoice()` (the reader's choice, or `undefined` while the app follows the browser: for a picker with an "Automatic" entry). Optional; pass `locales: [...]` when the instance has one loader for every locale.
-- `whisper.has(key)`: whether there is a message, without reporting it missing. `intl(type, options, locale)`: any `Intl` object, cached (`intl('ListFormat', { type: 'conjunction' }, locale).format(names)`).
-- The core never reads or writes the page, `localStorage`, `navigator` or the network. The app does detection (`matchLocale`), storage (after `await whisper.setLocale(id)` resolved `true`) and `lang`/`dir` (`localeDir(id)` gives `'rtl'` or `'ltr'`).
-- An instance has `init`, `addDictionary`, `registerLoader`, `loadLocale`, `setLocale`, `getLocale`, `getLocales`, `t`, `has`, `subscribe` and `missing` (the keys reported so far, by locale). They behave as in the Svelte entry, minus reactivity, storage and detection. `init` options: `fallback`, `initial` (an id or a list), `onMissing`, `warn`.
-- `registerLoader(id => …)` with a function alone registers one loader for every locale that has neither a loader of its own nor a dictionary.
-- The core's `formatNumber`, `formatPercent`, `formatDate` are plain functions: pass the locale third, `formatNumber(n, options, whisper.getLocale())`.
-- Embedded app (an editor in a host page): one instance per editor, the host passes its locale in and calls the editor's own `setLocale` when it changes; the editor sets `lang`/`dir` on its own element only, shows no picker and stores nothing. Its typed keys come from `createWhisper<typeof en>()`, never from `Register`, which belongs to the host.
-- React, Preact, Vue, Solid, Angular: `import { useWhisper } from 'svelte-whisper/react'` (or `/preact`, `/vue`, `/solid`, `/angular`), then `const { t, locale } = useWhisper(whisper)` in a component. `locale` is a string in React and Preact, a ref in Vue, an accessor in Solid, a signal in Angular. In React and Preact `t` changes identity on each change, so list it in dependency arrays. In Vue, Solid and Angular it may also be called once in a module for the whole app. In Angular call it in a field initializer (`readonly i18n = useWhisper(whisper)`) and write `{{ i18n.t('key') }}` and `i18n.locale()` in the template; the Angular CLI has no `import.meta.glob`, so register each file: `whisper.registerLoader('fr', () => import('./locales/fr.json'))`. Switch with `whisper.setLocale(id)`.
-- Lit: `import { WhisperController } from 'svelte-whisper/lit'`, then `i18n = new WhisperController(this, whisper)` as a class field of the element, and `this.i18n.t('key')` and `this.i18n.locale` in `render()`. A custom element without Lit subscribes itself: `whisper.subscribe(render)` in `connectedCallback`, and call what it returns in `disconnectedCallback`.
-- Alpine has no adapter: before `Alpine.start()`, `const changes = Alpine.reactive({ count: 0 }); whisper.subscribe(() => { changes.count++; }); Alpine.magic('t', () => (key, vars) => changes.count < 0 ? '' : whisper.t(key, vars));`, then `x-text="$t('key')"`.
-- Use the adapter of the app's own framework and never another one. A Preact app that aliases `react` to `preact/compat` may use either `/preact` or `/react`.
 
 ## Exports
 
-`svelte-whisper/svelte`: `init`, `registerLoader`, `addDictionary`, `loadLocale`, `setLocale`, `resetLocale`, `getLocale`, `getLocales`, `detectLocale`, `localeName`, `t`, `locale`, `formatNumber`, `formatPercent`, `formatDate`. Types: `WhisperOptions`, `WhisperKey`, `WhisperVars`, `WhisperDictionary`, `WhisperLoader`, `Translate`, `MissingKeyEntry`, `Register`.
+`whisper-i18n`: `createWhisper`, `formatNumber`, `formatPercent`, `formatDate`, `localeName`, `matchLocale`, `localeDir`, `intl`. Types: `Whisper`, `WhisperKeys`, `WhisperOptions`, `WhisperKey`, `WhisperVars`, `WhisperDictionary`, `WhisperLoader`, `Translate`, `MissingKeyEntry`, `Register`.
 
-`svelte-whisper`: `createWhisper`, `formatNumber`, `formatPercent`, `formatDate`, `localeName`, `matchLocale`, `localeDir`, `intl`. Types: the same, and `Whisper`, `WhisperKeys`.
+`whisper-i18n/browser`: `browser`. `whisper-i18n/react`, `whisper-i18n/preact`, `whisper-i18n/vue`, `whisper-i18n/solid`, `whisper-i18n/angular`: `useWhisper`. `whisper-i18n/lit`: `WhisperController`.
 
-`svelte-whisper/react`, `svelte-whisper/preact`, `svelte-whisper/vue`, `svelte-whisper/solid`, `svelte-whisper/angular`: `useWhisper`. `svelte-whisper/lit`: `WhisperController`. `svelte-whisper/browser`: `browser`.
+`whisper-i18n/svelte`: `init`, `registerLoader`, `addDictionary`, `loadLocale`, `setLocale`, `resetLocale`, `getLocale`, `getLocales`, `detectLocale`, `localeName`, `t`, `locale`, `formatNumber`, `formatPercent`, `formatDate`. Types: the core's, without `Whisper` and `WhisperKeys`.
 
 ## Locale tools
 
-`npx svelte-whisper check` reports missing and extra keys and placeholder mismatches in every locale, and exits 1 on errors. With `--usage src` it also scans the code as text and reports unused keys and undefined ones (a literal key in `t(` or `$t(` that has no message; these also exit 1). `diff --since <ref>` lists changed source strings. `apply <locale> <file>` merges translations and rewrites the locale in source order. `sync` drops stale keys. Add `--json` for machine-readable output.
+`npx whisper-i18n check` reports missing and extra keys and placeholder mismatches in every locale, and exits 1 on errors. With `--usage src` it also scans the code as text and reports unused keys and undefined ones (a literal key in `t(` or `$t(`, also as a method such as `whisper.t(`, that has no message; these also exit 1). `diff --since <ref>` lists changed source strings. `apply <locale> <file>` merges translations and rewrites the locale in source order. `sync` drops stale keys. `keys` prints every source key with its text. Add `--json` for machine-readable output, and `--dir <folder> --source <id>` when the locales are not found.
 
 When translating or auditing locale files, follow the skills instead of editing whole JSON files by hand:
 
@@ -109,7 +106,7 @@ When translating or auditing locale files, follow the skills instead of editing 
 
 ## Docs
 
-- [README](README.md): full guide, API tables, recipes
+- [README](README.md): full guide, a quick start per framework, API tables, recipes
 - [CHANGELOG](CHANGELOG.md): what changed in each release, what 3.0 moved and what 2.0 replaced from 1.x
-- Type declarations: [core](index.d.ts), [Svelte](svelte/index.d.ts)
+- Type declarations: [core](index.d.ts), [browser](browser/index.d.ts), [Svelte](svelte/index.d.ts)
 - [Editor](editor/README.md): browser-based grid editor for locale files that submits pull requests

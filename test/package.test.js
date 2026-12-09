@@ -46,14 +46,14 @@ test('names every framework an adapter imports as an optional peer', () => {
 });
 
 test('installing it installs no framework', () => {
-    assert.deepEqual(readdirSync(join(project, 'node_modules')).filter(name => !name.startsWith('.')), ['svelte-whisper']);
+    assert.deepEqual(readdirSync(join(project, 'node_modules')).filter(name => !name.startsWith('.')), ['whisper-i18n']);
 });
 
 test('every entry resolves to a file that is there', () => {
-    const { exports } = JSON.parse(readFileSync(join(project, 'node_modules/svelte-whisper/package.json'), 'utf8'));
+    const { exports } = JSON.parse(readFileSync(join(project, 'node_modules/whisper-i18n/package.json'), 'utf8'));
     for (const [entry, target] of Object.entries(exports)) {
         for (const file of typeof target === 'string' ? [target] : Object.values(target)) {
-            assert.ok(existsSync(join(project, 'node_modules/svelte-whisper', file)), `${entry} → ${file}`);
+            assert.ok(existsSync(join(project, 'node_modules/whisper-i18n', file)), `${entry} → ${file}`);
         }
     }
 });
@@ -63,7 +63,7 @@ test('an app without a framework bundles the core and nothing else, and runs', a
     const result = await build({
         entryPoints: ['editor.ts'], absWorkingDir: project, outfile, bundle: true, format: 'esm', metafile: true, logLevel: 'silent',
     });
-    assert.deepEqual(Object.keys(result.metafile.inputs).sort(), ['editor.ts', 'node_modules/svelte-whisper/index.js']);
+    assert.deepEqual(Object.keys(result.metafile.inputs).sort(), ['editor.ts', 'node_modules/whisper-i18n/index.js']);
     assert.deepEqual(result.metafile.outputs[Object.keys(result.metafile.outputs)[0]].imports, [], 'nothing is left to import');
 
     // The bundle in a page: an element is all it asks for.

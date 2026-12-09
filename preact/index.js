@@ -1,4 +1,4 @@
-// svelte-whisper/preact — makes a component follow an instance of the core.
+// whisper-i18n/preact — makes a component follow an instance of the core.
 import { useLayoutEffect, useMemo, useState } from 'preact/hooks';
 
 // A number per instance that changes with its locale and its dictionaries: what a render compares.

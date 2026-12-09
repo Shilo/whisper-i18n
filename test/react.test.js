@@ -1,4 +1,4 @@
-// svelte-whisper/react in real components, rendered by react-dom into happy-dom.
+// whisper-i18n/react in real components, rendered by react-dom into happy-dom.
 import './dom.js';
 import { counted } from './counted.js';
 import { test } from 'node:test';

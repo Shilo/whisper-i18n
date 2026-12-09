@@ -1,36 +1,42 @@
 {
-  "name": "svelte-whisper",
+  "name": "whisper-i18n",
   "version": "3.0.0",
-  "description": "Tiny runtime i18n: lazy-loaded locales, plurals and Intl formatting in a 1.4 kB framework-free core, with adapters for React, Preact, Vue, Solid, Svelte 5, Lit and Angular.",
+  "description": "Tiny runtime i18n for single-page apps: lazy-loaded locales, plurals and Intl formatting in a 1.4 kB framework-free core, with adapters for React, Vue, Angular, Svelte, Preact, Solid and Lit.",
   "keywords": [
     "i18n",
     "l10n",
     "internationalization",
     "localization",
     "translation",
+    "translations",
+    "locale",
     "lazy-loading",
+    "plural",
+    "intl",
     "spa",
-    "svelte",
-    "svelte5",
-    "runes",
+    "typescript",
+    "framework-agnostic",
+    "vanilla-js",
     "react",
     "preact",
     "vue",
-    "solid",
-    "lit",
-    "web-components",
     "angular",
-    "vanilla-js"
+    "svelte",
+    "svelte5",
+    "solid",
+    "solid-js",
+    "lit",
+    "web-components"
   ],
   "license": "MIT",
   "author": "Shilo",
-  "homepage": "https://github.com/Shilo/svelte-whisper#readme",
+  "homepage": "https://github.com/Shilo/whisper-i18n#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Shilo/svelte-whisper.git"
+    "url": "git+https://github.com/Shilo/whisper-i18n.git"
   },
   "bugs": {
-    "url": "https://github.com/Shilo/svelte-whisper/issues"
+    "url": "https://github.com/Shilo/whisper-i18n/issues"
   },
   "type": "module",
   "sideEffects": false,
@@ -77,7 +83,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "svelte-whisper": "./bin/svelte-whisper.js"
+    "whisper-i18n": "./bin/whisper-i18n.js"
   },
   "files": [
     "index.js",
@@ -147,5 +153,8 @@
     "vue": {
       "optional": true
     }
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

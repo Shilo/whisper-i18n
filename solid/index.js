@@ -1,4 +1,4 @@
-// svelte-whisper/solid — makes JSX, memos and effects follow an instance of the core.
+// whisper-i18n/solid — makes JSX, memos and effects follow an instance of the core.
 import { createSignal, getOwner, onCleanup } from 'solid-js';
 
 /**

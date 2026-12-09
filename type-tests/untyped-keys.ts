@@ -1,9 +1,9 @@
 // Without a registered dictionary, any string is a key.
-import { createWhisper, type WhisperKey } from 'svelte-whisper';
-import { t } from 'svelte-whisper/svelte';
-import { useWhisper as useReact } from 'svelte-whisper/react';
-import { useWhisper as useVue } from 'svelte-whisper/vue';
-import { useWhisper as useSolid } from 'svelte-whisper/solid';
+import { createWhisper, type WhisperKey } from 'whisper-i18n';
+import { t } from 'whisper-i18n/svelte';
+import { useWhisper as useReact } from 'whisper-i18n/react';
+import { useWhisper as useVue } from 'whisper-i18n/vue';
+import { useWhisper as useSolid } from 'whisper-i18n/solid';
 
 const key: WhisperKey = 'anything.at.all';
 t(key);

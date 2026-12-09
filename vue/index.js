@@ -1,4 +1,4 @@
-// svelte-whisper/vue — makes templates, computeds and watchers follow an instance of the core.
+// whisper-i18n/vue — makes templates, computeds and watchers follow an instance of the core.
 import { computed, getCurrentScope, onScopeDispose, shallowRef } from 'vue';
 
 /**

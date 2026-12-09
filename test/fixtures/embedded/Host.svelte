@@ -1,7 +1,7 @@
 <!-- A Svelte app that embeds editors and hands them its language: it owns the picker, the stored
      choice and <html lang>; an editor follows unless the host pins it to a language of its own. -->
 <script>
-    import { t, getLocale, setLocale, getLocales } from 'svelte-whisper/svelte';
+    import { t, getLocale, setLocale, getLocales } from 'whisper-i18n/svelte';
     import { createEditor } from './editor.ts';
 
     let { editors } = $props();

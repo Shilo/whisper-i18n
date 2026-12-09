@@ -1,4 +1,4 @@
-// svelte-whisper/lit — makes an element follow an instance of the core.
+// whisper-i18n/lit — makes an element follow an instance of the core.
 // A reactive controller is a plain object the element calls back, so nothing of Lit is imported.
 
 /**

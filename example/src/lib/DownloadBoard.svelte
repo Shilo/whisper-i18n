@@ -1,5 +1,5 @@
 <script>
-    import { t, formatNumber } from 'svelte-whisper/svelte';
+    import { t, formatNumber } from 'whisper-i18n/svelte';
     import Pictogram from './Pictogram.svelte';
     import { downloads } from './downloads.svelte.js';
 

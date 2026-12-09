@@ -1,5 +1,5 @@
 ---
-name: svelte-whisper example
+name: whisper-i18n example
 description: A multilingual transit sign system demonstrating a 1.6 kB Svelte i18n library.
 colors:
   ground: "oklch(0.88 0.006 85)"
@@ -124,7 +124,7 @@ components:
     padding: "0.25rem 0.5rem"
 ---
 
-# Design System: svelte-whisper example
+# Design System: whisper-i18n example
 
 Scope: the demo page in `example/src`. The library's dev overlay (`dev-overlay.js` at the repository root) is a separate surface with its own self-contained dark palette inside a shadow root; it does not use these tokens and nothing here applies to it.
 

@@ -1,4 +1,4 @@
-// svelte-whisper/svelte: everything an app can do with the adapter, which is also everything the core
+// whisper-i18n/svelte: everything an app can do with the adapter, which is also everything the core
 // does, since each call goes through an instance of it. test/core.test.js covers the core on its own.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -735,7 +735,7 @@ describe('missing keys', () => {
     test('warns by default with a stable message', async () => {
         const w = await english({}, { warn: undefined });
         const warnings = await captureConsole('warn', () => { w.t('a.b'); w.t('a.b'); });
-        assert.deepEqual(warnings, [['svelte-whisper: Missing "a.b" for locale "en"']]);
+        assert.deepEqual(warnings, [['whisper-i18n: Missing "a.b" for locale "en"']]);
     });
 
     test('onMissing silences the warning unless warn is true', async () => {

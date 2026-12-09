@@ -20,7 +20,7 @@ async function page() {
     const host = await import(library);
     const editor = new URL(`editor.ts?page=${++build}`, fixtures).href;
     const code = compile(readFileSync(new URL('Host.svelte', fixtures), 'utf8'), { filename: 'Host.svelte', runes: true, generate: 'client' }).js.code
-        .replace(/(['"])svelte-whisper\/svelte\1/g, JSON.stringify(library))
+        .replace(/(['"])whisper-i18n\/svelte\1/g, JSON.stringify(library))
         .replace(/(['"])\.\/editor\.ts\1/g, JSON.stringify(editor));
     const Host = (await import(emit(`Host-${build}`, code))).default;
     host.addDictionary('en', { title: 'Host' });

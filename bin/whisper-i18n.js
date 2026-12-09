@@ -1,22 +1,22 @@
 #!/usr/bin/env node
-// svelte-whisper locale tools. Zero dependencies; never part of an app bundle.
+// whisper-i18n locale tools. Zero dependencies; never part of an app bundle.
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve, basename, extname, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 
-const HELP = `svelte-whisper — locale tools
+const HELP = `whisper-i18n — locale tools
 
 Usage
-  svelte-whisper check [--usage <dir>]   Compare every locale with the source locale
-  svelte-whisper diff --since <git-ref>  List source keys added, changed or removed since a commit
-  svelte-whisper apply <locale> [file]   Merge translations (JSON from a file or stdin) into a locale
-  svelte-whisper sync                    Rewrite every locale in source order, dropping stale keys
-  svelte-whisper keys                    Print every source key with its text
+  whisper-i18n check [--usage <dir>]   Compare every locale with the source locale
+  whisper-i18n diff --since <git-ref>  List source keys added, changed or removed since a commit
+  whisper-i18n apply <locale> [file]   Merge translations (JSON from a file or stdin) into a locale
+  whisper-i18n sync                    Rewrite every locale in source order, dropping stale keys
+  whisper-i18n keys                    Print every source key with its text
 
 Options
-  --dir <path>     Locale folder   (default: package.json "svelte-whisper".locales, else auto-detected)
-  --source <id>    Source locale   (default: package.json "svelte-whisper".source, else "en")
+  --dir <path>     Locale folder   (default: package.json "whisper-i18n".locales, else auto-detected)
+  --source <id>    Source locale   (default: package.json "whisper-i18n".source, else "en")
   --usage <dir>    With check: also scan code for unused and undefined keys
   --since <ref>    With diff: the commit, tag or branch to compare the source locale with
   --json           Machine-readable output
@@ -56,14 +56,14 @@ export function main(argv, cwd = process.cwd()) {
     const [command, ...args] = positionals;
     if (flags.help || !command) return { code: flags.help ? 0 : 1, out: HELP };
 
-    const config = readJson(join(cwd, 'package.json'), {})['svelte-whisper'] || {};
+    const config = readJson(join(cwd, 'package.json'), {})['whisper-i18n'] || {};
     const dir = resolve(cwd, flags.dir || config.locales || detectDir(cwd));
     const source = flags.source || config.source || 'en';
     const project = { cwd, dir, source, sourceFile: join(dir, source + '.json') };
     if (!existsSync(project.sourceFile)) {
         throw new UsageError(
             `Source locale not found: ${relative(cwd, project.sourceFile)}\n` +
-            'Pass --dir and --source, or set "svelte-whisper": { "locales": "...", "source": "..." } in package.json.',
+            'Pass --dir and --source, or set "whisper-i18n": { "locales": "...", "source": "..." } in package.json.',
         );
     }
 
@@ -163,7 +163,7 @@ function diff(project, flags) {
 }
 
 function apply(project, flags, [id, file]) {
-    if (!id) throw new UsageError('apply needs a locale: svelte-whisper apply fr translations.json');
+    if (!id) throw new UsageError('apply needs a locale: whisper-i18n apply fr translations.json');
     if (!LOCALE_ID.test(id)) throw new UsageError(`"${id}" is not a locale id. Use a language tag such as fr, pt-BR or zh-Hant.`);
     // Compared without case: on Windows and macOS, EN.json is en.json.
     if (id.toLowerCase() === project.source.toLowerCase()) throw new UsageError(`"${id}" is the source locale; edit ${basename(project.sourceFile)} directly.`);

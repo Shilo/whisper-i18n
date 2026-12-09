@@ -71,9 +71,9 @@ async function bench(title, w, number) {
 const [entry] = process.argv.slice(2);
 if (entry === 'core') {
     const core = createWhisper();
-    await bench('svelte-whisper benchmark: core', core, () => formatNumber(1234567.891, undefined, core.getLocale()));
+    await bench('whisper-i18n benchmark: core', core, () => formatNumber(1234567.891, undefined, core.getLocale()));
 } else if (entry === 'svelte') {
-    await bench('svelte-whisper benchmark: Svelte adapter', await adapter(), () => svelte.formatNumber(1234567.891));
+    await bench('whisper-i18n benchmark: Svelte adapter', await adapter(), () => svelte.formatNumber(1234567.891));
 } else {
     for (const each of ['core', 'svelte']) spawnSync(process.execPath, [import.meta.filename, each], { stdio: 'inherit' });
 }

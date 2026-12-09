@@ -1,5 +1,5 @@
 <script>
-    import { t, getLocale, locale, formatNumber, formatPercent, formatDate } from 'svelte-whisper/svelte';
+    import { t, getLocale, locale, formatNumber, formatPercent, formatDate } from 'whisper-i18n/svelte';
 
     let { label = '' } = $props();
     const date = Date.UTC(2026, 2, 5, 12);

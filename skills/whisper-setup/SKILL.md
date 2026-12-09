@@ -1,21 +1,21 @@
 ---
 name: whisper-setup
-description: Add svelte-whisper i18n to a Svelte 5 single-page app, or move hard-coded UI text into locale files. Use when asked to add i18n, localization, translations or multiple languages to a Svelte app, to set up svelte-whisper, or to internationalize a component.
+description: Add Whisper i18n (the whisper-i18n package) to a single-page app in React, Preact, Vue, Solid, Svelte 5, Lit, Angular, Alpine or plain JavaScript, or move hard-coded UI text into locale files. Use when asked to add i18n, localization, translations or multiple languages to an app, to set up whisper-i18n, or to internationalize a component.
 ---
 
-# Set up svelte-whisper
+# Set up Whisper i18n
 
-svelte-whisper is a runtime i18n library for client-side apps. This skill sets up a Svelte 5 app, which imports everything from `svelte-whisper/svelte`; the package root, `svelte-whisper`, is the framework-free core, with no `t` or `init` export of its own. For an app without Svelte (plain JavaScript, React, Preact, Vue, Solid, Lit, Angular, Alpine, or an editor embedded in another app), follow "Without Svelte" in the package's `llms.txt` instead of steps 3 and 4: the locale files, the typed keys and the tools are the same.
+Whisper i18n is a runtime i18n library for client-side apps. The package root, `whisper-i18n`, is a framework-free core: `createWhisper()` makes an instance, and the app's components follow it through the adapter of their framework (`whisper-i18n/react`, `/preact`, `/vue`, `/solid`, `/lit`, `/angular`). `whisper-i18n/browser` adds detection, the remembered choice and `<html lang>`. A Svelte 5 app uses `whisper-i18n/svelte` instead, which holds one instance and has that browser behaviour built in. The locale files, the typed keys and the tools are the same for every framework. It runs in the browser only, so do not use it for server-side rendering.
 
-The app does not need runes switched on. It keeps state in the module, so do not use it for server-side rendering. Call its functions (`t('key')`, `getLocale()`), except in legacy components: one that still uses `export let`, `$:`, `$$props` or `$$restProps`, or has runes switched off (`runes: false`), only follows stores, so put `$` in front there: `$t('key')`, `$locale`, `$formatNumber(n)`. Only `t`, `locale` and the formatters have a `$` form; a helper of your own stays a plain call, so hand it `$t` or `$locale`. Match whichever kind the component already is; do not convert components as part of adding translations.
+First find the app's framework in its `package.json`, and use that entry and never another one. The README's "Frameworks" section has a quick start for each.
 
 ## 1. Install
 
 ```bash
-npm install github:Shilo/svelte-whisper#v3.0.0
+npm install whisper-i18n
 ```
 
-The package is distributed from GitHub, not the npm registry. Pin a release tag as above rather than the default branch. Requires Svelte 5 (any 5.x; Svelte 4 is not supported). The Svelte entry is a runes module that the app's Svelte plugin compiles. Vite, Rollup and esbuild need nothing else. With webpack, make the `svelte-loader` rule also match `.svelte.js` files (`test: /\.svelte(\.js)?$/`). For Vitest component tests, set `resolve: { conditions: ['browser'] }`.
+It installs no framework: each entry uses the one the app already has. Supported: React 18.3 or 19, Preact 10.4 or newer, Vue 3.2 or newer, Solid 1.9 or 2, Svelte 5 (any 5.x; Svelte 4 is not supported), Lit 2 or 3, Angular 17 or newer.
 
 ## 2. Create the source locale
 
@@ -31,12 +31,53 @@ The package is distributed from GitHub, not the npm registry. Pin a release tag 
 
 Add one file per additional language next to it (`fr.json`, `pt-BR.json`). The file name is the locale id; use valid language tags.
 
-## 3. Initialise before mounting
+## 3. Initialise before rendering
+
+### Every framework except Svelte
+
+`src/i18n.js`:
+
+```js
+import { createWhisper } from 'whisper-i18n';
+import { browser } from 'whisper-i18n/browser';
+
+export const whisper = createWhisper();
+export const { t } = whisper;
+
+// Each locale becomes its own lazily loaded chunk. Only the active one is downloaded.
+whisper.registerLoader(import.meta.glob('./locales/*.json'));
+
+// The stored choice, then the browser's language, then the fallback; and <html lang> and dir.
+export const language = browser(whisper, { persistKey: 'my-app-locale' });
+await language.init({ fallback: 'en' });
+```
+
+Import this file before the app renders (from the file that mounts or bootstraps the app), so the first paint is already in the chosen language. If the build rejects top-level `await` (the default target of Vite 5 and 6 does), export the promise of `language.init(…)` and render in its `.then`.
+
+- `import.meta.glob` is Vite's. With webpack, Rspack, Next (client components) or the Angular CLI, register one loader for every locale and name the languages: `` whisper.registerLoader(id => import(`./locales/${id}.json`)) `` and `browser(whisper, { locales: ['en', 'fr'], persistKey: 'my-app-locale' })`. Registering each file also works: `whisper.registerLoader('fr', () => import('./locales/fr.json'))`.
+- An app that takes its language from elsewhere (the URL, its server, a host page) leaves `browser()` out and calls `whisper.init({ fallback: 'en', initial })` itself.
+- Switch with `language.setLocale(id)`, which remembers the choice; `language.resetLocale()` goes back to the browser's language.
+
+Then make components follow the instance:
+
+| Framework | In a component |
+|---|---|
+| React, Preact | `const { t, locale } = useWhisper(whisper)` from `whisper-i18n/react` or `whisper-i18n/preact`. `t` changes identity on each change: list it in dependency arrays. |
+| Vue | `const { t, locale } = useWhisper(whisper)` from `whisper-i18n/vue` in `<script setup>`; `locale` is a ref. |
+| Solid | `const { t, locale } = useWhisper(whisper)` from `whisper-i18n/solid`; `locale` is an accessor. |
+| Angular | `readonly i18n = useWhisper(whisper)` from `whisper-i18n/angular` as a field; `{{ i18n.t('key') }}` and `i18n.locale()` in the template. |
+| Lit | `i18n = new WhisperController(this, whisper)` from `whisper-i18n/lit` as a class field; `this.i18n.t('key')` and `this.i18n.locale` in `render()`. |
+| Alpine | No adapter: the README's Alpine recipe registers `$t` and `$locale` magics once. |
+| None | `whisper.subscribe(render)` calls `render` after every change and returns the stop function. |
+
+### Svelte
+
+The Svelte entry is a runes module that the app's Svelte plugin compiles; the app does not need runes switched on. Vite, Rollup and esbuild need nothing else. With webpack, make the `svelte-loader` rule also match `.svelte.js` files (`test: /\.svelte(\.js)?$/`). For Vitest component tests, set `resolve: { conditions: ['browser'] }`. Import everything from `whisper-i18n/svelte`, never from the package root, and skip `i18n.js` and `browser()`.
 
 `src/lib/i18n.js`:
 
 ```js
-import { init, registerLoader } from 'svelte-whisper/svelte';
+import { init, registerLoader } from 'whisper-i18n/svelte';
 
 export function setupI18n() {
     // Each locale becomes its own lazily loaded chunk. Only the active one is downloaded.
@@ -56,28 +97,53 @@ await setupI18n();
 mount(App, { target: document.getElementById('app') });
 ```
 
-`init` picks the starting locale in this order: the user's stored choice, the browser's language, `initial`, then `fallback`. Awaiting it before `mount` means the first paint is already in that language. If the build rejects top-level `await` (the default target of Vite 5 and 6 does), write `setupI18n().then(() => mount(App, { target: document.getElementById('app') }))`.
+If the build rejects top-level `await`, write `setupI18n().then(() => mount(App, { target: document.getElementById('app') }))`.
 
-To skip the extra request for the main language, bundle it and lazy-load the rest. The whole of `src/lib/i18n.js` then reads:
+### Either way
+
+`init` picks the starting locale in this order: the user's stored choice, the browser's language, `initial`, then `fallback`. Awaiting it before rendering means the first paint is already in that language.
+
+To skip the extra request for the main language, bundle it and lazy-load the rest:
 
 ```js
-import { init, addDictionary, registerLoader } from 'svelte-whisper/svelte';
-import en from '../locales/en.json';
+import en from './locales/en.json';
 
-export function setupI18n() {
-    addDictionary('en', en);
-    registerLoader(import.meta.glob(['../locales/*.json', '!../locales/en.json']));
-    return init({ fallback: 'en', persistKey: 'my-app-locale' });
-}
+whisper.addDictionary('en', en);
+whisper.registerLoader(import.meta.glob(['./locales/*.json', '!./locales/en.json']));
 ```
 
-With the main language bundled, it is the active locale while the user's own file downloads. An app that must open on a slow or stalled network can then wait a limited time: `await Promise.race([setupI18n(), new Promise(done => setTimeout(done, 1500))])` before `mount`. It opens in the main language and switches when the file arrives.
+In Svelte the same calls are the imported `addDictionary` and `registerLoader`, before `init` in `setupI18n`, with the paths relative to `src/lib/`: `'../locales/en.json'`.
+
+With the main language bundled, it is the active locale while the user's own file downloads. An app that must open on a slow or stalled network can then wait a limited time before rendering: `await Promise.race([language.init({ fallback: 'en' }), new Promise(done => setTimeout(done, 1500))])`, or in Svelte the same race with `setupI18n()`. It opens in the main language and switches when the file arrives.
 
 ## 4. Translate in components and modules
 
+React, as an example of an adapter:
+
+```jsx
+import { useWhisper } from 'whisper-i18n/react';
+import { formatNumber, localeName } from 'whisper-i18n';
+import { whisper, language } from './i18n.js';
+
+export function Cart({ name, count, total }) {
+    const { t, locale } = useWhisper(whisper);
+    return (
+        <>
+            <h1>{t('greeting', { name })}</h1>
+            <p>{t('cart.items', { count })} · {formatNumber(total, { style: 'currency', currency: 'EUR' }, locale)}</p>
+            <select value={locale} onChange={e => language.setLocale(e.currentTarget.value)}>
+                {whisper.getLocales().map(id => <option key={id} value={id}>{localeName(id)}</option>)}
+            </select>
+        </>
+    );
+}
+```
+
+Svelte:
+
 ```svelte
 <script>
-    import { t, getLocale, setLocale, getLocales, localeName, formatNumber, formatDate } from 'svelte-whisper/svelte';
+    import { t, getLocale, setLocale, getLocales, localeName, formatNumber, formatDate } from 'whisper-i18n/svelte';
     let { name, count, total } = $props();
 </script>
 
@@ -92,13 +158,13 @@ With the main language bundled, it is the active locale while the user's own fil
 </select>
 ```
 
-- `t('key', vars)` everywhere: markup, `$derived`, `$effect`, event handlers and plain `.js`/`.ts` modules. It is reactive: markup, `$derived` and `$effect` that call it, directly or through a function, run again when the locale changes. A value computed once at the top level of a module does not.
+- `t('key', vars)` everywhere: components, event handlers and plain `.js`/`.ts` modules. It returns the text of the moment; a component follows the locale through its adapter. In Svelte `t` is reactive by itself: markup, `$derived` and `$effect` that call it, directly or through a function, run again when the locale changes. A value computed once at the top level of a module does not follow the locale in any framework.
 - Placeholders: named `{name}` with an object, indexed `{0}` with an array.
 - Plurals: an object value keyed by plural category, selected by a numeric `count`.
-- `formatNumber` and `formatDate` follow the active locale and update on a switch. A percentage is `formatPercent(value, precision?)`. Each takes a locale as an optional last argument, to format in a language other than the active one.
-- In a legacy component (`export let`, `$:`), write the same calls with `$` in front: `{$t('greeting', { name })}`, `{$formatNumber(total)}`, `{$locale}`, `bind:value={$locale}`.
-- `localeName(id)` gives each language its own name, cased as a label (`Español`, `Français`; Georgian and names with their own capital such as `isiZulu` are left alone), so language names need no translation keys and no table of your own. For a name inside a sentence use `localeName(id, getLocale(), true)`, which returns the platform's name unchanged.
-- The library sets `<html lang>` and `dir` itself.
+- Numbers, dates and percentages: `formatNumber`, `formatDate` and `formatPercent(value, precision?)`. The core's, from `whisper-i18n`, take the locale as the last argument: pass the `locale` the adapter gives, or `whisper.getLocale()`. The Svelte entry's follow the active locale and update on a switch, and take a locale as an optional last argument to format in another language.
+- Svelte legacy components: a component that still uses `export let`, `$:`, `$$props` or `$$restProps`, or has runes switched off (`runes: false`), only follows stores, so write the same calls with `$` in front there: `{$t('greeting', { name })}`, `{$formatNumber(total)}`, `{$locale}`, `bind:value={$locale}`. Only `t`, `locale` and the formatters have a `$` form; a helper of your own stays a plain call, so hand it `$t` or `$locale`. Match whichever kind the component already is; do not convert components as part of adding translations.
+- `localeName(id)` gives each language its own name, cased as a label (`Español`, `Français`; Georgian and names with their own capital such as `isiZulu` are left alone), so language names need no translation keys and no table of your own. For a name inside a sentence use `localeName(id, locale, true)`, which returns the platform's name unchanged.
+- `browser()` and the Svelte entry set `<html lang>` and `dir` themselves. Without them, set `lang` and `dir` (`localeDir(id)` from `whisper-i18n`) where the app renders.
 
 ## 5. Typed keys (TypeScript or checked JS)
 
@@ -107,14 +173,14 @@ With the main language bundled, it is the active locale while the user's own fil
 ```ts
 import type en from './locales/en.json';
 
-declare module 'svelte-whisper' {
+declare module 'whisper-i18n' {
     interface Register {
         dictionary: typeof en;
     }
 }
 ```
 
-The module to augment is `'svelte-whisper'`, the core, even though the app imports from `svelte-whisper/svelte`. Keys now autocomplete, and a mistyped key is a type error. Needs `"resolveJsonModule": true`.
+The module to augment is `'whisper-i18n'`, the core, whichever entry the app imports from. Keys now autocomplete, and a mistyped key is a type error. Needs `"resolveJsonModule": true`.
 
 ## 6. Moving hard-coded text into the dictionary
 
@@ -130,7 +196,7 @@ For each component:
 Then run the `whisper-translate` skill to fill the other locales, and the `whisper-audit` skill to check the locales against the source and the code against the keys:
 
 ```bash
-npx svelte-whisper check --usage src
+npx whisper-i18n check --usage src
 ```
 
 ## 7. Apps with a service worker

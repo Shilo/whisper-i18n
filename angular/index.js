@@ -1,4 +1,4 @@
-// svelte-whisper/angular — makes templates, computeds and effects follow an instance of the core.
+// whisper-i18n/angular — makes templates, computeds and effects follow an instance of the core.
 import { DestroyRef, computed, inject, signal, untracked } from '@angular/core';
 
 /**

@@ -1,10 +1,10 @@
 // Compile-time checks for svelte/index.d.ts, with a registered dictionary. Run with `npm run check:types`;
-// nothing here executes. The dictionary is registered on the core, 'svelte-whisper': every entry sees it.
+// nothing here executes. The dictionary is registered on the core, 'whisper-i18n': every entry sees it.
 import {
     t, locale, init, registerLoader, addDictionary, setLocale, loadLocale, resetLocale,
     getLocale, getLocales, detectLocale, localeName, formatNumber, formatPercent, formatDate,
     type WhisperKey, type Translate, type WhisperOptions,
-} from 'svelte-whisper/svelte';
+} from 'whisper-i18n/svelte';
 import type en from './en.json';
 
 // Optional groups and readonly arrays must still expose their paths.
@@ -15,7 +15,7 @@ interface Extra {
     pending: { other: null };
 }
 
-declare module 'svelte-whisper' {
+declare module 'whisper-i18n' {
     interface Register {
         dictionary: typeof en & Extra;
     }

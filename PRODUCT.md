@@ -16,19 +16,19 @@ web
 
 ## Product Purpose
 
-The svelte-whisper localization editor is a 100% client-side companion to the svelte-whisper i18n library. A user signs in with GitHub (OAuth device flow through a small CORS proxy, or a personal access token), points the editor at a repository, branch and locales folder, edits the locale JSON files in a grid with one column per language, and submits the result as a pull request or a direct commit.
+The Whisper i18n editor is a 100% client-side companion to the Whisper i18n library (npm package `whisper-i18n`). A user signs in with GitHub (OAuth device flow through a small CORS proxy, or a personal access token), points the editor at a repository, branch and locales folder, edits the locale JSON files in a grid with one column per language, and submits the result as a pull request or a direct commit.
 
 Success means: a translator can find and fill missing strings in minutes without touching JSON, and the owner receives a clean, minimal, reviewable diff that round-trips the original file structure.
 
 ## Positioning
 
-svelte-whisper is a pure-runtime i18n library of about 2 kB for client-side SPAs, with a framework-free core and adapters for Svelte 5, React, Vue and Solid: simplicity-first, performance-first, lazy-loaded, low network traffic. The name means quiet, small, unobtrusive. Competing i18n stacks (and their editors, such as inlang's Fink, which inspired this one) are robust but heavy. The editor carries the same promise: no backend, no database, no account beyond GitHub, a small bundle, and a single job done well.
+Whisper i18n is a pure-runtime i18n library for client-side SPAs in any framework: a framework-free core of about 1.4 kB gzipped, adapters of about 0.2 kB for React, Preact, Vue, Solid, Lit and Angular, a browser helper, and a Svelte 5 entry with detection, persistence and a dev overlay built in (about 2.2 kB with the core): simplicity-first, performance-first, lazy-loaded, low network traffic. The name means quiet, small, unobtrusive. Competing i18n stacks (and their editors, such as inlang's Fink, which inspired this one) are robust but heavy. The editor carries the same promise: no backend, no database, no account beyond GitHub, a small bundle, and a single job done well.
 
 ## Operating Context
 
-- Hosted on GitHub Pages at https://shilo.github.io/svelte-whisper/ (a plain Vite + Svelte single-page app, base path `/svelte-whisper`), deployed by `.github/workflows/deploy-editor.yml`.
+- Hosted on GitHub Pages at https://shilo.github.io/whisper-i18n/ (a plain Vite + Svelte single-page app, base path `/whisper-i18n`), deployed by `.github/workflows/deploy-editor.yml`.
 - Talks directly to `api.github.com` from the browser. OAuth device flow needs a Cloudflare Worker (or similar) CORS proxy for GitHub's two OAuth endpoints; without it, only PAT sign-in is offered.
-- Locale files are one JSON file per language in a folder (default `src/locales`, the library's zero-config default is `/locales/<lang>.json` under `public/`). Values may be flat keys (`"app.title"`) or nested objects resolved by dotted paths; strings may contain named `{name}` and indexed `{0}` placeholders. A plural is a group of sibling keys (`one`, `few`, `many`, `other`, or an exact number), of which only `other` is required in every language. `null` means not translated yet.
+- Locale files are one JSON file per language in a folder (default `src/locales`, the Svelte entry's zero-config default is `/locales/<lang>.json` under `public/`). Values may be flat keys (`"app.title"`) or nested objects resolved by dotted paths; strings may contain named `{name}` and indexed `{0}` placeholders. A plural is a group of sibling keys (`one`, `few`, `many`, `other`, or an exact number), of which only `other` is required in every language. `null` means not translated yet.
 - Sessions are short and task-shaped: open, find the gaps, fill them, submit.
 
 ## Capabilities and Constraints
@@ -43,13 +43,13 @@ svelte-whisper is a pure-runtime i18n library of about 2 kB for client-side SPAs
 
 ## Brand Commitments
 
-- Name: **svelte-whisper**; the editor is "the svelte-whisper editor" or "Whisper editor". (assumption: no logo exists beyond the favicon; none should be invented as a mark.)
+- Name: **Whisper i18n** in prose, `whisper-i18n` as the npm package and in code; the editor is "the Whisper i18n editor" or "Whisper editor". (assumption: no logo exists beyond the favicon; none should be invented as a mark.)
 - Voice: plain, quiet, precise. Short sentences, no hype, no exclamation marks, no emoji in the UI. (assumption, derived from the library's "quiet, small, unobtrusive" identity)
 - The editor should echo the library's character: small, fast, unobtrusive; brand lives in precise details rather than decoration.
 
 ## Evidence on Hand
 
-- The library itself (`index.js`, the core, and `svelte/index.svelte.js`; about 2 kB together) and its README.
+- The library itself (`index.js`, the core, the adapters in their own folders, `browser/` and `svelte/index.svelte.js`) and its README.
 - Example locale files in `example/src/locales/{en,es,fr,ja,ar}.json` showing nested keys, `{user}` and `{0}` placeholders and plural groups.
 - No testimonials, user counts, benchmarks for the editor, or customer logos exist. Do not invent them.
 

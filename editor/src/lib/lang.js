@@ -3,7 +3,7 @@
 
 /**
  * A locale file is named like a language tag: en, pt-BR, zh-Hant, sr-Latn-RS.
- * The same pattern as the svelte-whisper command line tool, so both agree on
+ * The same pattern as the whisper-i18n command line tool, so both agree on
  * which files are locales (tsconfig.json and notes.json are not).
  */
 export const LANG_PATTERN = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/;

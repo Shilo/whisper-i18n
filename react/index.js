@@ -1,4 +1,4 @@
-// svelte-whisper/react — makes a component follow an instance of the core.
+// whisper-i18n/react — makes a component follow an instance of the core.
 import { useMemo, useSyncExternalStore } from 'react';
 
 // A number per instance that changes with its locale and its dictionaries: what React compares between renders.

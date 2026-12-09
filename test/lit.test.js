@@ -1,4 +1,4 @@
-// svelte-whisper/lit in real Lit elements, in happy-dom.
+// whisper-i18n/lit in real Lit elements, in happy-dom.
 import { window } from './dom.js';
 import { counted } from './counted.js';
 import { test } from 'node:test';

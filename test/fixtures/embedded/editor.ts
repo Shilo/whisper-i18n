@@ -1,7 +1,7 @@
 // An editor written without a framework, as an app embeds it: the kind of consumer the core is for.
 // It owns one instance per editor, takes the language from its host, and touches nothing outside
 // the element it was given.
-import { createWhisper, localeDir, matchLocale, type Whisper } from 'svelte-whisper';
+import { createWhisper, localeDir, matchLocale, type Whisper } from 'whisper-i18n';
 
 const en = {
     title: 'Pixel editor',

@@ -9,7 +9,7 @@ import { LANG_PATTERN } from './lang.js';
 /** @typedef {{ key: string, before: string | undefined, after: string | undefined }} Change */
 /** @typedef {{ lang: string, path: string, sha: string | null, isNew: boolean, changes: Change[], text: string }} OutFile */
 
-/** Names svelte-whisper accepts inside a plural group: CLDR categories and exact counts. */
+/** Names whisper-i18n accepts inside a plural group: CLDR categories and exact counts. */
 const PLURAL_CATEGORY = /^(zero|one|two|few|many|other|\d+)$/;
 
 export class LocaleDoc {
@@ -129,7 +129,7 @@ export class LocaleDoc {
 	}
 
 	/**
-	 * Plural groups, by parent key: `{ "one": …, "other": … }`. svelte-whisper picks a
+	 * Plural groups, by parent key: `{ "one": …, "other": … }`. whisper-i18n picks a
 	 * category with Intl.PluralRules, and each language uses its own set of categories.
 	 */
 	#plurals = $derived.by(() => {

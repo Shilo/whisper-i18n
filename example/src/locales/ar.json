@@ -1,5 +1,5 @@
 {
-    "meta": { "title": "svelte-whisper · عرض حي" },
+    "meta": { "title": "whisper-i18n · عرض حي" },
     "nav": { "languages": "اللغة", "size": "{size} kB gzip" },
     "day": { "morning": "صباح الخير.", "afternoon": "مساء الخير.", "evening": "مساء الخير." },
     "hero": {
@@ -56,5 +56,5 @@
         "note": "تستخدم هذه البطاقة مكوّنًا بالصيغة القديمة، مع ⁦export let⁩ وتعطيل ⁦runes⁩. يضع المكوّن الرمز ⁦$⁩ قبل كل استدعاء، ويستجيب لتغييرات اللغة والعدّاد مثل بقية العرض.",
         "locale": "اللغة النشطة: {locale}"
     },
-    "footer": { "source": "اقرأ الشيفرة المصدرية", "repo": "svelte-whisper على GitHub" }
+    "footer": { "source": "اقرأ الشيفرة المصدرية", "repo": "whisper-i18n على GitHub" }
 }

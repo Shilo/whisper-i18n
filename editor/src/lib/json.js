@@ -1,6 +1,6 @@
 // Locale file round-tripping.
 //
-// svelte-whisper resolves a key by first looking for a literal (flat) key and then
+// whisper-i18n resolves a key by first looking for a literal (flat) key and then
 // by walking a dotted path through nested objects. The editor shows every string
 // under the dotted key the library would use, and writes changes back in the
 // shape the file already has: indentation, line endings, final newline, nested
@@ -38,7 +38,7 @@ const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 
 /**
  * Flatten a locale object to dotted keys. `null` means "not translated yet", as in
- * svelte-whisper: its keys are listed in `empty`. Other non-string leaves (numbers,
+ * whisper-i18n: its keys are listed in `empty`. Other non-string leaves (numbers,
  * arrays, booleans) are returned in `other`: kept in the file but not editable.
  * Throws when two properties flatten to the same key, as in `{"a.b": …, "a": {"b": …}}`:
  * the file holds two values for one message, and only its author can say which is right.
@@ -205,7 +205,7 @@ function remove(data, key) {
 const PLACEHOLDER = /\{([^{}]*)\}/g;
 
 /**
- * Interpolation placeholders in a string, as svelte-whisper reads them: named
+ * Interpolation placeholders in a string, as whisper-i18n reads them: named
  * `{name}` and indexed `{0}`, each listed once. Empty braces `{}` are plain text.
  * @param {string | undefined} text
  */

@@ -1,4 +1,4 @@
-// svelte-whisper/vue in a real app, rendered into happy-dom, and in effect scopes.
+// whisper-i18n/vue in a real app, rendered into happy-dom, and in effect scopes.
 import './dom.js';
 import { counted } from './counted.js';
 import { test } from 'node:test';
