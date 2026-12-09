@@ -2,6 +2,8 @@
 
 Tiny runtime i18n for single-page apps. Locales load on demand, the API is a handful of functions, and the whole thing adds about **2.2 kB** to a Svelte 5 app, or **1.4 kB** to an app without a framework. React, Preact, Vue, Solid, Lit and Angular apps use the same core through an adapter of about 0.2 kB.
 
+It is for apps that render in the browser. There is no build step and no server integration: see [How it compares](#how-it-compares) for when another library fits better.
+
 ```svelte
 <script>
     import { t, setLocale } from 'svelte-whisper/svelte';
@@ -25,7 +27,7 @@ Only `t`, `locale` and the formatters have a `$` form; a helper of your own stay
 
 | Import | For | Supports | Gzipped |
 |---|---|---|---|
-| `svelte-whisper` | The core: plain JavaScript for any app, with or without a framework. See [Without Svelte](#without-svelte). | Any modern browser or runtime | 1.4 kB |
+| `svelte-whisper` | The core: plain JavaScript for any app, with or without a framework. See [Without Svelte](#without-svelte). | Browsers since 2022 (Chrome 93, Firefox 92, Safari 15.4), Node 18 | 1.4 kB |
 | `svelte-whisper/react` | `useWhisper`, which makes components follow the core. | React 18.3 and 19 | 0.2 kB on top of the core |
 | `svelte-whisper/preact` | The same hook, on `preact/hooks` alone. | Preact 10.4 and newer, and 11 | 0.2 kB on top of the core |
 | `svelte-whisper/vue` | The same function for Vue. | Vue 3.2 and newer | 0.2 kB on top of the core |
@@ -76,7 +78,8 @@ Pin a release by adding its tag: `github:Shilo/svelte-whisper#v3.0.0`. Installin
 
 The Svelte entry requires Svelte 5, any 5.x release; Svelte 4 is not supported. It is one runes module, `svelte/index.svelte.js`, which your app's Svelte plugin compiles like any other, whatever your own `runes` setting is. Because it is compiled with your app, it cannot be imported from plain Node without Svelte; the core, `svelte-whisper`, can.
 
-- Vite (5 to 8) with `@sveltejs/vite-plugin-svelte`, Rollup with `rollup-plugin-svelte` and esbuild with `esbuild-svelte` need nothing else.
+- Vite (5 to 8) with `@sveltejs/vite-plugin-svelte`, and Rollup with `rollup-plugin-svelte` need nothing else.
+- esbuild with `esbuild-svelte`, or any build that puts everything in one file (Rollup's `inlineDynamicImports`, an IIFE): add `define: { 'import.meta.env.DEV': 'false' }` to production builds. Without it the [dev overlay](#dev-overlay) never runs but is bundled, about 4.7 kB gzip.
 - webpack: the `svelte-loader` rule must also match `.svelte.js` files, as for any runes module: `test: /\.svelte(\.js)?$/`.
 - Vitest component tests need `resolve: { conditions: ['browser'] }`, as for any Svelte 5 component test.
 
@@ -112,7 +115,7 @@ mount(App, { target: document.getElementById('app') });
 
 ### Without any setup
 
-If you register nothing, locales are fetched from your public folder: `setLocale('en')` requests `locales/en.json`. This is handy for prototypes. The fetched files are not hashed or bundled, so prefer loaders for production.
+If you register nothing, locales are fetched from your public folder: `setLocale('en')` requests `locales/en.json`. This is handy for prototypes. The fetched files are not hashed or bundled, so prefer loaders for production. Nothing tells the library which languages exist, so the browser's language is not detected and `getLocales()` lists only what has been loaded.
 
 ## Translating
 
@@ -153,7 +156,7 @@ A placeholder with no matching value is left as written, so mistakes are visible
 {t('items', { count })}
 ```
 
-An exact number (`"0"`) wins, then the category the browser's `Intl.PluralRules` gives for the language the text is in (the fallback's rules when the text comes from the fallback), then `other`. Each language uses the categories it needs: Japanese needs only `other`, Russian needs `one`, `few`, `many` and `other`. Every plural group must have an `other` form, which is also what `t('items')` returns when no count is given. `{count}` is inserted as it was passed; to show `1,234 items`, pass a formatted copy as well, `t('items', { count, n: formatNumber(count) })`, and write `{n} items`.
+An exact number (`"0"`) wins, then the category the browser's `Intl.PluralRules` gives for the language the text is in (the fallback's rules when the text comes from the fallback), then `other`. Each language uses the categories it needs: Japanese needs only `other`, Russian needs `one`, `few`, `many` and `other`. Every plural group must have an `other` form, which is also what `t('items')` returns when no count is given. `count` must be a number: a string such as the value of an input selects `other`, so pass `Number(value)`. `{count}` is inserted as it was passed; to show `1,234 items`, pass a formatted copy as well, `t('items', { count, n: formatNumber(count) })`, and write `{n} items`.
 
 **Always a string.** `t()` returns text and nothing else. A number or boolean in the JSON comes back as text, and items of a list are addressed by index: `t('rules.0')`. A key that points at a group or a list is not a message, so it comes back as the key, like any other missing key.
 
@@ -235,6 +238,7 @@ When every language is bundled, or a failed download is handled elsewhere, the p
 - Switching downloads the dictionary if needed and only then changes the text. The promise resolves `true` once active, or `false` if the download failed or a newer switch won.
 - `localeName('ja')` returns `日本語`: every language is listed under its own name, with no translation keys to maintain. `localeName('ja', 'en')` returns `Japanese`. Names are cased as labels: `localeName('es')` is `Español`, where the platform gives `español`. Names without case, such as `日本語`, Georgian names, and names whose first word carries its own capital, such as `isiZulu`, are left as they are. For a name inside a sentence, pass `true` as the third argument to get the platform's name unchanged: `localeName('es', 'es', true)` is `español`.
 - `loadLocale(id)` downloads a locale without switching, for example on hover.
+- A locale id is a language tag, as the browser writes it: `pt-BR` and `zh-Hant`, not `pt_BR`. Plural rules, names, formatting and detection all come from the id.
 - `<html lang>` and `dir` are kept in step. Direction comes from the script the browser associates with the locale, so Arabic, Hebrew, Persian, Urdu and the rest are `rtl` without a list of languages.
 
 ### How the starting locale is chosen
@@ -267,7 +271,7 @@ In Vite's dev server a small badge appears when keys are missing. Open it to see
 
 ![The dev overlay listing missing keys](docs/assets/dev-overlay.png)
 
-The overlay is a separate chunk that is requested only in Vite's dev mode, and it stays out of the way of browser automation. Vite leaves it out of production builds; another bundler may emit the chunk, which is then never requested. Turn it off with `devOverlay: false`.
+The overlay is a separate chunk that is requested only in Vite's dev mode, and it stays out of the way of browser automation. Vite leaves it out of production builds. Another bundler may emit the chunk, which is then never requested; one that writes a single file needs [one setting](#install) to leave it out. Turn it off with `devOverlay: false`.
 
 To check every key without clicking through the app, use [`svelte-whisper check`](#locale-tools-and-agent-skills).
 
@@ -393,6 +397,17 @@ export const whisper = createWhisper();
 whisper.registerLoader(import.meta.glob('./locales/*.json'));
 await whisper.init({ fallback: 'en', initial: matchLocale(navigator.languages, whisper.getLocales()) });
 ```
+
+`import.meta.glob` is Vite's. With webpack, Rspack, Next (in client components) or the Angular CLI, register one loader for every locale and name the languages yourself, because a loader cannot be asked which files exist:
+
+```js
+const locales = ['en', 'fr', 'de'];
+
+whisper.registerLoader(id => import(`./locales/${id}.json`));
+whisper.init({ fallback: 'en', initial: matchLocale(navigator.languages, locales) });
+```
+
+Build the language picker from the same list: `getLocales()` knows only the locales that have a loader of their own or are already in memory. Where top-level `await` is not available, render after `init(…).then(…)`.
 
 To switch, call `whisper.setLocale(id)` from anywhere. Detection, the stored choice and `<html lang>` are the app's, as in [Without Svelte](#without-svelte). Open your framework:
 
@@ -610,7 +625,7 @@ localeName('es', 'es', true);                           // 'español', as the pl
 | `registerLoader(id, loader)` | Register an async function that returns a dictionary, or the module of one (`() => import('./fr.json')`). It runs once, on first use, and again only if it failed. |
 | `registerLoader(globRecord)` | Register every entry of an `import.meta.glob` result. The file name is the locale id. |
 | `registerLoader(loader)` | Register one async function for every locale that has neither a loader of its own nor a dictionary, so a language you bundle is never requested. It is given the locale id. |
-| `addDictionary(id, dict)` | Add translations that are already in memory. Merges with what is there, and stays on top of whatever the locale's loader delivers. Without a loader, this alone makes the locale usable. |
+| `addDictionary(id, dict)` | Add translations that are already in memory. Merges with what is there, and stays on top of whatever the locale's loader delivers. Without a loader of its own, this alone makes the locale usable, so the loader for every locale is not asked for it: add to such a locale after `loadLocale(id)`. |
 
 `init` options:
 
@@ -692,6 +707,15 @@ mount(App, { target: document.getElementById('app') });
 ```
 
 On a normal connection the file wins the race and the first paint is in the user's language, as before.
+
+### Tell the reader a language could not be loaded
+
+`setLocale` resolves `false` both when the file could not be loaded and when a newer `setLocale` took over. `loadLocale` resolves `false` only for the first, so ask it:
+
+```js
+if (await loadLocale(id)) setLocale(id);   // in memory now, so this switches at once
+else showError(t('language.unavailable'));
+```
 
 ### Rich text
 
@@ -821,25 +845,36 @@ Dictionaries are flattened once when they are added, which is why nesting depth 
 
 ## How it compares
 
-Svelte Whisper is deliberately small: a runtime library with no compiler, no message-format parser and no server integration. That is the right trade for a client-side app, and the wrong one for some others. The table is about Svelte apps.
+Svelte Whisper is deliberately small: a runtime library with no compiler, no message-format parser and no server integration. Each language is one JSON file that is downloaded when it is first used, so an app in fifty languages ships one of them to each reader, and adding a language adds no code. That is the right trade for a client-side app, and the wrong one for some others.
 
-| | Approach | Library size, gzip | Build step |
+| | Build step | Loads a language on demand | What the app ships, gzip |
 |---|---|---|---|
-| **svelte-whisper 3.0** | Runtime on runes, lazy JSON per locale | 2.2 kB | None |
-| [typesafe-i18n](https://github.com/codingcommons/typesafe-i18n) 5.27 | Generated typed functions plus a small runtime | 1.3 kB plus generated code | Generator |
-| [svelte-i18n](https://github.com/kaisermann/svelte-i18n) 4.0 | Runtime with ICU MessageFormat | 14.6 kB | None |
-| [i18next](https://www.i18next.com) 27.1 | Runtime with plugins | 15.5 kB before plugins | None |
-| [sveltekit-i18n](https://github.com/sveltekit-i18n/lib) 3.4 | Runtime, route-aware loading | 15.6 kB | None |
-| [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) 3.2 | Compiler that emits message functions | Depends on the messages you use | Compiler |
+| **svelte-whisper 3.0** | None | Built in | 1.4 kB, plus 0.2 kB for an adapter; 2.2 kB for Svelte |
+| [i18next](https://www.i18next.com) 27.2 with react-i18next 18.0 | None | With a backend plugin | 18.6 kB |
+| [react-intl](https://formatjs.github.io) 12.2 | None | Yours to write | 15.1 kB |
+| [vue-i18n](https://vue-i18n.intlify.dev) 11.4 | None | Yours to write | 21.6 kB |
+| [svelte-i18n](https://github.com/kaisermann/svelte-i18n) 4.0 | None | Built in | 15.3 kB |
+| [Transloco](https://jsverse.gitbook.io/transloco) 8.4 | None | Built in | 7.5 kB |
+| [ngx-translate](https://ngx-translate.org) 18.1 | None | Built in | 8.4 kB |
+| [Lingui](https://lingui.dev) 6.12 | Catalogs are compiled | Built in | 4.5 kB |
+| [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) 3.5 | Compiler | No: every language is in the build | Depends on the messages you use |
+| [typesafe-i18n](https://github.com/codingcommons/typesafe-i18n) 5.27 | Generator | Built in | 1.3 kB plus generated code |
+| [@lit/localize](https://lit.dev/docs/localization/overview/) 0.12 | CLI generates the locale modules | Built in | 1.5 kB |
+| [@nanostores/i18n](https://github.com/nanostores/i18n) 1.3 | None | Built in, per component | 1.9 kB with nanostores, plus a binding |
+| [@solid-primitives/i18n](https://primitives.solidjs.community/package/i18n) 3.0 | None | Yours to write | 0.5 kB |
+| [rosetta](https://github.com/lukeed/rosetta) 1.1 | None | Yours to write | 0.3 kB |
 
-Sizes of the other libraries are Bundlephobia's figures for the versions shown, read in November 2026. They measure each package's main entry only, so treat them as an order of magnitude.
+Sizes of the other libraries were measured in December 2026 the way `npm run size` measures this one: the imports a small app needs, bundled and minified with esbuild, the framework's own runtime not counted.
+
+The large libraries give more for their size, listed below. The small ones are as small or smaller, and leave more to the app: rosetta and @solid-primitives/i18n have no loading, no plural rules and (rosetta) no reactivity. @nanostores/i18n is the nearest in spirit; it needs the nanostores state library, declares its messages in code with the main language in the bundle, and can load translations per component, which Svelte Whisper cannot.
 
 Choose something else when you need:
 
-- **Server-side rendering or localised routes.** The Svelte entry keeps one locale for the whole page in module state. Paraglide and sveltekit-i18n are built for per-request locales.
-- **ICU MessageFormat**, with `select`, gender, ordinals or nested plurals inside one message. svelte-i18n and i18next support it. Svelte Whisper has plural objects and placeholders, nothing more.
-- **A translation ecosystem.** i18next has adapters for every framework, plugins and hosted services. Svelte Whisper's adapters are one function or one class each, for seven frameworks.
-- **Messages checked and tree-shaken at build time.** Paraglide compiles each message into a function, so unused ones disappear from the bundle.
+- **Server-side rendering or localised routes**: Next, Nuxt, SvelteKit, Angular SSR, React Server Components. An instance holds one locale and the quick starts read `navigator`, which suits a page in a browser and not a server answering many readers. i18next, vue-i18n and Paraglide are built for per-request locales.
+- **ICU MessageFormat**, with `select`, gender, ordinals or nested plurals inside one message. react-intl, svelte-i18n, Lingui and i18next support it. Svelte Whisper has plural objects and placeholders, nothing more.
+- **Thousands of messages, loaded per route.** A language is one file, downloaded whole. i18next splits a language into namespaces, and Paraglide ships only the messages a page uses.
+- **A translation ecosystem.** i18next has plugins, extraction tools and hosted services. Svelte Whisper has a CLI that checks locale files, and an editor.
+- **Placeholders checked by the compiler.** Keys are typed here; the values a message needs are checked by `svelte-whisper check`, not at the call site. Paraglide and typesafe-i18n type both.
 
 ## Changes from 2.x
 

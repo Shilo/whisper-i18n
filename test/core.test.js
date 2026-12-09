@@ -20,6 +20,8 @@ async function english(dict = {}, options = {}) {
 // Separators and spaces vary with the ICU version.
 const plain = text => text.replace(/\s/g, ' ');
 
+const tick = () => new Promise(done => setTimeout(done));
+
 describe('an instance', () => {
     test('translates, interpolates and pluralizes', async () => {
         const w = await english({
@@ -32,6 +34,38 @@ describe('an instance', () => {
         assert.equal(w.t('items', { count: 1 }), '1 item');
         assert.equal(w.t('items', { count: 3 }), '3 items');
         assert.equal(w.t('nope'), 'nope');
+    });
+
+    test('a brace of the text itself does not take the next placeholder with it', async () => {
+        const w = await english({
+            use: 'Use { and {name}',
+            css: 'a { color: {color} }',
+            set: '{ {name} }',
+            two: '{a} { {b}',
+            open: 'Hello {name',
+        });
+        assert.equal(w.t('use', { name: 'Ada' }), 'Use { and Ada');
+        assert.equal(w.t('css', { color: 'red' }), 'a { color: red }');
+        assert.equal(w.t('set', { name: 'Ada' }), '{ Ada }');
+        assert.equal(w.t('two', { a: 1, b: 2 }), '1 { 2');
+        assert.equal(w.t('open', { name: 'Ada' }), 'Hello {name');
+    });
+
+    test('a fallback that could not be fetched is asked for again after the next change of locale', async () => {
+        const w = createWhisper();
+        let calls = 0;
+        w.registerLoader('en', async () => { if (++calls === 1) throw new Error('offline'); return { hi: 'Hi' }; });
+        w.addDictionary('fr', {});
+        w.addDictionary('de', {});
+        await w.init({ initial: 'fr', fallback: 'en', warn: false });
+        await captureConsole('error', async () => { w.t('hi'); await tick(); });
+        assert.equal(w.t('hi'), 'hi');
+        assert.equal(calls, 1, 'not asked for on every call');
+        await w.setLocale('de');
+        w.t('hi');
+        await tick();
+        assert.equal(calls, 2);
+        assert.equal(w.t('hi'), 'Hi');
     });
 
     test('has no locale until one is chosen, and uses the default fallback meanwhile', () => {

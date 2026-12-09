@@ -1,5 +1,5 @@
 // svelte-whisper — tiny runtime i18n. This is the core: plain JavaScript that knows nothing of a
-// framework, the page, storage or the browser's languages. Adapters (./svelte, ./react, ./vue, ./solid)
+// framework, the page, storage or the browser's languages. Adapters (./svelte, ./react and the others)
 // make an instance reactive; an app without a framework uses one as it is.
 
 // Registries have no prototype, so ids and keys such as "constructor" are just strings.
@@ -172,6 +172,7 @@ export function createWhisper() {
     function apply(next) {
         if (next !== current) {
             current = next;
+            fallbackTried = false; // a fallback that could not be fetched is asked for again
             refresh();
         }
         return true;
@@ -281,15 +282,17 @@ function find(dict, key, vars, locale) {
 function interpolate(text, vars) {
     let open = text.indexOf('{');
     if (open < 0) return text;
-    let out = '', last = 0, close;
+    let out = '', last = 0, close, next;
     while (open >= 0 && (close = text.indexOf('}', open)) >= 0) {
+        // The nearest brace opens the placeholder: one of the text's own does not take the next with it.
+        while ((next = text.indexOf('{', open + 1)) >= 0 && next < close) open = next;
         const name = text.slice(open + 1, close).trim();
         const value = Object.hasOwn(vars, name) ? vars[name] : null; // never something inherited, like {constructor}
         if (value != null) {
             out += text.slice(last, open) + String(value);
             last = close + 1;
         }
-        open = text.indexOf('{', close);
+        open = next;
     }
     return out + text.slice(last);
 }

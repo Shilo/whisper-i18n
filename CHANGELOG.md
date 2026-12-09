@@ -33,12 +33,14 @@ The library is now a framework-free core with adapters. The Svelte API is unchan
 
 - **A `setLocale` that takes over from an `init` still loading, and then fails, no longer leaves the app without a locale.** The fallback becomes the active one, as after an `init` that could load nothing. 2.3 had the same gap.
 - **A subscriber may stop itself, or subscribe again, while a change is being told**, as a plain view does when it rebuilds itself; the one it adds waits for the next change. One that throws is logged and no longer keeps the change from the subscribers after it.
+- **A brace of the text itself no longer takes the next placeholder with it.** `"Use { and {name}"` and `"a { color: {color} }"` were returned unfilled.
+- **A fallback that could not be fetched is asked for again after the next change of locale**, not only after a reload: an app that starts offline gets its fallback once it is back.
 - **`matchLocale('fr', locales)` is a type error.** A string is a list of letters, so it matched nothing; one tag is `matchLocale(['fr'], locales)`.
 
 ### Size
 
-- Core: 1,368 B gzip for `createWhisper`, 1,876 B with every export.
-- Svelte entry, core included: 2,160 B gzip for a typical app (was 1,779), 2,483 B with every export (was 2,106); 48 B of that is detection trying a language whole (below). The split costs a Svelte app about 330 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,170 and 2,490.
+- Core: 1,388 B gzip for `createWhisper`, 1,896 B with every export.
+- Svelte entry, core included: 2,180 B gzip for a typical app (was 1,779), 2,504 B with every export (was 2,106); 48 B of that is detection trying a language whole (below). The split costs a Svelte app about 330 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,190 and 2,510.
 - Adapters, on top of the core: Lit 202 B gzip, Vue 208, Solid 216, React 221, Preact 249, Angular 250. Each has a budget of its own.
 - Speed is unchanged for Svelte (10.6 ns for a repeated key, was 11.0) and the core alone is faster (6.5 ns).
 
