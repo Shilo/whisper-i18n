@@ -1,6 +1,6 @@
 # Svelte Whisper 🤫
 
-Tiny runtime i18n for single-page apps. Locales load on demand, the API is a handful of functions, and the whole thing adds about **2.2 kB** to a Svelte 5 app, or **1.4 kB** to an app without a framework. React, Vue and Solid apps use the same core through an adapter of one function.
+Tiny runtime i18n for single-page apps. Locales load on demand, the API is a handful of functions, and the whole thing adds about **2.2 kB** to a Svelte 5 app, or **1.4 kB** to an app without a framework. React, Preact, Vue, Solid, Lit and Angular apps use the same core through an adapter of about 0.2 kB.
 
 ```svelte
 <script>
@@ -26,10 +26,15 @@ Only `t`, `locale` and the formatters have a `$` form; a helper of your own stay
 | Import | For | Supports | Gzipped |
 |---|---|---|---|
 | `svelte-whisper` | The core: plain JavaScript for any app, with or without a framework. See [Without Svelte](#without-svelte). | Any modern browser or runtime | 1.4 kB |
-| `svelte-whisper/react` | `useWhisper`, which makes components follow the core. See [React, Vue and Solid](#react-vue-and-solid). | React 18.3 and 19 | 0.2 kB on top of the core |
+| `svelte-whisper/react` | `useWhisper`, which makes components follow the core. | React 18.3 and 19 | 0.2 kB on top of the core |
+| `svelte-whisper/preact` | The same hook, on `preact/hooks` alone. | Preact 10.4 and newer, and 11 | 0.2 kB on top of the core |
 | `svelte-whisper/vue` | The same function for Vue. | Vue 3.2 and newer | 0.2 kB on top of the core |
-| `svelte-whisper/svelte` | Svelte single-page apps: the full API, with detection, persistence and `<html lang>`. Most of this page. | Svelte 5 | 2.2 kB, core included |
 | `svelte-whisper/solid` | The same function for Solid. | Solid 1.9 and 2 | 0.2 kB on top of the core |
+| `svelte-whisper/svelte` | Svelte single-page apps: the full API, with detection, persistence and `<html lang>`. Most of this page. | Svelte 5 | 2.2 kB, core included |
+| `svelte-whisper/lit` | `WhisperController`, a reactive controller for elements. | Lit 2 and 3 | 0.2 kB on top of the core |
+| `svelte-whisper/angular` | `useWhisper`, with signals. | Angular 17 and newer | 0.2 kB on top of the core |
+
+The adapters are listed by how much each framework is downloaded from npm. [Frameworks](#frameworks) has a quick start for each, and Alpine gets [a recipe](#alpine) instead of an adapter.
 
 - **Small.** 2.2 kB gzipped for a typical Svelte app, 1.4 kB for the core alone. No dependencies. No extra build plugin, no code generation.
 - **Lazy.** Each language is its own chunk, downloaded when it is first needed. Users never pay for a language they do not read.
@@ -52,7 +57,7 @@ Only `t`, `locale` and the formatters have a `$` form; a helper of your own stay
 - [Missing keys](#missing-keys)
 - [Typed keys](#typed-keys)
 - [Without Svelte](#without-svelte)
-- [React, Vue and Solid](#react-vue-and-solid)
+- [Frameworks](#frameworks): React, Preact, Vue, Solid, Svelte, Lit, Angular
 - [API](#api)
 - [Recipes](#recipes)
 - [Locale tools and agent skills](#locale-tools-and-agent-skills)
@@ -67,7 +72,7 @@ Only `t`, `locale` and the formatters have a `$` form; a helper of your own stay
 npm install github:Shilo/svelte-whisper
 ```
 
-Pin a release by adding its tag: `github:Shilo/svelte-whisper#v3.0.0`. Installing it installs no framework: each entry uses the one your app already has, and declares it as an optional peer (Svelte 5, React 18.3 or 19, Vue 3.2 or newer, Solid 1.9 or 2).
+Pin a release by adding its tag: `github:Shilo/svelte-whisper#v3.0.0`. Installing it installs no framework: each entry uses the one your app already has, and declares it as an optional peer (React 18.3 or 19, Preact 10.4 or newer, Vue 3.2 or newer, Solid 1.9 or 2, Svelte 5, Angular 17 or newer; the Lit entry imports nothing).
 
 The Svelte entry requires Svelte 5, any 5.x release; Svelte 4 is not supported. It is one runes module, `svelte/index.svelte.js`, which your app's Svelte plugin compiles like any other, whatever your own `runes` setting is. Because it is compiled with your app, it cannot be imported from plain Node without Svelte; the core, `svelte-whisper`, can.
 
@@ -331,7 +336,7 @@ An instance has the functions this page describes for Svelte, with the same beha
 
 | The Svelte entry | With the core |
 |---|---|
-| Follows the locale in markup | `whisper.subscribe(render)`, or an [adapter](#react-vue-and-solid) |
+| Follows the locale in markup | `whisper.subscribe(render)`, or an [adapter](#frameworks) |
 | Detects the browser's language | `matchLocale(navigator.languages, whisper.getLocales())`, passed as `initial` |
 | Remembers the choice (`persistKey`) | Store it after `setLocale` resolves `true`; pass it first in `initial` |
 | Sets `<html lang>` and `dir` | Set them where you render, on the page or on your own element, with `localeDir(id)` |
@@ -375,26 +380,71 @@ The host, on any entry, forwards its language: in Svelte, `$effect(() => { edito
 
 An embedded app in TypeScript names its dictionary where it creates the instance, `createWhisper<typeof en>()`, and registers nothing. Its instance is a `Whisper<typeof en>`; a helper that takes any instance is generic, `<D>(whisper: Whisper<D>)`. A [registration](#typed-keys) is one per program, and it belongs to the host: an embedded app that also registered would have its keys checked against the host's dictionary wherever the two are type-checked together.
 
-## React, Vue and Solid
+## Frameworks
 
-Create the instance as in [Without Svelte](#without-svelte), then make components follow it with `useWhisper(whisper)`. It returns `t` and the active locale, and is the adapter's only export.
+Every framework uses the same core. Create the instance once, as in [Without Svelte](#without-svelte), then make your components follow it with the adapter of your framework: one import, about 0.2 kB, and no provider, because the instance is an import.
+
+```js
+// src/i18n.js: the same file for every framework below
+import { createWhisper, matchLocale } from 'svelte-whisper';
+
+export const whisper = createWhisper();
+
+whisper.registerLoader(import.meta.glob('./locales/*.json'));
+await whisper.init({ fallback: 'en', initial: matchLocale(navigator.languages, whisper.getLocales()) });
+```
+
+To switch, call `whisper.setLocale(id)` from anywhere. Detection, the stored choice and `<html lang>` are the app's, as in [Without Svelte](#without-svelte). Open your framework:
+
+<details>
+<summary><strong>React</strong> (18.3 and 19): <code>svelte-whisper/react</code></summary>
 
 ```jsx
-// React 18.3 or newer
 import { useWhisper } from 'svelte-whisper/react';
 import { formatNumber } from 'svelte-whisper';
 import { whisper } from './i18n.js';
 
 function Cart({ count, total }) {
     const { t, locale } = useWhisper(whisper);
-    return <p>{t('cart.items', { count })}: {formatNumber(total, { style: 'currency', currency: 'EUR' }, locale)}</p>;
+    return (
+        <p lang={locale}>
+            {t('cart.items', { count })}: {formatNumber(total, { style: 'currency', currency: 'EUR' }, locale)}
+            <button onClick={() => whisper.setLocale('fr')}>Français</button>
+        </p>
+    );
 }
 ```
 
-The component re-renders when the locale or a dictionary changes. `t` is a new function after each change and the same one otherwise, so `useMemo`, `useEffect`, `memo` and the React Compiler follow it as a dependency. No provider is needed: the instance is an import.
+The component re-renders when the locale or a dictionary changes. `t` is a new function after each change and the same one otherwise, so `useMemo`, `useEffect`, `memo` and the React Compiler follow it as a dependency.
+
+</details>
+
+<details>
+<summary><strong>Preact</strong> (10.4 and newer, and 11): <code>svelte-whisper/preact</code></summary>
+
+```jsx
+import { useWhisper } from 'svelte-whisper/preact';
+import { whisper } from './i18n.js';
+
+function Cart({ count }) {
+    const { t, locale } = useWhisper(whisper);
+    return (
+        <p lang={locale}>
+            {t('cart.items', { count })}
+            <button onClick={() => whisper.setLocale('fr')}>Français</button>
+        </p>
+    );
+}
+```
+
+The same hook as React's, written with `preact/hooks` alone, so an app that does not use `preact/compat` does not start shipping it. An app that aliases `react` to `preact/compat` may use `svelte-whisper/react` instead; both are tested.
+
+</details>
+
+<details>
+<summary><strong>Vue</strong> (3.2 and newer): <code>svelte-whisper/vue</code></summary>
 
 ```vue
-<!-- Vue 3.2 or newer -->
 <script setup>
 import { useWhisper } from 'svelte-whisper/vue';
 import { whisper } from './i18n.js';
@@ -404,21 +454,122 @@ const { t, locale } = useWhisper(whisper);   // locale is a ref
 
 <template>
     <p :lang="locale">{{ t('cart.items', { count: 3 }) }}</p>
+    <button @click="whisper.setLocale('fr')">Français</button>
 </template>
 ```
 
+`t(key, vars)` is reactive wherever it is called: templates, computeds, watchers and effects. Call `useWhisper` in `setup`, where it ends with the component, or once in a module (`export const { t, locale } = useWhisper(whisper)`) for the whole app.
+
+</details>
+
+<details>
+<summary><strong>Solid</strong> (1.9 and 2): <code>svelte-whisper/solid</code></summary>
+
 ```jsx
-// Solid 1.9 or 2
 import { useWhisper } from 'svelte-whisper/solid';
 import { whisper } from './i18n.js';
 
 function Cart(props) {
     const { t, locale } = useWhisper(whisper);   // locale is an accessor
-    return <p lang={locale()}>{t('cart.items', { count: props.count })}</p>;
+    return (
+        <p lang={locale()}>
+            {t('cart.items', { count: props.count })}
+            <button onClick={() => whisper.setLocale('fr')}>Français</button>
+        </p>
+    );
 }
 ```
 
-In Vue and Solid, `t(key, vars)` is reactive wherever it is called: templates, JSX, computeds, memos, watchers and effects. Call `useWhisper` in a component, where it ends with the component, or once in a module (`export const { t, locale } = useWhisper(whisper)`) for the whole app. To switch, call `whisper.setLocale(id)`; detection, the stored choice and `<html lang>` are the app's, as in [Without Svelte](#without-svelte).
+`t(key, vars)` is reactive wherever it is called: JSX, memos and effects. Call `useWhisper` in a component, where it ends with the component, or once in a module for the whole app.
+
+</details>
+
+<details>
+<summary><strong>Svelte</strong> (5): <code>svelte-whisper/svelte</code></summary>
+
+```svelte
+<script>
+    import { t, setLocale } from 'svelte-whisper/svelte';
+</script>
+
+<p>{t('cart.items', { count: 3 })}</p>
+<button onclick={() => setLocale('fr')}>Français</button>
+```
+
+The Svelte entry is more than an adapter: it is the whole API of a standalone app, with detection, the stored choice, `<html lang>` and a dev overlay, and it needs no `i18n.js`. Start at [Quick start](#quick-start); most of this page describes it.
+
+</details>
+
+<details>
+<summary><strong>Lit</strong> (2 and 3): <code>svelte-whisper/lit</code></summary>
+
+```js
+import { LitElement, html } from 'lit';
+import { WhisperController } from 'svelte-whisper/lit';
+import { whisper } from './i18n.js';
+
+class ShopCart extends LitElement {
+    i18n = new WhisperController(this, whisper);
+
+    render() {
+        return html`
+            <p lang=${this.i18n.locale}>${this.i18n.t('cart.items', { count: 3 })}</p>
+            <button @click=${() => whisper.setLocale('fr')}>Français</button>
+        `;
+    }
+}
+customElements.define('shop-cart', ShopCart);
+```
+
+A reactive controller: the element renders again when the locale or a dictionary changes, for as long as it is connected, and catches up when it comes back. The adapter imports nothing, so it works with any element that hosts reactive controllers. A custom element without Lit needs no adapter: `whisper.subscribe(render)` in `connectedCallback`, and call what it returns in `disconnectedCallback`.
+
+</details>
+
+<details>
+<summary><strong>Angular</strong> (17 and newer): <code>svelte-whisper/angular</code></summary>
+
+```ts
+import { Component } from '@angular/core';
+import { useWhisper } from 'svelte-whisper/angular';
+import { whisper } from './i18n';
+
+@Component({
+    selector: 'shop-cart',
+    template: `
+        <p [lang]="i18n.locale()">{{ i18n.t('cart.items', { count: 3 }) }}</p>
+        <button (click)="whisper.setLocale('fr')">Français</button>
+    `,
+})
+export class ShopCart {
+    readonly whisper = whisper;
+    readonly i18n = useWhisper(whisper);   // locale is a signal
+}
+```
+
+`t(key, vars)` reads a signal, so templates, `computed` and `effect` follow it, in `OnPush` components and without zone.js too. Call `useWhisper` where `inject()` works (a field initializer or a constructor) and it ends with its owner, or once in a module for the whole app. The Angular CLI has no `import.meta.glob`: register each file instead, `whisper.registerLoader('fr', () => import('./locales/fr.json'))`, and start the app when the first language is there, `whisper.init({ … }).then(() => bootstrapApplication(App))`.
+
+</details>
+
+<details>
+<summary><strong>No framework</strong>: <code>svelte-whisper</code></summary>
+
+```js
+import { whisper } from './i18n.js';
+
+function render() {
+    document.documentElement.lang = whisper.getLocale();
+    title.textContent = whisper.t('greeting', { name: 'Ada' });
+}
+
+render();
+whisper.subscribe(render);   // after every change of the locale or of a dictionary in use
+```
+
+See [Without Svelte](#without-svelte) for the rest, and [Embedding](#embedding) for an app that lives inside another one.
+
+</details>
+
+Alpine needs no adapter, only [a few lines once per app](#alpine). There is no adapter for Stencil (its components are custom elements: subscribe as above) or for Qwik (an instance lives in memory, which a resumable app cannot serialize).
 
 ## API
 
@@ -512,7 +663,7 @@ Named exports of `svelte-whisper`. Nothing here touches the page, storage or the
 | `matchLocale(languages, locales)` | The id in `locales` that best fits a list of preferred languages, or `''`. What `detectLocale()` does with `navigator.languages`. |
 | `localeDir(id)` | `'rtl'` or `'ltr'`, from the locale's script. |
 
-`useWhisper(whisper)`, the one export of `svelte-whisper/react`, `/vue` and `/solid`, returns `{ t, locale }`: `locale` is a string in React, a ref in Vue and an accessor in Solid.
+`useWhisper(whisper)`, the one export of `svelte-whisper/react`, `/preact`, `/vue`, `/solid` and `/angular`, returns `{ t, locale }`: `locale` is a string in React and Preact, a ref in Vue, an accessor in Solid and a signal in Angular. `svelte-whisper/lit` exports `WhisperController`: `new WhisperController(element, whisper)` has `t` and `locale`, a string.
 
 ## Recipes
 
@@ -569,6 +720,33 @@ An app with many languages can keep them out of the precache and cache each one 
 
 Test through your Svelte-aware runner, set up as under [Install](#install). In the setup, call `addDictionary` with a small dictionary and `await init({ detect: false, devOverlay: false })`; `setLocale` is then synchronous.
 
+### Alpine
+
+Alpine has no adapter, because it is set up once per app and not once per component. Register two magics before Alpine starts, and every expression that uses them follows the locale and the dictionaries:
+
+```js
+import Alpine from 'alpinejs';
+import { whisper } from './i18n.js';
+
+// One reactive number that changes with the instance: reading it is what makes an expression follow.
+const changes = Alpine.reactive({ count: 0 });
+whisper.subscribe(() => { changes.count++; });
+
+Alpine.magic('t', () => (key, vars) => changes.count < 0 ? '' : whisper.t(key, vars));
+Alpine.magic('locale', () => changes.count < 0 ? '' : whisper.getLocale());
+Alpine.start();
+```
+
+```html
+<main x-data>
+    <h1 x-text="$t('hello')" :lang="$locale"></h1>
+    <p x-text="$t('items', { count: 2 })"></p>
+    <button @click="whisper.setLocale('fr')">Français</button>
+</main>
+```
+
+`whisper` in the button is a global of your own (`window.whisper = whisper`); a method on an `Alpine.data` component does the same without one. `test/recipes.test.js` runs this recipe as written against Alpine.
+
 ## Locale tools and agent skills
 
 A zero-dependency command line tool ships with the package. It never touches your bundle.
@@ -624,7 +802,7 @@ Measured with `npm run size` (the Svelte entry compiled as an app's Svelte plugi
 | Core, every export | 3.7 kB | 1.9 kB | 1.7 kB |
 | Typical Svelte app: `init`, `t`, `getLocale`, `setLocale`, `registerLoader`, core included | 4.3 kB | 2.2 kB | 2.0 kB |
 | Svelte, every export, core included | 5.2 kB | 2.5 kB | 2.3 kB |
-| `useWhisper` for React, Vue or Solid, on top of the core | 0.2–0.3 kB | 0.2 kB | 0.2 kB |
+| An adapter (React, Preact, Vue, Solid, Lit or Angular), on top of the core | 0.3 kB | 0.2 kB | 0.2 kB |
 
 The core imports nothing. The Svelte entry imports the core and, in dev mode, its own overlay; the other adapters import only their framework. A size budget for every entry is enforced in CI, along with what each entry may load: the core no framework, an adapter no other adapter.
 
@@ -659,7 +837,7 @@ Choose something else when you need:
 
 - **Server-side rendering or localised routes.** The Svelte entry keeps one locale for the whole page in module state. Paraglide and sveltekit-i18n are built for per-request locales.
 - **ICU MessageFormat**, with `select`, gender, ordinals or nested plurals inside one message. svelte-i18n and i18next support it. Svelte Whisper has plural objects and placeholders, nothing more.
-- **A translation ecosystem.** i18next has adapters for every framework, plugins and hosted services. Svelte Whisper's adapters for React, Vue and Solid are one function each.
+- **A translation ecosystem.** i18next has adapters for every framework, plugins and hosted services. Svelte Whisper's adapters are one function or one class each, for seven frameworks.
 - **Messages checked and tree-shaken at build time.** Paraglide compiles each message into a function, so unused ones disappear from the bundle.
 
 ## Changes from 2.x

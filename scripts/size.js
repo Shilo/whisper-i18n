@@ -5,7 +5,9 @@ import { gzipSync, brotliCompressSync } from 'node:zlib';
 import { join } from 'node:path';
 import { compile } from './compile.js';
 
-const frameworks = ['svelte', 'react', 'vue', 'solid-js'];
+const frameworks = ['svelte', 'react', 'preact', 'vue', 'solid-js', '@angular/core', 'lit'];
+// The package each adapter may import, where it is not the adapter's own name. Lit's imports nothing.
+const packages = { solid: 'solid-js', angular: '@angular/core' };
 
 // Gzipped bytes. Raise deliberately, never by accident.
 // `typical` is what a typical app imports; everything else is tree-shaken away.
@@ -17,7 +19,10 @@ const entries = [
     // What an adapter adds to the core, which the app imports as well to create its instance.
     ['react', 'adapter only', 240, `export * from 'svelte-whisper/react';`],
     ['vue', 'adapter only', 240, `export * from 'svelte-whisper/vue';`],
+    ['preact', 'adapter only', 260, `export * from 'svelte-whisper/preact';`],
     ['solid', 'adapter only', 240, `export * from 'svelte-whisper/solid';`],
+    ['lit', 'adapter only', 220, `export * from 'svelte-whisper/lit';`],
+    ['angular', 'adapter only', 240, `export * from 'svelte-whisper/angular';`],
 ];
 
 // The package's own entries, resolved as an app's bundler resolves them. The Svelte adapter is
@@ -60,7 +65,7 @@ for (const [entry, name, budget, contents] of entries) {
     const brotli = brotliCompressSync(code).length;
     const over = gzip > budget;
     console.log(
-        `${entry.padEnd(7)}${name.padEnd(13)} ${String(code.length).padStart(5)} B min  ${String(gzip).padStart(5)} B gzip  ` +
+        `${entry.padEnd(8)}${name.padEnd(13)} ${String(code.length).padStart(5)} B min  ${String(gzip).padStart(5)} B gzip  ` +
         `${String(brotli).padStart(5)} B brotli  budget ${String(budget).padStart(4)} B gzip ${over ? '✖ over budget' : '✔'}`,
     );
     if (over) failed = true;
@@ -70,9 +75,9 @@ for (const [entry, name, budget, contents] of entries) {
     const files = Object.keys(inputs).filter(file => file !== '<stdin>').map(file => file.replaceAll('\\', '/'));
     const allowed = entry === 'core' ? ['index.js'] : ['index.js', `${entry}/index.js`, 'whisper:svelte'];
     for (const file of files) if (!allowed.includes(file)) fail(`${entry} bundles ${file}`);
-    const own = entry === 'solid' ? 'solid-js' : entry;
+    const own = packages[entry] ?? entry;
     for (const { path, external } of Object.values(outputs)[0].imports) {
-        if (external && path.split('/')[0] !== own) fail(`${entry} imports ${path}`);
+        if (external && path !== own && !path.startsWith(`${own}/`)) fail(`${entry} imports ${path}`);
     }
     const text = result.outputFiles[0].text;
     if (text.includes('dev-overlay')) fail(`${entry} carries the dev overlay into production`);

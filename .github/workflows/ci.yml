@@ -38,9 +38,13 @@ jobs:
         include:
           # The oldest release of each framework that an adapter supports, and the newest.
           - name: oldest
-            packages: svelte@5.0.0 react@18.3.1 react-dom@18.3.1 vue@3.2.0 solid-js@1.9.0
+            packages: >-
+              svelte@5.0.0 react@18.3.1 react-dom@18.3.1 preact@10.4.0 vue@3.2.0 solid-js@1.9.0 lit@2.0.0
+              @angular/core@17.0.0 @angular/compiler@17.0.0 @angular/common@17.0.0 @angular/platform-browser@17.0.0 zone.js@0.14
           - name: newest
-            packages: svelte@latest react@latest react-dom@latest vue@latest solid-js@latest
+            packages: >-
+              svelte@latest react@latest react-dom@latest preact@latest vue@latest solid-js@latest lit@latest
+              @angular/core@latest @angular/compiler@latest @angular/common@latest @angular/platform-browser@latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -50,7 +54,8 @@ jobs:
       - run: npm ci
       # Swap in those releases for this run only. The size budget and type checks stay on the locked toolchain.
       - run: npm install --no-save --package-lock=false ${{ matrix.packages }}
-      - run: npm ls svelte react react-dom vue solid-js
+      # Angular names an exact peer for each of its packages; they are swapped together, and npm ls may still object.
+      - run: npm ls svelte react react-dom preact vue solid-js lit @angular/core || true
       - run: npm test
 
   editor:

@@ -5,7 +5,7 @@ description: Add svelte-whisper i18n to a Svelte 5 single-page app, or move hard
 
 # Set up svelte-whisper
 
-svelte-whisper is a runtime i18n library for client-side apps. This skill sets up a Svelte 5 app, which imports everything from `svelte-whisper/svelte`; the package root, `svelte-whisper`, is the framework-free core, with no `t` or `init` export of its own. For an app without Svelte (plain JavaScript, React, Vue, Solid, or an editor embedded in another app), follow "Without Svelte" in the package's `llms.txt` instead of steps 3 and 4: the locale files, the typed keys and the tools are the same.
+svelte-whisper is a runtime i18n library for client-side apps. This skill sets up a Svelte 5 app, which imports everything from `svelte-whisper/svelte`; the package root, `svelte-whisper`, is the framework-free core, with no `t` or `init` export of its own. For an app without Svelte (plain JavaScript, React, Preact, Vue, Solid, Lit, Angular, Alpine, or an editor embedded in another app), follow "Without Svelte" in the package's `llms.txt` instead of steps 3 and 4: the locale files, the typed keys and the tools are the same.
 
 The app does not need runes switched on. It keeps state in the module, so do not use it for server-side rendering. Call its functions (`t('key')`, `getLocale()`), except in legacy components: one that still uses `export let`, `$:`, `$$props` or `$$restProps`, or has runes switched off (`runes: false`), only follows stores, so put `$` in front there: `$t('key')`, `$locale`, `$formatNumber(n)`. Only `t`, `locale` and the formatters have a `$` form; a helper of your own stays a plain call, so hand it `$t` or `$locale`. Match whichever kind the component already is; do not convert components as part of adding translations.
 

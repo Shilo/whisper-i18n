@@ -1,6 +1,6 @@
 # svelte-whisper
 
-> Tiny runtime i18n for single-page apps. The package root, `svelte-whisper`, is a framework-free core (1.4 kB gzipped, no imports); `svelte-whisper/svelte` is the Svelte 5 API on top of it (2.2 kB with the core), for components with or without runes; `svelte-whisper/react`, `/vue` and `/solid` are one function each. Locale files load on demand. No dependencies, no extra build plugin. Client-side only: the Svelte entry keeps state in the module, so do not use it for server-side rendering.
+> Tiny runtime i18n for single-page apps. The package root, `svelte-whisper`, is a framework-free core (1.4 kB gzipped, no imports); `svelte-whisper/svelte` is the Svelte 5 API on top of it (2.2 kB with the core), for components with or without runes; `svelte-whisper/react`, `/preact`, `/vue`, `/solid`, `/lit` and `/angular` are one function or class each. Locale files load on demand. No dependencies, no extra build plugin. Client-side only: the Svelte entry keeps state in the module, so do not use it for server-side rendering.
 
 Install with `npm install github:Shilo/svelte-whisper`; it installs no framework. In a Svelte app import everything from `svelte-whisper/svelte`, never from the package root: the root has no `t` or `init` export. Most of this file is about the Svelte entry; see "Without Svelte" for the rest.
 
@@ -77,7 +77,10 @@ whisper.subscribe(render); // called after every change of the locale or a dicti
 - `registerLoader(id => …)` with a function alone registers one loader for every locale that has neither a loader of its own nor a dictionary.
 - The core's `formatNumber`, `formatPercent`, `formatDate` are plain functions: pass the locale third, `formatNumber(n, options, whisper.getLocale())`.
 - Embedded app (an editor in a host page): one instance per editor, the host passes its locale in and calls the editor's own `setLocale` when it changes; the editor sets `lang`/`dir` on its own element only, shows no picker and stores nothing. Its typed keys come from `createWhisper<typeof en>()`, never from `Register`, which belongs to the host.
-- React, Vue, Solid: `import { useWhisper } from 'svelte-whisper/react'` (or `/vue`, `/solid`), then `const { t, locale } = useWhisper(whisper)` in a component. `locale` is a string in React, a ref in Vue, an accessor in Solid. In React `t` changes identity on each change, so list it in dependency arrays. In Vue and Solid it may also be called once in a module for the whole app. Switch with `whisper.setLocale(id)`.
+- React, Preact, Vue, Solid, Angular: `import { useWhisper } from 'svelte-whisper/react'` (or `/preact`, `/vue`, `/solid`, `/angular`), then `const { t, locale } = useWhisper(whisper)` in a component. `locale` is a string in React and Preact, a ref in Vue, an accessor in Solid, a signal in Angular. In React and Preact `t` changes identity on each change, so list it in dependency arrays. In Vue, Solid and Angular it may also be called once in a module for the whole app. In Angular call it in a field initializer (`readonly i18n = useWhisper(whisper)`) and write `{{ i18n.t('key') }}` and `i18n.locale()` in the template; the Angular CLI has no `import.meta.glob`, so register each file: `whisper.registerLoader('fr', () => import('./locales/fr.json'))`. Switch with `whisper.setLocale(id)`.
+- Lit: `import { WhisperController } from 'svelte-whisper/lit'`, then `i18n = new WhisperController(this, whisper)` as a class field of the element, and `this.i18n.t('key')` and `this.i18n.locale` in `render()`. A custom element without Lit subscribes itself: `whisper.subscribe(render)` in `connectedCallback`, and call what it returns in `disconnectedCallback`.
+- Alpine has no adapter: before `Alpine.start()`, `const changes = Alpine.reactive({ count: 0 }); whisper.subscribe(() => { changes.count++; }); Alpine.magic('t', () => (key, vars) => changes.count < 0 ? '' : whisper.t(key, vars));`, then `x-text="$t('key')"`.
+- Use the adapter of the app's own framework and never another one. A Preact app that aliases `react` to `preact/compat` may use either `/preact` or `/react`.
 
 ## Exports
 
@@ -85,7 +88,7 @@ whisper.subscribe(render); // called after every change of the locale or a dicti
 
 `svelte-whisper`: `createWhisper`, `formatNumber`, `formatPercent`, `formatDate`, `localeName`, `matchLocale`, `localeDir`. Types: the same, and `Whisper`, `WhisperKeys`.
 
-`svelte-whisper/react`, `svelte-whisper/vue`, `svelte-whisper/solid`: `useWhisper`.
+`svelte-whisper/react`, `svelte-whisper/preact`, `svelte-whisper/vue`, `svelte-whisper/solid`, `svelte-whisper/angular`: `useWhisper`. `svelte-whisper/lit`: `WhisperController`.
 
 ## Locale tools
 

@@ -8,13 +8,18 @@ The library is now a framework-free core with adapters. The Svelte API is unchan
 
 - **Svelte apps import from `svelte-whisper/svelte`.** Replace `from 'svelte-whisper'` with `from 'svelte-whisper/svelte'` in every file; nothing else changes. Every export is there with the behaviour of 2.3: `init`, `t`, `locale`, the formatters and their `$` forms, detection, `persistKey`, `<html lang>`, the fetch by convention and the dev overlay. There is no alias at the old path: the package root is the core, which has no `t` or `init` export, so a missed file fails at build time.
 - **The typed-keys registration does not move.** `declare module 'svelte-whisper' { interface Register { … } }` stays as it is: the core owns `Register`, and every entry reads it.
-- **Frameworks are optional peer dependencies.** Installing the package installs no framework. An app on the Svelte entry still needs Svelte 5; React 18.3 or 19, Vue 3.2 or newer and Solid 1.9 or 2 are declared the same way for their adapters.
+- **Frameworks are optional peer dependencies.** Installing the package installs no framework. An app on the Svelte entry still needs Svelte 5; React 18.3 or 19, Preact 10.4 or newer, Vue 3.2 or newer, Solid 1.9 or 2 and Angular 17 or newer are declared the same way for their adapters. The Lit adapter imports nothing, so Lit is not declared.
 
 ### Added
 
 - **The core, `svelte-whisper`.** `createWhisper()` returns an independent instance with `init`, `addDictionary`, `registerLoader`, `loadLocale`, `setLocale`, `getLocale`, `getLocales`, `t`, `subscribe` and `missing`. It is plain JavaScript with no imports, and it reads nothing from the page, the browser or storage: the app passes the starting locale in (`initial`, one id or a list in order of preference) and is told about changes through `subscribe`. Instances share no state, so an app embedded in another one, or several on one page, each have their own language.
 - **Core helpers.** `formatNumber`, `formatPercent`, `formatDate` and `localeName` as plain functions of an explicit locale; `matchLocale(languages, locales)`, the matching behind `detectLocale()`; `localeDir(id)`, the direction behind `<html dir>`.
 - **`svelte-whisper/react`, `/vue` and `/solid`.** One function each, `useWhisper(whisper)`, returning `{ t, locale }` in the framework's own reactivity: `useSyncExternalStore` in React, a ref in Vue, a signal in Solid. Tested with React 18.3 and 19, Vue 3.2 and 3.5, Solid 1.9 and 2.0.
+- **`svelte-whisper/preact`.** The same `useWhisper(whisper)` written with `preact/hooks` alone, for apps that do not ship `preact/compat`; an app that aliases React to `preact/compat` may use `svelte-whisper/react`, which is tested that way too. Tested with Preact 10.4 and 11.
+- **`svelte-whisper/angular`.** `useWhisper(whisper)` returns `{ t, locale }` on a signal, so templates, `computed` and `effect` follow, in `OnPush` components and without zone.js. Called where `inject()` works it ends with its owner. Tested with Angular 17, 21 and 22.
+- **`svelte-whisper/lit`.** `new WhisperController(element, whisper)`, a reactive controller with `t` and `locale`: the element renders again on a change while it is connected, and catches up when it comes back. Tested with Lit 2.0 and 3.
+- **An Alpine recipe** in the README, run as written by the test suite.
+- **A quick start for every framework** in the README, under Frameworks.
 - **`registerLoader(loader)`** with a function alone registers one loader for every locale that has neither a loader of its own nor a dictionary, and every loader is given the locale id. In the Svelte entry it replaces the fetch by convention.
 - **Typed keys for one instance.** `createWhisper<typeof en>()` types the keys of that instance from its own dictionary and leaves `Register` alone, so an app embedded in another one and its host do not see each other's keys. `useWhisper` keeps the instance's keys.
 - **`svelte-whisper check --usage` reads `.vue` files**, and checks the key of a method call, `whisper.t('key')`, as it does `t('key')`: that is how the core is called.
@@ -32,9 +37,9 @@ The library is now a framework-free core with adapters. The Svelte API is unchan
 
 ### Size
 
-- Core: 1,371 B gzip for `createWhisper`, 1,825 B with every export.
-- Svelte entry, core included: 2,160 B gzip for a typical app (was 1,779), 2,483 B with every export (was 2,106); 48 B of that is detection trying a language whole (below). The split costs a Svelte app about 330 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,120 and 2,440.
-- React, Vue and Solid adapters: 208 to 221 B gzip on top of the core.
+- Core: 1,368 B gzip for `createWhisper`, 1,876 B with every export.
+- Svelte entry, core included: 2,160 B gzip for a typical app (was 1,779), 2,483 B with every export (was 2,106); 48 B of that is detection trying a language whole (below). The split costs a Svelte app about 330 B: the instance's interface cannot be minified or tree-shaken the way module-level functions were, and the adapter wraps what it adds to it. The budgets go to 2,170 and 2,490.
+- Adapters, on top of the core: Lit 202 B gzip, Vue 208, Solid 216, Angular 219, React 221, Preact 249. Each has a budget of its own.
 - Speed is unchanged for Svelte (10.6 ns for a repeated key, was 11.0) and the core alone is faster (6.5 ns).
 
 ## 2.3.0

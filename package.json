@@ -1,7 +1,7 @@
 {
   "name": "svelte-whisper",
   "version": "3.0.0",
-  "description": "Tiny runtime i18n: lazy-loaded locales, plurals and Intl formatting in a 1.4 kB framework-free core, with adapters for Svelte 5, React, Vue and Solid.",
+  "description": "Tiny runtime i18n: lazy-loaded locales, plurals and Intl formatting in a 1.4 kB framework-free core, with adapters for React, Preact, Vue, Solid, Svelte 5, Lit and Angular.",
   "keywords": [
     "i18n",
     "l10n",
@@ -14,8 +14,12 @@
     "svelte5",
     "runes",
     "react",
+    "preact",
     "vue",
     "solid",
+    "lit",
+    "web-components",
+    "angular",
     "vanilla-js"
   ],
   "license": "MIT",
@@ -46,6 +50,10 @@
       "types": "./react/index.d.ts",
       "default": "./react/index.js"
     },
+    "./preact": {
+      "types": "./preact/index.d.ts",
+      "default": "./preact/index.js"
+    },
     "./vue": {
       "types": "./vue/index.d.ts",
       "default": "./vue/index.js"
@@ -53,6 +61,14 @@
     "./solid": {
       "types": "./solid/index.d.ts",
       "default": "./solid/index.js"
+    },
+    "./lit": {
+      "types": "./lit/index.d.ts",
+      "default": "./lit/index.js"
+    },
+    "./angular": {
+      "types": "./angular/index.d.ts",
+      "default": "./angular/index.js"
     },
     "./package.json": "./package.json"
   },
@@ -65,8 +81,11 @@
     "dev-overlay.js",
     "svelte",
     "react",
+    "preact",
     "vue",
     "solid",
+    "lit",
+    "angular",
     "bin",
     "skills",
     "llms.txt"
@@ -79,22 +98,38 @@
     "check": "npm test && npm run check:types && npm run size"
   },
   "peerDependencies": {
+    "@angular/core": ">=17.0.0",
+    "preact": "^10.4.0 || ^11.0.0",
     "react": "^18.3.0 || ^19.0.0",
     "solid-js": "^1.9.0 || ^2.0.0",
     "svelte": "^5.0.0",
     "vue": "^3.2.0"
   },
   "devDependencies": {
+    "@angular/common": "^21.2.27",
+    "@angular/compiler": "^21.2.27",
+    "@angular/core": "^21.2.27",
+    "@angular/platform-browser": "^21.2.27",
+    "alpinejs": "^3.17.6",
     "esbuild": "^0.28.2",
     "happy-dom": "^21.0.4",
+    "lit": "^3.3.3",
+    "preact": "^11.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "rxjs": "^7.8.2",
     "solid-js": "^2.0.5",
     "svelte": "^5.60.2",
     "typescript": "^7.0.2",
     "vue": "^3.5.47"
   },
   "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
+    "preact": {
+      "optional": true
+    },
     "react": {
       "optional": true
     },

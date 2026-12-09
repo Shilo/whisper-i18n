@@ -29,9 +29,9 @@ test('ships the core, the adapters and the tools, and nothing else', () => {
     const top = [...new Set(files.map(file => file.split('/')[0]))].sort();
     assert.deepEqual(top, [
         'LICENSE', 'README.md', 'bin', 'dev-overlay.js', 'index.d.ts', 'index.js', 'llms.txt',
-        'package.json', 'react', 'skills', 'solid', 'svelte', 'vue',
-    ]);
-    for (const adapter of ['svelte/index.svelte.js', 'react/index.js', 'vue/index.js', 'solid/index.js']) {
+        'angular', 'lit', 'package.json', 'preact', 'react', 'skills', 'solid', 'svelte', 'vue',
+    ].sort());
+    for (const adapter of ['svelte/index.svelte.js', 'react/index.js', 'preact/index.js', 'vue/index.js', 'solid/index.js', 'lit/index.js', 'angular/index.js']) {
         assert.ok(files.includes(adapter), adapter);
         assert.ok(files.includes(adapter.replace(/index\..*/, 'index.d.ts')), `types of ${adapter}`);
     }
@@ -39,7 +39,8 @@ test('ships the core, the adapters and the tools, and nothing else', () => {
 
 test('names every framework an adapter imports as an optional peer', () => {
     const { peerDependencies, peerDependenciesMeta, dependencies } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-    assert.deepEqual(Object.keys(peerDependencies), ['react', 'solid-js', 'svelte', 'vue']);
+    // Lit's adapter imports nothing, so Lit is no peer.
+    assert.deepEqual(Object.keys(peerDependencies), ['@angular/core', 'preact', 'react', 'solid-js', 'svelte', 'vue']);
     for (const name in peerDependencies) assert.equal(peerDependenciesMeta[name]?.optional, true, name);
     assert.equal(dependencies, undefined);
 });

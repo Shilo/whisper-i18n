@@ -1,4 +1,4 @@
-// Compile-time checks for the core (index.d.ts) and the React, Vue and Solid adapters, with the dictionary
+// Compile-time checks for the core (index.d.ts) and the adapters without a compiler of their own, with the dictionary
 // that typed-keys.ts registers: one registration types the keys of every entry.
 import {
     createWhisper, formatNumber, formatPercent, formatDate, localeName, matchLocale, localeDir,
@@ -7,6 +7,11 @@ import {
 import { useWhisper as useReact } from 'svelte-whisper/react';
 import { useWhisper as useVue } from 'svelte-whisper/vue';
 import { useWhisper as useSolid } from 'svelte-whisper/solid';
+import { useWhisper as usePreact } from 'svelte-whisper/preact';
+import { useWhisper as useAngular } from 'svelte-whisper/angular';
+import { WhisperController } from 'svelte-whisper/lit';
+import { LitElement } from 'lit';
+import type { Signal } from '@angular/core';
 import { t as svelteT } from 'svelte-whisper/svelte';
 
 // --- Core ---
@@ -105,6 +110,42 @@ solid.t('items', { count: 1 }) satisfies string;
 // @ts-expect-error typed keys apply through the primitive
 solid.t('nav.hmoe');
 solid.locale() satisfies string;
+
+// --- Preact ---
+
+const preact = usePreact(whisper);
+preact.t('greeting', { name: 'Ada' }) satisfies string;
+// @ts-expect-error typed keys apply through the hook
+preact.t('nav.hmoe');
+preact.locale satisfies string;
+
+// --- Angular ---
+
+const angular = useAngular(whisper);
+angular.t('items', { count: 1 }) satisfies string;
+// @ts-expect-error typed keys apply through the function
+angular.t('nav.hmoe');
+angular.locale satisfies Signal<string>;
+angular.locale() satisfies string;
+// @ts-expect-error the locale is changed with setLocale
+angular.locale.set('fr');
+
+// --- Lit ---
+
+class Greeting extends LitElement {
+    i18n = new WhisperController(this, whisper);
+    title = this.i18n.t('nav.settings.title');
+    // @ts-expect-error typed keys apply through the controller
+    wrong = this.i18n.t('nav.hmoe');
+    lang = this.i18n.locale;
+}
+Greeting satisfies typeof LitElement;
+// A host of reactive controllers is all it needs.
+new WhisperController({ addController() {}, requestUpdate() {} }, whisper).locale satisfies string;
+// @ts-expect-error the locale is changed with setLocale
+new WhisperController(new Greeting(), whisper).locale = 'fr';
+// @ts-expect-error the element comes first
+new WhisperController(whisper);
 
 // --- An instance with a dictionary of its own ---
 // An app embedded in this one has other keys. It names its dictionary instead of registering it,

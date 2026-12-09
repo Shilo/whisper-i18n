@@ -1,0 +1,50 @@
+// The recipes the README gives for libraries without an adapter, run as written against the real library.
+import { window } from './dom.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createWhisper } from '../index.js';
+
+const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+
+/** The first code block of a language under a heading of the README, without its import lines. */
+function recipe(heading, language) {
+    const section = readme.slice(readme.indexOf(`\n${heading}\n`));
+    assert.notEqual(section, readme.slice(-1), `the README has a section "${heading}"`);
+    const block = section.match(new RegExp('```' + language + '\\n([\\s\\S]*?)```'));
+    assert.ok(block, `"${heading}" has a ${language} block`);
+    return block[1].replace(/^import .*\n/gm, '');
+}
+
+test('Alpine: $t and $locale follow the locale and the dictionaries', async () => {
+    for (const name of ['navigator', 'Document', 'ShadowRoot', 'KeyboardEvent', 'MouseEvent']) {
+        if (globalThis[name] === undefined) Object.defineProperty(globalThis, name, { configurable: true, writable: true, value: window[name] });
+    }
+    // Node takes Alpine's CommonJS build, which has the object a bundler's `import Alpine from` gives under a name.
+    const { Alpine } = await import('alpinejs');
+    const whisper = createWhisper();
+    whisper.addDictionary('en', { hello: 'Hello', items: { one: '{count} item', other: '{count} items' } });
+    whisper.addDictionary('fr', { hello: 'Bonjour' });
+    await whisper.init({ warn: false });
+
+    const markup = recipe('### Alpine', 'html');
+    const script = recipe('### Alpine', 'js');
+    assert.match(script, /Alpine\.start\(\)/, 'the recipe starts Alpine itself');
+    document.body.innerHTML = markup;
+    new Function('Alpine', 'whisper', script)(Alpine, whisper);
+    const settled = () => new Promise(resolve => setTimeout(resolve, 10));
+    await settled();
+
+    const heading = document.body.querySelector('h1');
+    assert.ok(heading, 'the markup of the recipe has a heading');
+    const shown = () => `${heading.getAttribute('lang')}: ${heading.textContent} ${document.body.querySelector('p').textContent}`;
+    assert.equal(shown(), 'en: Hello 2 items');
+    await whisper.setLocale('fr');
+    await settled();
+    assert.equal(shown(), 'fr: Bonjour 2 items', 'text the locale lacks comes from the fallback');
+    whisper.addDictionary('fr', { items: { other: '{count} articles' } });
+    await settled();
+    assert.equal(shown(), 'fr: Bonjour 2 articles');
+    Alpine.destroyTree?.(document.body);
+    document.body.innerHTML = '';
+});
