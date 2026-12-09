@@ -3,7 +3,7 @@
 // framework, and that an app on the core alone bundles no adapter.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { execSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, readdirSync, copyFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -84,4 +84,12 @@ test('an app without a framework bundles the core and nothing else, and runs', a
     } finally {
         globalThis.document = saved;
     }
+});
+
+// npm pack keeps what npm publish then corrects and drops, such as a bin path that starts with "./": 3.0.0 shipped
+// without its command that way. A dry run of the publish reports every such correction.
+test('npm publishes package.json as written, command included', () => {
+    const { status, stderr } = spawnSync('npm publish --dry-run --ignore-scripts --tag dry-run', { cwd: root, encoding: 'utf8', shell: true });
+    assert.equal(status, 0, stderr);
+    assert.doesNotMatch(stderr, /auto-corrected|invalid/, stderr);
 });

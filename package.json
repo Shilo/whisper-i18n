@@ -83,7 +83,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "whisper-i18n": "./bin/whisper-i18n.js"
+    "whisper-i18n": "bin/whisper-i18n.js"
   },
   "files": [
     "index.js",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1
+
+- **The `whisper-i18n` command ships again.** npm dropped it from 3.0.0 while publishing, because its path in `package.json` started with `./`. A test now runs a dry publish and fails on any correction npm would make.
+
 ## 3.0.0
 
 The library is now Whisper i18n, the npm package `whisper-i18n` (it was `svelte-whisper`, installed from GitHub): a framework-free core with adapters for React, Vue, Angular, Svelte, Preact, Solid and Lit. The Svelte API is unchanged and has moved to `whisper-i18n/svelte`.
