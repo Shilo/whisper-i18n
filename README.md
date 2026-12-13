@@ -1023,7 +1023,9 @@ Choose something else when you need:
 
 - [PixelDoll](https://github.com/Shilo/PixelDoll): dresses up 2D game characters with swappable, pixel-perfect equipment layers. Svelte, ten languages.
 - [Pixiful](https://github.com/Shilo/pixiful): a minimalist pixel-art editor that embeds in any web app as a web component. The core alone, with no framework.
+- [Pixilate](https://github.com/Shilo/pixilate) turns AI-generated and handmade images into pixel art at an exact size, right in the browser. Svelte, ten languages.
 - [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner): plan and share Backpack Tech builds for Run! Goddess. Svelte.
+- [Shilo's Portfolio](https://github.com/Shilo/shilo) is an interactive showcase of open-source tools for game and software developers. Whisper i18n powers the localized pages at build time.
 
 Using it in your app? Open a pull request to add it here.
 
