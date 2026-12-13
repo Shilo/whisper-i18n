@@ -26,6 +26,24 @@ test('the editor and demo share one social card and the Whisper i18n icon', () =
         assert.equal(meta('og:image:type'), 'image/png');
         assert.ok(meta('og:image:alt'));
         assert.equal(meta('twitter:card'), 'summary_large_image');
-        assert.deepEqual(readFileSync(asset(app + '/public/favicon.svg')), readFileSync(asset('docs/brand/svg/symbol.svg')));
+        const icon = template.content.querySelector('link[rel="icon"][type="image/svg+xml"]').getAttribute('href');
+        assert.deepEqual(readFileSync(asset(app + '/public' + icon)), readFileSync(asset('editor/public/brand/favicon.svg')));
+    }
+});
+
+test('brand downloads resolve to public files and the ICO contains the three published PNGs', () => {
+    const guide = readFileSync(asset('docs/brand.md'), 'utf8');
+    const downloads = [...guide.matchAll(/\]\(https:\/\/shilo\.github\.io\/whisper-i18n\/([^)]+)\)/g)];
+    for (const [, path] of downloads) assert.ok(existsSync(asset('editor/public/' + path)), path);
+
+    const ico = readFileSync(asset('editor/public/brand/favicon.ico'));
+    assert.equal(ico.readUInt16LE(4), 3);
+    for (const [i, size] of [16, 32, 48].entries()) {
+        const entry = 6 + 16 * i;
+        const offset = ico.readUInt32LE(entry + 12);
+        const png = readFileSync(asset(`editor/public/brand/favicon-${size}.png`));
+        assert.equal(png.readUInt32BE(16), size);
+        assert.equal(png.readUInt32BE(20), size);
+        assert.deepEqual(ico.subarray(offset, offset + ico.readUInt32LE(entry + 8)), png);
     }
 });

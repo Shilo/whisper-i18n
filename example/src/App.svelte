@@ -4,7 +4,7 @@
         localeName, formatNumber, formatDate,
     } from 'whisper-i18n/svelte';
     import { greeting } from './greeting.js';
-    import logo from '../../docs/brand/svg/white/logo.svg';
+    import logo from '../../editor/public/brand/stacked.svg';
     import LanguageGates from './lib/LanguageGates.svelte';
     import DownloadBoard from './lib/DownloadBoard.svelte';
     import Sign from './lib/Sign.svelte';

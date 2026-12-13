@@ -1,4 +1,4 @@
-# <img src="../docs/brand/svg/symbol.svg" width="32" alt=""> Whisper i18n example
+# <img src="../editor/public/brand/icon.svg" width="32" alt=""> Whisper i18n example
 
 A single-page Svelte 5 + Vite app that shows what Whisper i18n does, and how little code it takes.
 Read `src/` as documentation: it is the recommended setup for a Svelte app, kept small on purpose.

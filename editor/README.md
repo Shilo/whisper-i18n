@@ -1,4 +1,4 @@
-# <img src="../docs/brand/svg/symbol.svg" width="32" alt=""> Whisper i18n editor
+# <img src="public/brand/icon.svg" width="32" alt=""> Whisper i18n editor
 
 Translate an app without touching JSON. A small, browser-only editor for the locale files of apps that use [Whisper i18n](../README.md), in any framework. Open a repository, fill in what is missing, and send the result back as a pull request or a commit. There is no server and no database: the page talks to the GitHub API directly from your browser.
 

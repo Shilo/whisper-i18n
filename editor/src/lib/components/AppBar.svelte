@@ -1,6 +1,5 @@
 <script>
 	import Icon from './Icon.svelte';
-	import logo from '../../../../docs/brand/svg/logo.svg';
 	import { t, getLocale, getLocales, setLocale, resetLocale, detectLocale, localeName } from 'whisper-i18n/svelte';
 	import { auth } from '../session.svelte.js';
 	import { hasChoice, split } from '../i18n.js';
@@ -36,9 +35,10 @@
 	<span class="mark">
 		<picture>
 			{#if address || demo}
-				<source media="(max-width: 47.99rem)" srcset={import.meta.env.BASE_URL + 'favicon.svg'} />
+				<source media="(max-width: 47.99rem)" srcset={import.meta.env.BASE_URL + 'brand/icon.svg'} />
 			{/if}
-			<img src={logo} alt="Whisper i18n" width="125" height="40" />
+			<source media="(prefers-color-scheme: dark)" srcset={import.meta.env.BASE_URL + 'brand/stacked.svg'} />
+			<img src={import.meta.env.BASE_URL + 'brand/stacked-light.svg'} alt="Whisper i18n" width="125" height="40" />
 		</picture>
 		<span class="sub">{t('app.mark')}</span>
 	</span>

@@ -1,4 +1,19 @@
-<h1><img src="https://raw.githubusercontent.com/Shilo/whisper-i18n/main/docs/brand/svg/logo.svg" width="288" alt="Whisper i18n"></h1>
+<p align="center">
+  <a href="https://shilo.github.io/whisper-i18n/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="editor/public/brand/stacked.svg">
+      <img src="editor/public/brand/stacked-light.svg" width="288" alt="Whisper i18n">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://shilo.github.io/whisper-i18n/demo/">Live demo</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#frameworks">Frameworks</a> ·
+  <a href="https://shilo.github.io/whisper-i18n/">Editor</a> ·
+  <a href="docs/brand.md">Brand assets</a>
+</p>
 
 Tiny runtime i18n for single-page apps, with any framework or none. Locales load on demand, the API is a handful of functions, and the core adds about **1.4 kB** to an app. React, Preact, Vue, Solid, Lit and Angular components follow it through an adapter of about 0.2 kB; Svelte has an entry of its own, about **2.2 kB** with the core, with detection, persistence and a dev overlay built in.
 
