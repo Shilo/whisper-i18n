@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.4
+
+- The npm README opens with the theme-aware Whisper i18n logo and links to the live demo, quick start, frameworks, editor and brand assets. No changes to the runtime, adapters or CLI.
+
 ## 3.0.3
 
 - The npm README, editor and demo now use the Whisper i18n speech-bubble logo. The editor and demo share one social preview image. No changes to the runtime, adapters or CLI.
