@@ -1021,11 +1021,11 @@ Choose something else when you need:
 
 ## Used by
 
-- [PixelDoll](https://github.com/Shilo/PixelDoll): dresses up 2D game characters with swappable, pixel-perfect equipment layers. Svelte, ten languages.
-- [Pixiful](https://github.com/Shilo/pixiful): a minimalist pixel-art editor that embeds in any web app as a web component. The core alone, with no framework.
-- [Pixilate](https://github.com/Shilo/pixilate) turns AI-generated and handmade images into pixel art at an exact size, right in the browser. Svelte, ten languages.
-- [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner): plan and share Backpack Tech builds for Run! Goddess. Svelte.
-- [Shilo's Portfolio](https://github.com/Shilo/shilo) is an interactive showcase of open-source tools for game and software developers. Whisper i18n powers the localized pages at build time.
+- [PixelDoll](https://github.com/Shilo/PixelDoll) - Dress up your 2D game characters with pixel-perfect paper dolling. Generate swappable, frame-aligned equipment layers with PixelLab AI and export them to any game engine. (Svelte, 10 languages)
+- [Pixiful](https://github.com/Shilo/pixiful) - Full of pixels, not tools. A high-performance, minimalistic pixel art editor for the browser. Draw and animate with just the controls you need. Embed it in any web app as a web component. (TypeScript, 10 languages)
+- [Pixilate](https://github.com/Shilo/pixilate) - Every pixel is a true pixel. Turn AI-generated or handmade images into real pixel art at the exact size you choose, with a clean palette and no generative AI needed. (Svelte, 10 languages)
+- [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan and share Backpack Tech builds for Run! Goddess. (Svelte, 4 languages)
+- [Shilo's Portfolio](https://github.com/Shilo/shilo) - An interactive showcase of Shilo’s career, technical skills, and open-source tools for game and software development. (JavaScript, 10 languages)
 
 Using it in your app? Open a pull request to add it here.
 
