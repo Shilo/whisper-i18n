@@ -278,7 +278,7 @@ There are no cards. Containers are ruled panels: a 1px strong rule, 2px corner a
 - **Search:** the same box with a form-ink search icon and a `/` key hint that hides on focus.
 
 ### Navigation
-- **App bar:** a paper band 3.25rem tall, closed by a strong rule. On the left is the wordmark ("whisper" in 700 entry ink with an "editor" caption). Next comes the address field: a 1px hair-ruled entry box in monospace showing repo, branch and folder, which opens settings. Account controls sit on the right. On phones the caption and folder hide.
+- **App bar** — A paper band 3.25rem tall, closed by a strong rule. On the left, the stacked Whisper i18n logo adapts to the page theme and sits beside a localized editor caption. The address field shows the repo, branch and folder and opens settings. Account controls sit on the right. On small screens the caption and folder hide, and the W speech bubble replaces the full logo when a document or demo is open.
 - **Toolbar:** a paper strip holding the search box, a segmented All / Missing control (selected segment filled with form ink), a "Next missing" jump and the language chips.
 - **Status bar:** a paper band matching the app bar's height. It holds the edit count with a blue tick, a "Saved" note, and keyboard hints on wide screens, ending in the send-path button.
 

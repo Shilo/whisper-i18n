@@ -4,6 +4,7 @@
         localeName, formatNumber, formatDate,
     } from 'whisper-i18n/svelte';
     import { greeting } from './greeting.js';
+    import logo from '../../docs/brand/svg/white/logo.svg';
     import LanguageGates from './lib/LanguageGates.svelte';
     import DownloadBoard from './lib/DownloadBoard.svelte';
     import Sign from './lib/Sign.svelte';
@@ -27,12 +28,12 @@
 </script>
 
 <header class="band">
-    <p class="wordmark"><Pictogram name="mark" /> Whisper i18n</p>
+    <img src={logo} alt="Whisper i18n" width="138" height="44" />
     <nav aria-label={t('nav.languages')}>
         <!-- setLocale() remembers the choice, because init() was given a persistKey. -->
         <LanguageGates onchoose={setLocale} />
     </nav>
-    <p class="size" dir="ltr">{t('nav.size', { size: formatNumber(2.1) })}</p>
+    <p class="size" dir="ltr">{t('nav.size', { size: formatNumber(2.2) })}</p>
 </header>
 
 <main>
@@ -146,19 +147,6 @@
         background: var(--band);
         color: var(--band-ink);
         --focus: var(--band-ink);
-    }
-    .wordmark {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin: 0;
-        font-size: 1.125rem;
-        font-weight: 700;
-        letter-spacing: -0.01em;
-    }
-    .wordmark :global(svg) {
-        font-size: 1.5rem;
-        color: var(--band-ink-2);
     }
     nav {
         margin-inline-start: auto;

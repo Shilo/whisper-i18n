@@ -1,4 +1,4 @@
-# Whisper i18n 🤫
+<h1><img src="https://raw.githubusercontent.com/Shilo/whisper-i18n/main/docs/brand/svg/logo.svg" width="288" alt="Whisper i18n"></h1>
 
 Tiny runtime i18n for single-page apps, with any framework or none. Locales load on demand, the API is a handful of functions, and the core adds about **1.4 kB** to an app. React, Preact, Vue, Solid, Lit and Angular components follow it through an adapter of about 0.2 kB; Svelte has an entry of its own, about **2.2 kB** with the core, with detection, persistence and a dev overlay built in.
 

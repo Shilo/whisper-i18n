@@ -1,5 +1,6 @@
 <script>
 	import Icon from './Icon.svelte';
+	import logo from '../../../../docs/brand/svg/logo.svg';
 	import { t, getLocale, getLocales, setLocale, resetLocale, detectLocale, localeName } from 'whisper-i18n/svelte';
 	import { auth } from '../session.svelte.js';
 	import { hasChoice, split } from '../i18n.js';
@@ -33,11 +34,13 @@
 
 <header class="bar" class:compact={!!address || demo}>
 	<span class="mark">
-		<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-			<rect x="1.5" y="1.5" width="21" height="21" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
-			<path d="M6 8h12M6 12h8M6 16h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-		</svg>
-		<span class="word">whisper</span><span class="sub">{t('app.mark')}</span>
+		<picture>
+			{#if address || demo}
+				<source media="(max-width: 47.99rem)" srcset={import.meta.env.BASE_URL + 'favicon.svg'} />
+			{/if}
+			<img src={logo} alt="Whisper i18n" width="125" height="40" />
+		</picture>
+		<span class="sub">{t('app.mark')}</span>
 	</span>
 
 	{#if address}
@@ -98,15 +101,10 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		color: var(--form-ink);
-		text-decoration: none;
 		flex: none;
 	}
-	.word {
-		font-weight: 700;
-		font-size: 1rem;
-		letter-spacing: -0.02em;
-		color: var(--ink);
+	.mark img {
+		display: block;
 	}
 	.sub {
 		font-size: var(--t-cap);
@@ -198,6 +196,10 @@
 		text-transform: uppercase;
 	}
 	@media (max-width: 47.99rem) {
+		.compact .mark img {
+			width: 32px;
+			height: 32px;
+		}
 		.sub,
 		.meta,
 		.login {
@@ -205,7 +207,6 @@
 		}
 	}
 	@media (max-width: 26rem) {
-		.compact .word,
 		.compact .pick-code {
 			display: none;
 		}

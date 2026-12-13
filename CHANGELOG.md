@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.3
+
+- The npm README, editor and demo now use the Whisper i18n speech-bubble logo. The editor and demo share one social preview image. No changes to the runtime, adapters or CLI.
+
 ## 3.0.2
 
 - **`check --usage` reads `.html` files.** Keys used only in Angular templates (`templateUrl`) were reported as unused, and a mistyped key there went unnoticed.

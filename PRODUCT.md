@@ -45,7 +45,7 @@ Whisper i18n is a pure-runtime i18n library for client-side SPAs in any framewor
 
 ## Brand Commitments
 
-- Name: **Whisper i18n** in prose, `whisper-i18n` as the npm package and in code; the editor is "the Whisper i18n editor" or "Whisper editor". (assumption: no logo exists beyond the favicon; none should be invented as a mark.)
+- Write **Whisper i18n** in prose and `whisper-i18n` in code. Use the [stacked logo or W speech bubble](docs/brand/README.md) for the editor and demo.
 - Voice: plain, quiet, precise. Short sentences, no hype, no exclamation marks, no emoji in the UI. (assumption, derived from the library's "quiet, small, unobtrusive" identity)
 - The editor should echo the library's character: small, fast, unobtrusive; brand lives in precise details rather than decoration.
 
