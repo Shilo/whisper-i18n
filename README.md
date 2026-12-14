@@ -1036,14 +1036,14 @@ Choose something else when you need:
 
 ## Used by
 
-- [GetContext](https://github.com/Shilo/GetContext) - Git client for AI-assisted development. Review changes across repos, convert review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
-  `JavaScript` · `10 languages`
 - [PixelDoll](https://github.com/Shilo/PixelDoll) - Dress up your 2D game characters with pixel-perfect paper dolling. Generate swappable, frame-aligned equipment layers with PixelLab AI and export them to any game engine.<br>
   `Svelte` · `10 languages`
 - [Pixiful](https://github.com/Shilo/pixiful) - Full of pixels, not tools. A high-performance, minimalistic pixel art editor for the browser. Draw and animate with just the controls you need. Embed it in any web app as a web component.<br>
   `TypeScript` · `10 languages`
 - [Pixilate](https://github.com/Shilo/pixilate) - Every pixel is a true pixel. Turn AI-generated or handmade images into real pixel art at the exact size you choose, with a clean palette and no generative AI needed.<br>
   `Svelte` · `10 languages`
+- [GetContext](https://github.com/Shilo/GetContext) - Git client for AI-assisted development. Review changes across repos, convert review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
+  `JavaScript` · `10 languages`
 - [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan and share Backpack Tech builds for Run! Goddess.<br>
   `Svelte` · `4 languages`
 - [Shilo's Portfolio](https://github.com/Shilo/shilo) - An interactive showcase of Shilo’s career, technical skills, and open-source tools for game and software development.<br>
