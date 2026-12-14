@@ -42,7 +42,7 @@ All commands are run from the app's root, with `whisper-i18n` installed. If a co
    npx whisper-i18n apply translations.json
    ```
 
-   `apply` merges the keys, keeps every other translation, carries the translation of a renamed key over, removes keys that left the source, rewrites each file in source order, and tidies the locales that are not in the file. A key the source does not have stops it before anything is written. Its report lists per locale what is `still missing`, still `outdated`, and any `placeholder mismatch` in what you gave it: fix those and apply again. Delete the temporary file, and run the project's formatter on the locale files if it has one.
+   `apply` merges the keys, keeps every other translation, carries the translation of a renamed key over, removes keys that left the source, rewrites each file in source order (a file whose content did not change is left as it is), and tidies the locales that are not in the file. A key the source does not have stops it before anything is written. Its report lists per locale what is `still missing`, still `outdated`, and any `placeholder mismatch` in what you gave it: fix those and apply again. Delete the temporary file, and run the project's formatter on the locale files if it has one: a file that `apply` wrote comes out in its own layout.
 
 4. **Verify.** `npx whisper-i18n check` must exit 0 (use the project's own check script if it has one).
 
