@@ -1036,6 +1036,8 @@ Choose something else when you need:
 
 ## Used by
 
+- [GetContext](https://github.com/Shilo/GetContext) - Git client for AI-assisted development. Review changes across repos, convert review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
+  `JavaScript` · `10 languages`
 - [PixelDoll](https://github.com/Shilo/PixelDoll) - Dress up your 2D game characters with pixel-perfect paper dolling. Generate swappable, frame-aligned equipment layers with PixelLab AI and export them to any game engine.<br>
   `Svelte` · `10 languages`
 - [Pixiful](https://github.com/Shilo/pixiful) - Full of pixels, not tools. A high-performance, minimalistic pixel art editor for the browser. Draw and animate with just the controls you need. Embed it in any web app as a web component.<br>
