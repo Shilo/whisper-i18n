@@ -2,7 +2,9 @@
 import { useLayoutEffect, useMemo, useState } from 'preact/hooks';
 
 // A number per instance that changes with its locale and its dictionaries: what a render compares.
+// One count for every instance, so a component given another instance never sees the number it had.
 const versions = new WeakMap();
+let count = 0;
 
 /**
  * const { t, locale } = useWhisper(whisper);
@@ -14,8 +16,8 @@ const versions = new WeakMap();
 export function useWhisper(whisper) {
     // Counted from the first use on, for as long as the instance lives.
     if (!versions.has(whisper)) {
-        versions.set(whisper, 0);
-        whisper.subscribe(() => { versions.set(whisper, versions.get(whisper) + 1); });
+        versions.set(whisper, ++count);
+        whisper.subscribe(() => { versions.set(whisper, ++count); });
     }
     const version = versions.get(whisper);
     const seen = useState(version)[1];

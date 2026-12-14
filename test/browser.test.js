@@ -243,3 +243,40 @@ describe('browser()', () => {
         });
     });
 });
+
+describe('browser() choice, as the Svelte entry has it', () => {
+    test('a stored choice is no choice until it is shown', async () => {
+        await withGlobals({ navigator: languages('en'), localStorage: storage({ key: 'xx' }), document: page() }, async () => {
+            const whisper = app();
+            whisper.registerLoader('xx', async () => { throw new Error('gone'); });
+            const language = browser(whisper, { persistKey: 'key' });
+            const seen = [];
+            whisper.subscribe(() => seen.push(language.getChoice()));
+            await captureConsole('error', () => language.init());
+            assert.equal(whisper.getLocale(), 'en');
+            assert.deepEqual([...new Set(seen)], [undefined], 'the app never saw "xx" as the choice');
+        });
+    });
+
+    test('choosing the language shown while its file is missing stores nothing and leaves it loadable', async () => {
+        await withGlobals({ navigator: languages('en'), localStorage: storage(), document: page() }, async () => {
+            const whisper = createWhisper();
+            let online = false;
+            whisper.registerLoader(async () => { if (!online) throw new Error('offline'); return { hello: 'Hello' }; });
+            const language = browser(whisper, { persistKey: 'key' });
+            await captureConsole('error', () => language.init({ detect: false }));
+            assert.equal(whisper.getLocale(), 'en');
+
+            let result;
+            await captureConsole('error', async () => { result = await language.setLocale('en'); });
+            assert.equal(result, false);
+            assert.equal(language.getChoice(), undefined);
+            assert.deepEqual(localStorage.data, {});
+
+            online = true;
+            assert.equal(await language.setLocale('en'), true, 'not taken as loaded by an empty dictionary');
+            assert.equal(whisper.t('hello'), 'Hello');
+            assert.equal(language.getChoice(), 'en');
+        });
+    });
+});

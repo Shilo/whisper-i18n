@@ -1,6 +1,6 @@
 # Whisper i18n
 
-> Give your app more languages, not more weight. A tiny JavaScript i18n library for single-page apps, with any framework or none. The package, `whisper-i18n`, is a framework-free core (1.4 kB gzipped, no imports) that every app uses: `createWhisper()` makes an instance. `whisper-i18n/react`, `/preact`, `/vue`, `/solid`, `/lit` and `/angular` are one function or class each (about 0.2 kB) that make components follow an instance; `whisper-i18n/browser` adds detection, the remembered choice and `<html lang>`. `whisper-i18n/svelte` is the Svelte 5 entry: one built-in instance with that browser behaviour and a dev overlay (2.2 kB with the core), for components with or without runes. Locale files load on demand. No dependencies, no extra build plugin. Client-side only: no server-side rendering.
+> Give your app more languages, not more weight. A tiny JavaScript i18n library for single-page apps, with any framework or none. The package, `whisper-i18n`, is a framework-free core (1.4 kB gzipped, no imports) that every app uses: `createWhisper()` makes an instance. `whisper-i18n/react`, `/preact`, `/vue`, `/solid`, `/lit` and `/angular` are one function or class each (about 0.2 kB) that make components follow an instance; `whisper-i18n/browser` adds detection, the remembered choice and `<html lang>`. `whisper-i18n/svelte` is the Svelte 5 entry: one built-in instance with that browser behaviour and a dev overlay (2.3 kB with the core), for components with or without runes. Locale files load on demand. No dependencies, no extra build plugin. Client-side only: no server-side rendering.
 
 Install with `npm install whisper-i18n`; it installs no framework. Use the entry of the app's own framework and never another one. In a Svelte app import from `whisper-i18n/svelte`; only `intl` and the types come from the package root, which has no `t` or `init` of its own, only `createWhisper()` and plain functions.
 
@@ -83,7 +83,7 @@ mount(App, { target: document.getElementById('app') });
 
 - First check whether the component is a legacy one, meaning it uses `export let`, `$:`, `$$props` or `$$restProps`, or runes are switched off for it (`<svelte:options runes={false} />`, or `runes: false` in the compiler options). If not, call the functions: `t('key')`, `getLocale()`, `formatNumber(n)`. In a legacy component Svelte only follows stores, so put `$` in front: `$t('key')`, `$locale`, `$formatNumber(n)`, `$formatPercent(x)`, `$formatDate(d)`; a plain `t()` there is not followed reliably. The `$` forms also work in every other component. Only `t`, `locale` and the formatters have a `$` form; a helper of your own stays a plain call, so hand it `$t` or `$locale`. In `.js`/`.ts` files call the plain functions. Match whichever kind the component already is; do not convert it.
 - `t`, `getLocale` and the formatters are reactive: callers inside markup, `$derived` or `$effect`, also through a helper in a plain `.js`/`.ts` module, re-run when the locale or a dictionary changes.
-- The functions are the instance's, bound to the entry's own: `init` also takes `persistKey`, `detect` and `devOverlay`; `setLocale` remembers the choice; `resetLocale()` and `detectLocale()` are added.
+- The functions are the instance's, bound to the entry's own: `init` also takes `persistKey`, `detect`, `locales` and `devOverlay`; `setLocale` remembers the choice; `resetLocale()`, `detectLocale()` and `getChoice()` (the user's choice, `undefined` while following the browser) are added, as `browser()` has them.
 - With no loaders registered, a locale is fetched from `{base}locales/{id}.json`.
 
 ## Exports
@@ -92,17 +92,19 @@ mount(App, { target: document.getElementById('app') });
 
 `whisper-i18n/browser`: `browser`. `whisper-i18n/react`, `whisper-i18n/preact`, `whisper-i18n/vue`, `whisper-i18n/solid`, `whisper-i18n/angular`: `useWhisper`. `whisper-i18n/lit`: `WhisperController`.
 
-`whisper-i18n/svelte`: `init`, `registerLoader`, `addDictionary`, `loadLocale`, `setLocale`, `resetLocale`, `getLocale`, `getLocales`, `detectLocale`, `localeName`, `t`, `locale`, `formatNumber`, `formatPercent`, `formatDate`. Types: every type of the core, and its own `WhisperOptions`.
+`whisper-i18n/svelte`: `init`, `registerLoader`, `addDictionary`, `loadLocale`, `setLocale`, `resetLocale`, `getLocale`, `getLocales`, `detectLocale`, `getChoice`, `has`, `localeName`, `t`, `locale`, `formatNumber`, `formatPercent`, `formatDate`. Types: every type of the core, and its own `WhisperOptions`.
 
 ## Locale tools
 
-`npx whisper-i18n check` reports missing and extra keys and placeholder mismatches in every locale, and exits 1 on errors. With `--usage src` it also scans the code as text (`.js`, `.ts`, `.jsx`, `.tsx`, `.mjs`, `.svelte`, `.vue`, `.html`) and reports unused keys and undefined ones (a literal key in `t(` or `$t(`, also as a method such as `whisper.t(`, that has no message; these also exit 1). `diff --since <ref>` lists changed source strings. `apply <locale> <file>` merges translations and rewrites the locale in source order. `sync` drops stale keys. `keys` prints every source key with its text. Add `--json` for machine-readable output, and `--dir <folder> --source <id>` when the locales are not found.
+Edit the source locale (`en.json`) only; the tools write the other locale files. After changing it: `npx whisper-i18n todo --json` lists, for the locales that need the same keys together, the `missing` keys and the `outdated` ones (translated from an older source text) with their source text; `todo nl` does it for a new language. Write the translations for every locale to one file, `{ "fr": { "nav.home": "Accueil" }, "de": { … } }` (dotted keys are fine), and run `npx whisper-i18n apply <file>`: it merges them, keeps the other translations, carries the translation of a renamed key over, drops removed keys, creates new locale files and rewrites each in source order. `apply <locale> <file>` writes one locale. `sync` does the tidying without translations. `keep <key>` marks a reworded source whose translations still fit as up to date. `apply` and `sync` keep `whisper-i18n.lock` in the locale folder, the fingerprints of the source text behind this: never edit it, commit it.
+
+`npx whisper-i18n check` reports missing, outdated and extra keys and placeholder mismatches in every locale, and exits 1 on errors; with `--draft`, missing, outdated and extra keys do not fail it (an app whose text is still changing, translated before a release). With `--usage src` it also scans the code as text (`.js`, `.ts`, `.jsx`, `.tsx`, `.mjs`, `.svelte`, `.vue`, `.html`) and reports unused keys and undefined ones (a literal key in `t(` or `$t(`, also as a method such as `whisper.t(`, that has no message; these also exit 1). `diff --since <ref>` lists source strings changed since a commit. `keys` prints every source key with its text. Add `--json` for machine-readable output, and `--dir <folder> --source <id>` when the locales are not found. Config: `package.json` `"whisper-i18n": { "locales": "src/locales", "source": "en", "usage": "src" }`; `locales` may list several folders (also `{ "dir", "source", "usage" }`), and every command then covers each, with `apply` and `keep` sending each key to the folder whose source has it.
 
 When translating or auditing locale files, follow the skills instead of editing whole JSON files by hand:
 
-- [whisper-setup](skills/whisper-setup/SKILL.md): add the library to an app, extract hard-coded text
-- [whisper-translate](skills/whisper-translate/SKILL.md): translate new and changed strings, add a language
-- [whisper-audit](skills/whisper-audit/SKILL.md): find missing, unused and broken translations
+- [whisper-setup](skills/whisper-setup/SKILL.md): add the library to an app with its languages, extract hard-coded text
+- [whisper-translate](skills/whisper-translate/SKILL.md): translate new and reworded strings, add a language; [languages.md](skills/whisper-translate/languages.md) has the conventions of each language
+- [whisper-audit](skills/whisper-audit/SKILL.md): find missing, outdated, unused and broken translations
 
 ## Docs
 

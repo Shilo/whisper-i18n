@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+Keeping many languages in step with the source is now two commands, and adding the library to an app with its languages is one prompt. The Svelte entry and `browser()` now offer the same API and behave the same around the user's choice.
+
+- **Svelte: `getChoice()`**, as `browser()` has it: the language the user chose, or `undefined` while the app follows the browser, for a picker with an "Automatic" entry. Reactive, and `$getChoice()` in a legacy component.
+- **Svelte: `has(key)`**, the core's check for a key that comes from data, reactive, and `$has(key)` in a legacy component.
+- **Svelte: `init({ locales })`** names what can be detected with one loader for every locale or the fetch by convention, as `browser(whisper, { locales })` does. Without it such an app could not start in the browser's language.
+- **A choice is remembered only once its own switch succeeded.** Choosing the language already shown while its file could not be loaded no longer stores it, and in `browser()` no longer leaves an empty dictionary that later passed for the loaded file. The app is told of such a choice once the switch resolves `true`.
+- **A stored choice is the choice once it is shown.** `browser()`'s `getChoice()` no longer returns a stored language that is still loading or could not be loaded; the Svelte entry's behaves the same.
+- **`matchLocale` takes any iterable** of locales, as its type says: an iterator was used up by the first preferred language.
+- **Preact: a component given another instance** follows it even when that instance changed between the render and the effect.
+- **`whisper-i18n todo`** lists what needs a translator, with the source text: keys that are missing, and keys that are outdated because their source text changed after they were translated. Locales that need the same keys are listed together, so a change of the source is one list for every language. `todo nl` lists a new language.
+- **`apply` takes every locale in one file.** `whisper-i18n apply work.json` with `{ "fr": { … }, "de": { … } }` writes them all, creates the files of new languages, tidies the locales that are not in the file, and refuses the whole file before writing if any part of it is wrong. `apply <locale> <file>` is unchanged. Both now report a translation that lost or invented a placeholder.
+- **Reworded source strings are tracked.** `apply` and `sync` keep `whisper-i18n.lock` in the locale folder: a fingerprint of the source text each key was translated from. `check` reports a key whose source changed since as `outdated`, in every locale that has not translated it again, and exits 1 for it. Commit the file. A project gets it on its first `apply` or `sync`; until then nothing is reported as outdated. `diff --since` is no longer needed to find them.
+- **A renamed key keeps its translations.** When a key leaves the source and another appears with the same text, `apply` and `sync` carry each locale's translation over instead of dropping it, so moving a group of keys costs no translation. Where several keys share a text, an old and a new one are paired only when they kept their name or their group, or are the last two left; otherwise the key is listed as missing.
+- **`whisper-i18n keep <key>`** marks a reworded source whose translations still fit, such as a corrected typo, as up to date in every locale; `keep <group>` does it for everything under a group.
+- **`check --draft`**, for an app whose text is still changing: missing, outdated and extra keys are reported and do not fail, so translations can catch up before a release. A key in the code that no file has, a broken placeholder and an ignored glossary term still fail. A locale that is only behind is marked `…`, not `✖`.
+- **Several catalogs in one project.** `"locales"` in `package.json` may list folders, each a path or `{ "dir", "source", "usage" }`. Every command then covers them all, `apply` and `keep` send each key to the folder whose source has it, and a key the code uses is undefined only if no folder has it. `"usage"` in the config is the folder `check` scans without `--usage`.
+- **A failed `check` says what to run next**, and prints one line per locale that is in step.
+- **Agent skills.** `whisper-setup` covers the whole job, from install to the last language, and wires the project for upkeep: the config and check script in `package.json`, a short `TRANSLATING.md`, and a paragraph in the project's agent instructions. `whisper-translate` is the new loop (`todo`, one file, `apply`), says what needs no translator, and ships `languages.md`: form of address, plural forms and punctuation for 22 languages, so an app's `TRANSLATING.md` holds only what is its own. The README has the one prompt that starts it.
+- The reports of `apply` and `sync` name `removed` keys (they were "stale removed") and add `renamed`, `outdated` and `placeholders`; `check` prints an `outdated` count per locale.
+
 ## 3.0.4
 
 - The npm README opens with the theme-aware Whisper i18n logo and links to the live demo, quick start, frameworks, editor and brand assets. No changes to the runtime, adapters or CLI.

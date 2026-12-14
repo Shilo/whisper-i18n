@@ -11,6 +11,11 @@ export interface WhisperOptions extends Omit<CoreOptions, 'initial'> {
     persistKey?: string;
     /** Start in the browser's language when one of your locales matches it. Default `true`. */
     detect?: boolean;
+    /**
+     * The locales the app has, for detection. Needed only when they cannot be listed otherwise: with one
+     * loader for every locale, or the fetch by convention, `getLocales()` knows only what has been loaded.
+     */
+    locales?: Iterable<string> & object;
     /** Missing-key panel in Vite dev mode. Default `true`; never part of a production build. */
     devOverlay?: boolean;
 }
@@ -58,6 +63,12 @@ export function getLocales(): string[];
 /** The known locale that best matches the browser's languages, or `''`. */
 export function detectLocale(): string;
 
+/**
+ * The locale the user chose, now or on an earlier visit, or `undefined` while the app follows the browser:
+ * what a picker with an "Automatic" entry marks as selected. Reactive. In a legacy component, `$getChoice()`.
+ */
+export const getChoice: (() => string | undefined) & Subscribable<() => string | undefined>;
+
 interface Subscribable<T> {
     subscribe(run: (value: T) => void): () => void;
 }
@@ -71,6 +82,12 @@ interface Subscribable<T> {
  * Svelte only follows stores, so write `{$t('key', vars)}`: `t` is also a store of itself.
  */
 export const t: Translate & Subscribable<Translate>;
+
+/**
+ * Whether `t(key)` has a message to give, in the active locale or the fallback: for a key that comes from
+ * data. Reports nothing as missing and fetches nothing. Reactive. In a legacy component, `$has(key)`.
+ */
+export const has: ((key: string) => boolean) & Subscribable<(key: string) => boolean>;
 
 /**
  * The active locale as a store, for legacy components (`export let`, `$:`): `{$locale}`,
