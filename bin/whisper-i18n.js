@@ -427,10 +427,15 @@ function rewrite(project, batch) {
             }
         }
         const out = rebuild(sourceJson, '', key => values.get(key));
-        // Keep the line endings the file already has (or the source's, for a new file).
         const targetFile = join(project.dir, id + '.json');
-        const eol = (existsSync(targetFile) ? readFileSync(targetFile, 'utf8') : sourceText).includes('\r\n') ? '\r\n' : '\n';
-        writeFileSync(targetFile, (JSON.stringify(out, null, indent) + '\n').replaceAll('\n', eol));
+        const before = existsSync(targetFile) ? readFileSync(targetFile, 'utf8') : undefined;
+        // A file that already holds this content, in this order, is left as it is, so a formatter's
+        // layout survives a sync that changed nothing.
+        if (before === undefined || !sameJson(before, out)) {
+            // Keep the line endings the file already has (or the source's, for a new file).
+            const eol = (before ?? sourceText).includes('\r\n') ? '\r\n' : '\n';
+            writeFileSync(targetFile, (JSON.stringify(out, null, indent) + '\n').replaceAll('\n', eol));
+        }
         written.set(id, { has: new Set(values.keys()), fresh, moved });
         results[id] = result;
     }
@@ -702,6 +707,14 @@ function resolver(source) {
         const form = key.slice(dot + 1);
         if (dot > 0 && group && typeof group === 'object' && isPlural(group) && Object.hasOwn(group, form) && group[form] != null) return [key.slice(0, dot)];
     };
+}
+
+function sameJson(text, value) {
+    try {
+        return JSON.stringify(JSON.parse(text.replace(/^\uFEFF/, ''))) === JSON.stringify(value);
+    } catch {
+        return false;
+    }
 }
 
 function* walk(dir) {

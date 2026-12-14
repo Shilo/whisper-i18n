@@ -803,3 +803,25 @@ describe('several catalogs in package.json', () => {
         assert.deepEqual(p.json('check')['site/locales'].locales.fr.outdated, []);
     });
 });
+
+describe('formatting', () => {
+    test('a locale file whose content did not change is left as it is, byte for byte', t => {
+        const fr = '{\n\t"nav": { "home": "Accueil" },\n\t"tags": ["un", "deux"]\n}\n';
+        const p = project({
+            'locales/en.json': { nav: { home: 'Home', about: 'About' }, tags: ['one', 'two'] },
+            'locales/de.json': { nav: { home: 'Start', about: 'Über' }, tags: ['eins', 'zwei'] },
+        }, t);
+        writeFileSync(join(p.cwd, 'locales/fr.json'), fr);
+        const de = '{"tags":["eins","zwei"],"nav":{"home":"Start","about":"Über"}}\n';
+        writeFileSync(join(p.cwd, 'locales/de.json'), de);
+        p.run('sync');
+        assert.equal(p.read('locales/fr.json'), fr, 'still missing "about", but nothing to write');
+        assert.notEqual(p.read('locales/de.json'), de, 'keys out of the source order are put in order');
+        const ordered = p.read('locales/de.json');
+        p.run('sync');
+        assert.equal(p.read('locales/de.json'), ordered);
+        writeFileSync(join(p.cwd, 'work.json'), JSON.stringify({ fr: { 'nav.about': 'À propos' } }));
+        p.run('apply', 'work.json');
+        assert.equal(JSON.parse(p.read('locales/fr.json')).nav.about, 'À propos', 'a change is written');
+    });
+});
