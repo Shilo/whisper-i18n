@@ -140,3 +140,24 @@ test('whisper-i18n/react works in a Preact app that stands preact/compat in for 
     assert.equal(target.innerHTML, '<p lang="fr">Bonjour</p>');
     await unmount();
 });
+
+test('a component given another instance follows it, also when it changes before the effect', async () => {
+    const host = await app();
+    const editor = await app();
+    let current = host;
+    const Text = () => h('p', null, useWhisper(current).t('hello'));
+    // Changes the instance being shown while the tree renders, before any effect ran.
+    const Hasty = () => { if (current === editor) editor.addDictionary('en', { hello: 'Hello, editor' }); return null; };
+    let rerender;
+    function Page() {
+        rerender = useReducer(n => n + 1, 0)[1];
+        return h('div', null, h(Text), h(Hasty));
+    }
+    const { target, unmount } = await render(h(Page));
+    await act(() => host.addDictionary('en', { hello: 'Hello, host' }));
+    assert.equal(target.textContent, 'Hello, host');
+    current = editor;
+    await act(() => rerender());
+    assert.equal(target.textContent, 'Hello, editor');
+    await unmount();
+});

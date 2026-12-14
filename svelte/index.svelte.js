@@ -19,7 +19,8 @@ let stamp = 0;
 
 let options = {};
 let shown = '';
-let chosen;
+// `choice` is the user's choice, once it is shown; `chosen` one on its way, from setLocale or from storage.
+let choice, chosen;
 let conventional = true;
 
 // Vite replaces import.meta.env.* at build time; elsewhere the lookup throws and '/' stays.
@@ -53,6 +54,9 @@ whisper.subscribe(() => {
 export async function init(opts = {}) {
     options = opts;
     forget();
+    choice = undefined;
+    // A stored choice counts once it is shown. One that cannot be is no choice on this visit, and stays
+    // stored for the next. Only setLocale and start change the locale here, and both set `chosen` anew.
     await start(persisted('getItem'));
 
     // Dev overlay: a separate chunk, requested only by the Vite dev server.
@@ -84,13 +88,17 @@ export function registerLoader(locale, loader) {
 
 /** Resolves true once `locale` is active, false if it could not be loaded, undefined if a newer call won. */
 export function setLocale(locale) {
+    const shown = locale === whisper.getLocale();
     const done = whisper.setLocale(chosen = locale);
-    store(); // a choice that is already the active locale
+    // The language already shown changes no locale, so markup and stores are told of the choice here, once
+    // its dictionary is sure to be there: adding nothing to it then calls the subscribers.
+    if (shown) done.then(ok => ok && store() && addDictionary(locale, {}));
     return done;
 }
 
 export function resetLocale() {
     persisted('removeItem');
+    choice = undefined;
     return start();
 }
 
@@ -103,8 +111,16 @@ export function getLocale() {
 
 /** Best match for the browser's preferred languages among known locales, or ''. */
 export function detectLocale() {
-    return typeof navigator === 'undefined' ? '' : matchLocale([...navigator.languages || [], navigator.language || ''], getLocales());
+    return typeof navigator === 'undefined' ? '' : matchLocale([...navigator.languages || [], navigator.language || ''], options.locales || getLocales());
 }
+
+/**
+ * The locale the user chose, now or on an earlier visit, or undefined while the app follows the browser:
+ * what a picker with an "Automatic" entry marks as selected. Reactive, and a store of itself.
+ */
+export const getChoice = /* @__PURE__ */ storeOf(function getChoice() {
+    return version < 0 ? '' : choice;
+});
 
 // --- Translation ---
 
@@ -119,6 +135,11 @@ export const t = /* @__PURE__ */ storeOf(function t(key, vars) {
 
 /** The active locale as a store, for legacy components: `$locale`, `bind:value={$locale}`. */
 export const locale = /* @__PURE__ */ storeOf({ set: setLocale }, () => whisper.getLocale());
+
+/** Whether `t(key)` has a message to give, in the active locale or the fallback. Reactive, and a store of itself. */
+export const has = /* @__PURE__ */ storeOf(function has(key) {
+    return version >= 0 && whisper.has(key);
+});
 
 // --- Formatting (Intl, bound to the active locale) ---
 // Like `t`, each formatter is also a store of itself: `{$formatNumber(n)}` in a legacy component.
@@ -153,7 +174,7 @@ function storeOf(value, read = () => value) {
 // Choose as the core does, from what the browser knows: stored choice → browser language → initial → fallback.
 // Nothing chosen here is persisted; only explicit setLocale() calls are.
 function start(stored) {
-    chosen = undefined; // a choice still on its way is given up
+    chosen = stored; // a choice still on its way is given up; a stored one counts once it is shown
     const config = { ...options, initial: [stored, options.detect !== false && detectLocale(), options.initial] };
     try {
         if (import.meta.env.DEV) {
@@ -176,9 +197,12 @@ function forget() {
 // Only an explicit choice is stored, and only once it is the active locale: at once when its dictionary
 // is in memory, and otherwise when the download lands, before anything that follows the change runs.
 function store() {
-    if (chosen === whisper.getLocale()) {
+    if (chosen && chosen === whisper.getLocale()) {
         persisted('setItem', chosen);
+        const changed = choice !== chosen;
+        choice = chosen;
         chosen = undefined;
+        return changed;
     }
 }
 

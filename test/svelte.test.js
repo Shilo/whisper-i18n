@@ -1324,3 +1324,80 @@ describe('dev overlay', () => {
         assert.equal(w.t('a'), 'a');
     });
 });
+
+describe('the choice, has() and locales, as browser() and the core have them', () => {
+    async function app() {
+        const w = await load();
+        w.addDictionary('en', { hello: 'Hello' });
+        w.addDictionary('fr', { hello: 'Bonjour', only: 'Seulement' });
+        w.registerLoader('ja', async () => ({ hello: 'こんにちは' }));
+        return w;
+    }
+
+    test('getChoice follows the choice in effects and as a store, also for the language already shown', async () => {
+        const w = await app();
+        await withGlobals({ navigator: browser('ja-JP'), localStorage: storage() }, async () => {
+            await w.init({ persistKey: 'key' });
+            const effect = observe(() => w.getChoice());
+            const store = [];
+            const stop = w.getChoice.subscribe(read => store.push(read()));
+            assert.equal(w.getLocale(), 'ja');
+
+            await w.setLocale('ja'); // detected, and now chosen
+            effect.flush();
+            assert.equal(localStorage.data.key, 'ja');
+            await w.setLocale('fr');
+            effect.flush();
+            await w.resetLocale();
+            effect.flush();
+            assert.deepEqual(effect.seen, [undefined, 'ja', 'fr', undefined]);
+            assert.equal(store[0], undefined);
+            assert.ok(store.includes('ja') && store.includes('fr'));
+            assert.equal(store.at(-1), undefined);
+            stop();
+            effect.stop();
+        });
+    });
+
+    test('a stored choice counts once it is shown', async () => {
+        const w = await app();
+        await withGlobals({ navigator: browser('ja-JP'), localStorage: storage({ key: 'fr' }) }, async () => {
+            await w.init({ persistKey: 'key' });
+            assert.equal(w.getChoice(), 'fr');
+        });
+        const v = await app();
+        await withGlobals({ navigator: browser('ja-JP'), localStorage: storage({ key: 'xx' }) }, async () => {
+            await v.init({ persistKey: 'key' });
+            assert.equal(v.getLocale(), 'ja');
+            assert.equal(v.getChoice(), undefined);
+            assert.equal(localStorage.data.key, 'xx', 'kept for a visit that can show it');
+        });
+    });
+
+    test('has() follows the locale, in effects and as a store', async () => {
+        const w = await app();
+        await w.init({ detect: false, warn: false });
+        const effect = observe(() => w.has('only'));
+        const store = [];
+        const stop = w.has.subscribe(check => store.push(check('only')));
+        await w.setLocale('fr');
+        effect.flush();
+        assert.deepEqual(effect.seen, [false, true]);
+        assert.deepEqual([store[0], store.at(-1)], [false, true]);
+        stop();
+        effect.stop();
+    });
+
+    test('locales names what can be detected with one loader for every locale', async () => {
+        await withGlobals({ navigator: browser('fr-FR') }, async () => {
+            const w = await load();
+            w.registerLoader(async id => ({ hello: id }));
+            await w.init({ locales: ['en', 'fr'], warn: false });
+            assert.equal(w.getLocale(), 'fr');
+            const v = await load();
+            v.registerLoader(async id => ({ hello: id }));
+            await v.init({ warn: false });
+            assert.equal(v.getLocale(), 'en', 'without it nothing is known to detect');
+        });
+    });
+});

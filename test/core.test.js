@@ -498,6 +498,11 @@ describe('formatting needs no instance', () => {
 });
 
 describe('locale ids', () => {
+    test('matchLocale reads the locales once for each language, so an iterator will do', () => {
+        assert.equal(matchLocale(['ja', 'en'], ['en', 'fr'].values()), 'en');
+        assert.equal(matchLocale(['ja', 'fr'], new Set(['en', 'fr']).keys()), 'fr');
+    });
+
     test('matchLocale picks the best id for a list of preferred languages', () => {
         const locales = ['en', 'fr', 'pt-BR', 'zh-Hans', 'zh-Hant'];
         assert.equal(matchLocale(['fr-CA', 'en'], locales), 'fr');

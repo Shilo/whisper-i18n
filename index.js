@@ -242,6 +242,7 @@ export function localeName(id, displayLocale = id, inSentence) {
  * matchLocale(navigator.languages, whisper.getLocales())
  */
 export function matchLocale(languages, locales) {
+    locales = [...locales]; // read once for each language: an iterator would be used up by the first
     for (const tag of languages) {
         const want = expand(tag);
         let best, rank = 0;

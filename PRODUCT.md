@@ -23,7 +23,7 @@ Success means: a translator can find and fill missing strings in minutes without
 
 ## Positioning
 
-Whisper i18n is a pure-runtime i18n library for client-side SPAs in any framework: a framework-free core of about 1.4 kB gzipped, adapters of about 0.2 kB for React, Preact, Vue, Solid, Lit and Angular, a browser helper, and a Svelte 5 entry with detection, persistence and a dev overlay built in (about 2.2 kB with the core): simplicity-first, performance-first, lazy-loaded, low network traffic. The name means quiet, small, unobtrusive. Competing i18n stacks (and their editors, such as inlang's Fink, which inspired this one) are robust but heavy. The editor carries the same promise: no backend, no database, no account beyond GitHub, a small bundle, and a single job done well.
+Whisper i18n is a pure-runtime i18n library for client-side SPAs in any framework: a framework-free core of about 1.4 kB gzipped, adapters of about 0.2 kB for React, Preact, Vue, Solid, Lit and Angular, a browser helper, and a Svelte 5 entry with detection, persistence and a dev overlay built in (about 2.3 kB with the core): simplicity-first, performance-first, lazy-loaded, low network traffic. The name means quiet, small, unobtrusive. Competing i18n stacks (and their editors, such as inlang's Fink, which inspired this one) are robust but heavy. The editor carries the same promise: no backend, no database, no account beyond GitHub, a small bundle, and a single job done well.
 
 ## Operating Context
 

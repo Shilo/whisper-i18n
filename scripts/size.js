@@ -13,11 +13,11 @@ const packages = { solid: 'solid-js', angular: '@angular/core' };
 // `typical` is what a typical app imports; everything else is tree-shaken away.
 const entries = [
     ['core', 'typical', 1410, `export { createWhisper } from 'whisper-i18n';`],
-    ['core', 'everything', 1920, `export * from 'whisper-i18n';`],
-    ['svelte', 'typical', 2200, `export { init, t, getLocale, setLocale, registerLoader } from 'whisper-i18n/svelte';`],
-    ['svelte', 'everything', 2530, `export * from 'whisper-i18n/svelte';`],
+    ['core', 'everything', 1925, `export * from 'whisper-i18n';`],
+    ['svelte', 'typical', 2260, `export { init, t, getLocale, setLocale, registerLoader } from 'whisper-i18n/svelte';`],
+    ['svelte', 'everything', 2620, `export * from 'whisper-i18n/svelte';`],
     // With matchLocale and localeDir, which it uses and an app may not have imported otherwise.
-    ['browser', 'helper', 780, `export * from 'whisper-i18n/browser';`],
+    ['browser', 'helper', 795, `export * from 'whisper-i18n/browser';`],
     // What an adapter adds to the core, which the app imports as well to create its instance.
     ['react', 'adapter only', 240, `export * from 'whisper-i18n/react';`],
     ['vue', 'adapter only', 240, `export * from 'whisper-i18n/vue';`],
