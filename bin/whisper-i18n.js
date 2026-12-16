@@ -287,12 +287,13 @@ function apply(project, flags, args) {
 
 // The translations given to apply, by locale: `apply fr [file]` is one locale, `apply [file]` is
 // several, { "<locale>": { … } }. Two arguments are always a locale and its file, so a mistyped
-// locale is not read as a file name.
-function translations(project, args) {
+// locale is not read as a file name. Across catalogs, each catalog checks its own source locale once
+// the keys are routed (own = false), so one catalog's source is no reason to refuse another's keys.
+function translations(project, args, own = true) {
     const one = args[0] && (args.length > 1 || (LOCALE_ID.test(args[0]) && !existsSync(resolve(project.cwd, args[0])))) ? args[0] : undefined;
     const file = one ? args[1] : args[0];
     const name = file || 'stdin';
-    if (one) target(project, one);
+    if (one && own) target(project, one);
     let input;
     try {
         input = dictionary(JSON.parse((file ? readFileSync(resolve(project.cwd, file), 'utf8') : readFileSync(0, 'utf8')).replace(/^\uFEFF/, '')), name);
@@ -305,7 +306,7 @@ function translations(project, args) {
         if (!LOCALE_ID.test(id)) {
             throw new UsageError(`${name}: "${id}" is not a locale id. Without a locale, apply takes { "<locale>": { "<key>": "..." } };\nfor one locale, run: whisper-i18n apply <locale> ${file || ''}`.trimEnd());
         }
-        batch.set(target(project, id), flatten(dictionary(values, `${name}: "${id}"`)));
+        batch.set(own ? target(project, id) : id, flatten(dictionary(values, `${name}: "${id}"`)));
     }
     return { one, batch };
 }
@@ -330,7 +331,7 @@ function route(projects, keys, what) {
 const label = project => relative(project.cwd, project.dir).replaceAll('\\', '/') || '.';
 
 function applyAcross(projects, flags, args) {
-    const { one, batch } = translations(projects[0], args);
+    const { one, batch } = translations(projects[0], args, false);
     const owners = route(projects, new Set([...batch.values()].flatMap(values => [...values.keys()])), (source, key) => source.has(key));
     const plans = [];
     for (const project of projects) {
@@ -415,6 +416,9 @@ function rewrite(project, batch, dry) {
         const existing = localeEntries(project, id);
         plans.push({ id, incoming, existing, terms: glossary(project, id), moved: renamed(source, existing, lock, id) });
     }
+    // The locales left as they are are read now too, for the lock: one that is not valid JSON stops the
+    // command before anything is written.
+    const others = new Map(targets(project).filter(id => !batch.has(id)).map(id => [id, { has: new Set(localeEntries(project, id).keys()), fresh: new Set(), moved: new Map() }]));
     if (dry) return;
 
     const results = {};
@@ -459,7 +463,6 @@ function rewrite(project, batch, dry) {
     // The lock is read again just before it is written, so it reflects the files as written. Two commands
     // that write the same folder at once are not guarded against: run them one after another.
     const now = readLock(project);
-    const others = new Map(targets(project).filter(id => !written.has(id)).map(id => [id, { has: new Set(localeEntries(project, id).keys()), fresh: new Set(), moved: new Map() }]));
     const locales = new Map([...written, ...others]);
     for (const [key, value] of source) {
         const fingerprint = hash(value), recorded = now.source.get(key);
@@ -538,7 +541,8 @@ function writeLock(project, lock, source) {
     const out = { source: Object.fromEntries([...keys.filter(key => lock.source.has(key)), ...left].map(key => [key, lock.source.get(key)])) };
     if (outdated.length) out.outdated = Object.fromEntries(outdated);
     const content = JSON.stringify(out, null, 2) + '\n';
-    if (existsSync(file) && readFileSync(file, 'utf8') === content) return;
+    // Compared without line endings: a checkout that turned them into CRLF holds the same lock.
+    if (existsSync(file) && readFileSync(file, 'utf8').replaceAll('\r\n', '\n') === content) return;
     // Written beside the file and moved into place, so a reader never sees half of it.
     const temporary = `${file}.${process.pid}.tmp`;
     writeFileSync(temporary, content);

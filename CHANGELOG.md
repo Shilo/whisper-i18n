@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `apply` checks every locale file of the folder before writing any, so a locale that is not valid JSON no longer leaves the one being applied written and the lock behind.
+- `apply` across catalogs accepts keys in a locale that is the source of another catalog than theirs.
+- The lock is no longer rewritten on every run in a checkout that turned its line endings into CRLF.
+- The README and the translate skill say that a translation updated by hand after its source was reworded stays outdated until `keep`.
+
 ## 3.1.0
 
 Keeping many languages in step with the source is now two commands, and adding the library to an app with its languages is one prompt. The Svelte entry and `browser()` now offer the same API and behave the same around the user's choice.

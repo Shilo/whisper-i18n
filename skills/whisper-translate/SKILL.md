@@ -81,7 +81,7 @@ For a pull request, a branch, or your own work before you report it:
 3. Read every changed value next to its source, `TRANSLATING.md` and the glossary: meaning, the role in the interface (a button or a noun), terms, form of address, every plural form.
 4. Report what is wrong and why, per key; do not rewrite the translation yourself unless asked.
 
-A human translator can work in the browser with the companion editor: send `https://shilo.github.io/whisper-i18n/?repo=owner/name&path=src/locales&lang=fr` (add `&branch=…` for another branch). It returns a pull request to review as above. A translation corrected by hand is kept by every later `apply` and `sync`.
+A human translator can work in the browser with the companion editor: send `https://shilo.github.io/whisper-i18n/?repo=owner/name&path=src/locales&lang=fr` (add `&branch=…` for another branch). It returns a pull request to review as above. A translation corrected by hand is kept by every later `apply` and `sync`; one updated by hand after its source was reworded stays outdated until `keep <key>`.
 
 ## Translation rules
 

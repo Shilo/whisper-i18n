@@ -961,7 +961,7 @@ The source locale, usually `en.json`, is the only file you edit. The tools write
 
 What needs no translator is done without one. A key that was renamed or moved, with its text unchanged, keeps its translations, so regrouping keys costs nothing. A removed key is dropped by `sync`. A reworded source whose translations are still right, such as a corrected typo, is settled with `keep <key>`.
 
-The tools know this from `whisper-i18n.lock`, which `apply` and `sync` keep in the locale folder: a fingerprint of the source text each key was translated from. Commit it. It is never read by the app, and a translation corrected by hand or through the [editor](#editor) is left as it is.
+The tools know this from `whisper-i18n.lock`, which `apply` and `sync` keep in the locale folder: a fingerprint of the source text each key was translated from. Commit it. It is never read by the app, and a translation corrected by hand or through the [editor](#editor) is left as it is. One updated by hand after its source was reworded is still reported outdated until `npx whisper-i18n keep <key>` marks it current.
 
 `check` exits with an error when a locale is out of step with the source, or when `--usage` finds code using a key that does not exist, so it works as a CI gate. An app whose text is still changing every day can let translations fall behind and catch up before a release: `check --draft` reports missing, outdated and extra keys without failing, and still fails on a key the code uses that no file has and on a broken placeholder. A missing key shows the fallback language meanwhile, and the lock keeps the list however often a string is reworded.
 

@@ -877,6 +877,39 @@ describe('review fixes', () => {
         p.run('apply', 'tr');
         assert.equal(JSON.parse(p.read('locales/fr.json')).a, 'B');
     });
+
+    test('apply writes nothing when a locale it does not change is not valid JSON', t => {
+        const p = project({ 'locales/en.json': { a: 'A' }, 'locales/de.json': { a: 'Ä' }, 'locales/fr.json': { a: 'À' } }, t);
+        p.run('sync');
+        writeFileSync(join(p.cwd, 'locales/fr.json'), '{ "a": ');
+        writeFileSync(join(p.cwd, 'de.json'), JSON.stringify({ a: 'Aa' }));
+        assert.throws(() => p.run('apply', 'de', 'de.json'), /fr\.json/);
+        assert.deepEqual(JSON.parse(p.read('locales/de.json')), { a: 'Ä' });
+    });
+
+    test('apply across catalogs takes keys in one catalog\'s source locale for another catalog', t => {
+        const p = project({
+            'package.json': { 'whisper-i18n': { locales: ['app', { dir: 'site', source: 'fr' }] } },
+            'app/en.json': { a: 'A' },
+            'app/de.json': { a: 'Ä' },
+            'site/fr.json': { bye: 'Au revoir' },
+            'site/en.json': { bye: 'Goodbye' },
+        }, t);
+        writeFileSync(join(p.cwd, 'work.json'), JSON.stringify({ en: { bye: 'Bye' } }));
+        p.run('apply', 'work.json');
+        assert.deepEqual(JSON.parse(p.read('site/en.json')), { bye: 'Bye' });
+        assert.deepEqual(JSON.parse(p.read('app/en.json')), { a: 'A' });
+    });
+
+    test('a lock checked out with CRLF line endings is not rewritten when nothing changed', t => {
+        const p = project({ 'locales/en.json': { a: 'A' }, 'locales/fr.json': { a: 'B' } }, t);
+        p.run('sync');
+        const file = join(p.cwd, 'locales/whisper-i18n.lock');
+        const crlf = readFileSync(file, 'utf8').replaceAll('\n', '\r\n');
+        writeFileSync(file, crlf);
+        p.run('sync');
+        assert.equal(readFileSync(file, 'utf8'), crlf);
+    });
 });
 
 test('catalogs scanned with the same code count each other\'s keys as defined', t => {
