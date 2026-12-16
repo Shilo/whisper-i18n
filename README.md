@@ -1079,11 +1079,11 @@ Choose something else when you need:
 
 1. [Shilo's Portfolio](https://github.com/Shilo/shilo) - An interactive showcase of Shilo’s career, technical skills, and open-source tools for game and software development.<br>
    `10 languages` · `JavaScript` · `Web`
-2. [PixelDoll](https://github.com/Shilo/PixelDoll) - Dress up your 2D game characters with pixel-perfect paper dolling. A 2D character and equipment editor that generates swappable, frame-aligned gear layers with PixelLab AI and exports them to any game engine.<br>
+2. [PixelDoll](https://github.com/Shilo/PixelDoll) - Dress up your 2D game characters with pixel-perfect paper dolling. Generate swappable, frame-aligned equipment layers with PixelLab AI and export them to any game engine.<br>
    `10 languages` · `Svelte` · `Web` · `Windows` · `macOS` · `Linux`
 3. [Pixiful](https://github.com/Shilo/pixiful) - Full of pixels, not tools. A high-performance, minimalistic pixel art editor for the browser: draw and animate with just the controls you need, or embed it in any web app as a web component.<br>
    `10 languages` · `TypeScript` · `Web`
-4. [Pixilate](https://github.com/Shilo/pixilate) - Every pixel is a true pixel. A free web app that turns AI-generated or handmade images into real pixel art at the exact size you choose, with a clean palette and no generative AI needed.<br>
+4. [Pixilate](https://github.com/Shilo/pixilate) - Every pixel is a true pixel. Turn AI-generated or handmade images into real pixel art at the exact size you choose, with a clean palette and no generative AI needed.<br>
    `10 languages` · `Svelte` · `Web`
 5. [GetContext](https://github.com/Shilo/GetContext) - Know what your AI agents changed. A desktop Git client for AI-assisted development: review changes across repos, turn review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
    `10 languages` · `JavaScript` · `Windows` · `macOS` · `Linux`
