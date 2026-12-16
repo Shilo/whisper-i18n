@@ -9,7 +9,7 @@
 
 **Give your app more languages, not more weight.** A tiny JavaScript i18n library for single-page apps: a 1.4 kB gzipped core loads each language on demand and handles plurals, with optional Intl formatting and adapters for React, Vue, Angular, Svelte, Preact, Solid and Lit.
 
-[Live demo](https://shilo.github.io/whisper-i18n/demo/) · [Quick start](#quick-start) · [Frameworks](#frameworks) · [Editor](https://shilo.github.io/whisper-i18n/) · [Brand assets](docs/brand.md)
+[Live demo](https://shilo.github.io/whisper-i18n/demo/) · [npm](https://www.npmjs.com/package/whisper-i18n) · [Quick start](#quick-start) · [Frameworks](#frameworks) · [Editor](https://shilo.github.io/whisper-i18n/) · [Brand assets](docs/brand.md)
 
 Use it with any framework or none: the API is a handful of functions. React, Preact, Vue, Solid, Lit and Angular components follow the core through an adapter of about 0.2 kB; Svelte has an entry of its own, about **2.3 kB** with the core, with detection, persistence and a dev overlay built in.
 
