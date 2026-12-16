@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.1
 
 - `apply` checks every locale file of the folder before writing any, so a locale that is not valid JSON no longer leaves the one being applied written and the lock behind.
 - `apply` across catalogs accepts keys in a locale that is the source of another catalog than theirs.
