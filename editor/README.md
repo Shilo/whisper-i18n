@@ -95,6 +95,8 @@ The editor uses the [device flow](https://docs.github.com/en/apps/oauth-apps/bui
 
 ### 2. Deploy the CORS proxy (Cloudflare Worker)
 
+The hosted editor runs [`relay/worker.js`](relay/worker.js), which also refuses requests from other origins and has logging turned off in [`relay/wrangler.toml`](relay/wrangler.toml). For your own deployment, use this shorter version or copy that folder and change the name and origins.
+
 Create a Worker (dashboard: **Workers & Pages → Create → Hello World**, then **Edit code**), paste this, and deploy:
 
 ```js

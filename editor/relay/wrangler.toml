@@ -1,0 +1,10 @@
+# Deploy from this folder: npx wrangler@4 deploy
+name = "whisper-i18n-editor"
+main = "worker.js"
+compatibility_date = "2026-03-01"
+workers_dev = true
+preview_urls = false
+
+# Logging stays off: sign-in codes and tokens pass through this Worker.
+[observability]
+enabled = false
