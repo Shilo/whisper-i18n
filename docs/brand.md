@@ -4,7 +4,7 @@ Use these files to link to Whisper i18n, feature it in a project, or write about
 
 ## Logos
 
-Both logos have transparent backgrounds. The previews follow your theme. Choose the `-light` file for a light background and the plain filename for a dark one.
+All logos have transparent backgrounds. The previews follow your theme. Choose the `-light` file for a light background and the plain filename for a dark one.
 
 | Preview | Best for | Download |
 | --- | --- | --- |
@@ -60,9 +60,9 @@ For a square link, save `icon.svg` in the same folder.
 ## Usage guidelines
 
 - Write **Whisper i18n** with a capital W and a space. Use `whisper-i18n` for the npm package and imports.
-- Leave at least the width of the dot over the i in Whisper around the logo. For the icon, leave one outline thickness.
+- Leave at least the width of the dot over the i in Whisper clear around the logo. For the icon, leave one outline thickness.
 - Keep the proportions and colors intact. Don't stretch, rotate, recolor or add effects to the artwork.
-- Use a plain background with enough contrast to read the small i18n lettering. Use the icon if the name would be too small.
+- Use a plain background with enough contrast. Use the icon if the name would be too small.
 - Don't use the artwork as your own mark or suggest that Whisper i18n endorses or sponsors your project.
 
 Whisper i18n uses the [MIT license](../LICENSE). For questions about the artwork, [open an issue](https://github.com/Shilo/whisper-i18n/issues/new).
