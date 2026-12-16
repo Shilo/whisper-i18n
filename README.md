@@ -1053,4 +1053,4 @@ Using it in your app? Open a pull request to add it here.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) · [Terms & privacy](https://github.com/Shilo/Shilo/blob/main/TERMS.md)
