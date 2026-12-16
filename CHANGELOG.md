@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.0
 
 Keeping many languages in step with the source is now two commands, and adding the library to an app with its languages is one prompt. The Svelte entry and `browser()` now offer the same API and behave the same around the user's choice.
 
