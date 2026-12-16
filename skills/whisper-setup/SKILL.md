@@ -250,7 +250,7 @@ From here on the source locale is the only file anyone edits by hand; the tools 
    | File | Language | Notes |   <- a row per locale; Notes stays empty unless this app departs from languages.md
    ```
 
-4. **Add a paragraph to the project's agent instructions** (`AGENTS.md` or `CLAUDE.md`, whichever the project has; if it has neither, ask before creating one), so a later session that changes a text knows where to look. Keep it this short: the skill holds the steps.
+4. **Add a paragraph to the project's agent instructions** (wherever the project keeps them: `AGENTS.md`, `CLAUDE.md` or both; a file that only points to another, such as a `CLAUDE.md` holding `@AGENTS.md`, stays as it is; with neither, ask before creating one), so a later session that changes a text knows where to look. Keep it this short: the skill holds the steps.
 
    ```md
    ## Localization
