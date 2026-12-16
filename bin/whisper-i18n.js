@@ -89,9 +89,10 @@ export function main(argv, cwd = process.cwd()) {
     if (command === 'keep') return keepAcross(projects, flags, args);
     const sources = projects.map(project => flatten(readLocale(project.sourceFile)));
     const results = projects.map((project, i) => {
-        // A key the code uses is undefined only when no catalog has it.
-        project.elsewhere = sources.filter((_, j) => j !== i);
-        return [relative(cwd, project.dir).replaceAll('\\', '/') || '.', run(project, flags, args)];
+        // A key the code uses is undefined only when no catalog scanned with the same code has it, as with a
+        // part of a language loaded later. A catalog of other code, such as a website's, has its own keys.
+        project.elsewhere = sources.filter((_, j) => j !== i && project.usage && projects[j].usage === project.usage);
+        return [label(project), run(project, flags, args)];
     });
     const code = Math.max(...results.map(([, result]) => result.code));
     if (flags.json) return { code, out: JSON.stringify(Object.fromEntries(results.map(([dir, result]) => [dir, JSON.parse(result.out)])), null, 2) };
@@ -244,8 +245,11 @@ function todo(project, flags, ids) {
         for (const [key, value] of source) {
             // A glossary term is written by apply and sync, and a renamed key keeps its translation.
             if (terms.has(key) && !same(terms.get(key), entries.get(key))) tidy++;
-            else if (terms.has(key) || moved.has(key)) continue;
-            else if (!entries.has(key)) missing[key] = value;
+            else if (terms.has(key)) continue;
+            // A renamed key keeps its translation, and its outdated state with it.
+            else if (moved.has(key)) {
+                if (lock.outdated.get(id)?.has(moved.get(key))) outdated[key] = value;
+            } else if (!entries.has(key)) missing[key] = value;
             else if (isOutdated(lock, id, key, value, terms)) outdated[key] = value;
         }
         if (!Object.keys(missing).length && !Object.keys(outdated).length) continue;
@@ -285,7 +289,7 @@ function apply(project, flags, args) {
 // several, { "<locale>": { … } }. Two arguments are always a locale and its file, so a mistyped
 // locale is not read as a file name.
 function translations(project, args) {
-    const one = args[0] && (args.length > 1 || LOCALE_ID.test(args[0])) ? args[0] : undefined;
+    const one = args[0] && (args.length > 1 || (LOCALE_ID.test(args[0]) && !existsSync(resolve(project.cwd, args[0])))) ? args[0] : undefined;
     const file = one ? args[1] : args[0];
     const name = file || 'stdin';
     if (one) target(project, one);
@@ -306,43 +310,53 @@ function translations(project, args) {
     return { one, batch };
 }
 
-// Each key goes to the one catalog whose source has it; a key in two of them needs --dir.
+// Each key goes to the catalogs whose source has it. One in several of them goes to all, when they give
+// it the same text, as todo lists it under each; with different texts, --dir chooses.
 function route(projects, keys, what) {
     const sources = projects.map(project => flatten(readLocale(project.sourceFile)));
-    const owner = new Map();
+    const owners = new Map();
     for (const key of keys) {
         const found = projects.filter((_, i) => what(sources[i], key));
-        const dirs = found.map(project => relative(project.cwd, project.dir).replaceAll('\\', '/'));
         if (!found.length) throw new UsageError(`Not in the source locale of any catalog, so nothing was written: ${key}`);
-        if (found.length > 1) throw new UsageError(`"${key}" is in more than one catalog (${dirs.join(', ')}): pass --dir to choose.`);
-        owner.set(key, found[0]);
+        const texts = new Set(found.map(project => JSON.stringify(sources[projects.indexOf(project)].get(key) ?? null)));
+        if (texts.size > 1) {
+            throw new UsageError(`"${key}" has a different source text in ${found.map(label).join(', ')}: pass --dir to choose.`);
+        }
+        owners.set(key, found);
     }
-    return owner;
+    return owners;
 }
+
+const label = project => relative(project.cwd, project.dir).replaceAll('\\', '/') || '.';
 
 function applyAcross(projects, flags, args) {
     const { one, batch } = translations(projects[0], args);
-    const owner = route(projects, new Set([...batch.values()].flatMap(values => [...values.keys()])), (source, key) => source.has(key));
-    const results = {};
+    const owners = route(projects, new Set([...batch.values()].flatMap(values => [...values.keys()])), (source, key) => source.has(key));
+    const plans = [];
     for (const project of projects) {
         const mine = new Map();
         for (const [id, values] of batch) {
-            const part = new Map([...values].filter(([key]) => owner.get(key) === project));
-            if (part.size) mine.set(id, part);
+            const part = new Map([...values].filter(([key]) => owners.get(key).includes(project)));
+            // A catalog whose source is this locale is never written as a translation.
+            if (part.size) mine.set(target(project, id), part);
         }
         if (!one) for (const id of targets(project)) if (!mine.has(id)) mine.set(id, new Map());
-        if (mine.size) results[relative(project.cwd, project.dir).replaceAll('\\', '/')] = rewrite(project, mine);
+        if (mine.size) plans.push([project, mine]);
     }
+    // Every catalog is checked before any is written, so a mistake in one leaves all as they were.
+    for (const [project, mine] of plans) rewrite(project, mine, true);
+    const results = {};
+    for (const [project, mine] of plans) results[label(project)] = rewrite(project, mine);
     if (flags.json) return { code: 0, out: JSON.stringify(results, null, 2) };
     return { code: 0, out: Object.entries(results).map(([dir, result]) => `[${dir}]\n${summary({}, result).out}`).join('\n\n') };
 }
 
 function keepAcross(projects, flags, keys) {
     if (!keys.length) return keep(projects[0], flags, keys);
-    const owner = route(projects, keys, (source, name) => [...source.keys()].some(key => key === name || key.startsWith(name + '.')));
+    const owners = route(projects, keys, (source, name) => [...source.keys()].some(key => key === name || key.startsWith(name + '.')));
     const kept = [];
     for (const project of projects) {
-        const mine = keys.filter(key => owner.get(key) === project);
+        const mine = keys.filter(key => owners.get(key).includes(project));
         if (mine.length) kept.push(...JSON.parse(keep(project, { json: true }, mine).out).kept);
     }
     if (flags.json) return { code: 0, out: JSON.stringify({ kept }, null, 2) };
@@ -385,7 +399,8 @@ function keys(project, flags) {
 // existing translation, the translation of the key this one was renamed from. A key with none
 // of them is left out, so it stays visibly missing instead of silently shipping source text.
 // Everything is read and checked before the first file is written.
-function rewrite(project, batch) {
+// With `dry`, everything is checked and nothing is written.
+function rewrite(project, batch, dry) {
     const sourceText = readFileSync(project.sourceFile, 'utf8');
     const sourceJson = readLocale(project.sourceFile);
     const source = flatten(sourceJson);
@@ -400,6 +415,7 @@ function rewrite(project, batch) {
         const existing = localeEntries(project, id);
         plans.push({ id, incoming, existing, terms: glossary(project, id), moved: renamed(source, existing, lock, id) });
     }
+    if (dry) return;
 
     const results = {};
     const written = new Map();
@@ -440,7 +456,8 @@ function rewrite(project, batch) {
         results[id] = result;
     }
 
-    // The lock is read again here, as late as possible: another apply may have run meanwhile.
+    // The lock is read again just before it is written, so it reflects the files as written. Two commands
+    // that write the same folder at once are not guarded against: run them one after another.
     const now = readLock(project);
     const others = new Map(targets(project).filter(id => !written.has(id)).map(id => [id, { has: new Set(localeEntries(project, id).keys()), fresh: new Set(), moved: new Map() }]));
     const locales = new Map([...written, ...others]);
@@ -488,7 +505,19 @@ function target(project, id) {
 // { source: { key: fingerprint }, outdated: { locale: [keys] } }. `source` is the text the locales
 // were translated from; `outdated` names the locales that missed the last change of a key.
 function readLock(project) {
-    const lock = readJson(join(project.dir, LOCK), {});
+    let lock;
+    try {
+        lock = readJson(join(project.dir, LOCK), {});
+        if (!lock || typeof lock !== 'object' || Array.isArray(lock)) throw new Error();
+    } catch {
+        // Most likely a merge conflict: each line is one key, so the lines of both sides can be kept.
+        throw new UsageError(
+            `${relative(project.cwd, join(project.dir, LOCK))} is not valid JSON, perhaps after a merge conflict.\n` +
+            'Keep the lines of both sides (for a key on both, either one), then run "whisper-i18n check": a key whose ' +
+            'source text was reworded on either side is reported as outdated. Do not delete the file: that marks every ' +
+            'translation as up to date.',
+        );
+    }
     return {
         source: new Map(Object.entries(lock.source || {})),
         outdated: new Map(Object.entries(lock.outdated || {}).map(([id, keys]) => [id, new Set(keys)])),
@@ -498,18 +527,22 @@ function readLock(project) {
 function writeLock(project, lock, source) {
     const file = join(project.dir, LOCK);
     const keys = [...source.keys()];
-    const outdated = [...lock.outdated].map(([id, set]) => [id, keys.filter(key => set.has(key))]).filter(([, list]) => list.length).sort(([a], [b]) => a < b ? -1 : 1);
     // A key that left the source is remembered while a locale still holds it: that locale's next
-    // apply or sync may find it was renamed.
-    const held = new Set(targets(project).flatMap(id => [...localeEntries(project, id).keys()]));
+    // apply or sync may find it was renamed, and carry its translation over, outdated or not.
+    const holds = new Map(targets(project).map(id => [id, new Set(localeEntries(project, id).keys())]));
+    const held = new Set([...holds.values()].flatMap(set => [...set]));
     const left = [...lock.source.keys()].filter(key => !source.has(key) && held.has(key)).sort();
+    const outdated = [...lock.outdated]
+        .map(([id, set]) => [id, [...keys, ...left].filter(key => set.has(key) && (source.has(key) || holds.get(id)?.has(key)))])
+        .filter(([, list]) => list.length).sort(([a], [b]) => a < b ? -1 : 1);
     const out = { source: Object.fromEntries([...keys.filter(key => lock.source.has(key)), ...left].map(key => [key, lock.source.get(key)])) };
     if (outdated.length) out.outdated = Object.fromEntries(outdated);
     const content = JSON.stringify(out, null, 2) + '\n';
     if (existsSync(file) && readFileSync(file, 'utf8') === content) return;
     // Written beside the file and moved into place, so a reader never sees half of it.
-    writeFileSync(file + '.tmp', content);
-    renameSync(file + '.tmp', file);
+    const temporary = `${file}.${process.pid}.tmp`;
+    writeFileSync(temporary, content);
+    renameSync(temporary, file);
 }
 
 function outdatedOf(lock, id) {

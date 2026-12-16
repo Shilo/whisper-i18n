@@ -54,12 +54,13 @@ export function browser(whisper, { persistKey, locales, root } = {}) {
             });
         },
         setLocale(locale) {
-            const shown = locale === whisper.getLocale();
             const done = whisper.setLocale(wanted = locale);
+            // The language already shown is kept at once. It changes no locale, so the app is told of the choice
+            // once the switch succeeded, when its dictionary is sure to be there: adding nothing to it then calls
+            // the subscribers, and never stands in for a file that could not be loaded.
+            const kept = keep();
             done.then(ok => {
-                // The language already shown changes no locale, so the app is told of the choice here, once its
-                // dictionary is sure to be there: adding nothing to it then calls the subscribers.
-                if (ok && shown && keep()) whisper.addDictionary(locale, {});
+                if (kept && ok) whisper.addDictionary(locale, {});
                 // One that failed or was overtaken is given up, so a later change of the instance's own is not taken for it.
                 if (wanted === locale) wanted = undefined;
             });
