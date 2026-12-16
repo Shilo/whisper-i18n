@@ -29,7 +29,7 @@
 	},
 	"signIn": {
 		"headline": "Übersetze eine App, ohne JSON anzufassen.",
-		"intro": "Öffne die Sprachdateien eines beliebigen GitHub-Repositorys, das {library} verwendet, ergänze, was fehlt, und schicke es als Pull Request zurück. Alles läuft in diesem Tab; es gibt keinen Server.",
+		"intro": "Öffne die Sprachdateien eines beliebigen GitHub-Repositorys, das {library} verwendet, ergänze, was fehlt, und schicke es als Pull Request zurück. Der Editor läuft in deinem Browser.",
 		"example": "Beispiel: eine Zeile pro Schlüssel, ein Feld pro Sprache",
 		"yourEdit": "deine Änderung",
 		"stillMissing": "fehlt noch",
@@ -55,7 +55,9 @@
 		"tokenRejected": "GitHub hat dieses Token nicht akzeptiert. Prüfe, ob es vollständig kopiert wurde und nicht abgelaufen ist.",
 		"lookingTitle": "Nur mal schauen?",
 		"lookingHint": "Probiere den Editor mit Beispieldateien aus. Nichts wird irgendwohin gesendet.",
-		"privacy": "Dein Token wird nur an api.github.com gesendet. Es bleibt in diesem Tab (Session Storage) und wird beim Schließen des Tabs vergessen, außer du bleibst auf diesem Gerät angemeldet."
+		"privacy": "Ein eingefügtes Token wird nur an api.github.com gesendet. Dein Token bleibt in diesem Tab (Session Storage) und wird beim Schließen des Tabs vergessen, außer du bleibst auf diesem Gerät angemeldet.",
+		"relay": "„{button}“ leitet die Anmeldecodes und das daraus entstehende Token über ein kleines Relay, das der Entwickler bei Cloudflare betreibt, nur um die Anmeldung abzuschließen.",
+		"terms": "Nutzungsbedingungen & Datenschutz"
 	},
 	"invite": {
 		"kicker": "Übersetzung",

@@ -1,6 +1,6 @@
 # <img src="public/brand/icon.svg" width="32" alt=""> Whisper i18n editor
 
-Translate an app without touching JSON. A small, browser-only editor for the locale files of apps that use [Whisper i18n](../README.md), in any framework. Open a repository, fill in what is missing, and send the result back as a pull request or a commit. There is no server and no database: the page talks to the GitHub API directly from your browser.
+Translate an app without touching JSON. A small, browser-only editor for the locale files of apps that use [Whisper i18n](../README.md), in any framework. Open a repository, fill in what is missing, and send the result back as a pull request or a commit. The editor runs in your browser and talks to the GitHub API directly; only **Continue with GitHub** passes through a small sign-in relay (see [Tokens](#tokens)).
 
 It is for the people who would rather not edit JSON or run git: the app's users, a team's translators, volunteers. They need a GitHub account, and nothing else: no setup, no clone, and no write access, because a fork is made for them. Developers who are happy in their own editor (or with an AI agent and the [locale tools](../README.md#locale-tools-and-agent-skills)) do not need it.
 
@@ -77,7 +77,9 @@ A [fine-grained token](https://github.com/settings/personal-access-tokens/new) i
 
 If the editor says a repository was not found, check the owner/name and the branch, and that the signed-in account (or the token's repository list) can see that repository: GitHub answers "not found" for private repositories it will not show you.
 
-**Where the token lives.** The token is sent only to `api.github.com`. By default it is kept in `sessionStorage` for the open tab: it survives a reload and is forgotten when the tab closes. **Keep me signed in for 30 days** keeps it in `localStorage` instead, so a new tab or visit needs no new sign-in; after 30 days the editor drops it, as a website's "remember me" would. GitHub does not expire an OAuth token by itself: revoke it under Settings → Applications to end it there, and leave the box unticked on a shared computer. The page ships a Content-Security-Policy that allows scripts only from the editor itself and network requests only to GitHub (and the sign-in proxy, when configured). The honest trade-off: any script running in the page could read a token in either storage, as with every browser-only GitHub client; the CSP, the absence of third-party scripts and fonts, and a short-lived or fine-grained token are what limit that risk. Sign out to clear it immediately.
+**Where the token goes.** A token you paste is sent only to `api.github.com`. **Continue with GitHub** passes the sign-in codes and the resulting token through a small relay that the developer runs on Cloudflare, only to complete sign-in, because GitHub's sign-in endpoints cannot be called from a web page; after that the editor sends the token only to `api.github.com`.
+
+**Where the token lives.** By default it is kept in `sessionStorage` for the open tab: it survives a reload and is forgotten when the tab closes. **Keep me signed in for 30 days** keeps it in `localStorage` instead, so a new tab or visit needs no new sign-in; after 30 days the editor drops it, as a website's "remember me" would. GitHub does not expire an OAuth token by itself: revoke it under Settings → Applications to end it there, and leave the box unticked on a shared computer. The page ships a Content-Security-Policy that allows scripts only from the editor itself and network requests only to GitHub (and the sign-in proxy, when configured). The honest trade-off: any script running in the page could read a token in either storage, as with every browser-only GitHub client; the CSP, the absence of third-party scripts and fonts, and a short-lived or fine-grained token are what limit that risk. Sign out to clear it immediately.
 
 ## Sign in with GitHub (OAuth device flow)
 
@@ -97,7 +99,8 @@ Create a Worker (dashboard: **Workers & Pages → Create → Hello World**, then
 
 ```js
 // Forwards the two OAuth device-flow endpoints to github.com and adds CORS headers.
-// It stores nothing and handles no secrets; requests carry only the public client ID.
+// Requests carry the public client ID and the sign-in codes, and the last response carries the
+// user's access token: never log or store either one.
 const ALLOWED_PATHS = new Set(['/login/device/code', '/login/oauth/access_token']);
 // The origins that host the editor: the deployed site, plus the local dev server (npm run dev)
 // and the local preview of a build (npm run preview) if you use them.

@@ -17,7 +17,7 @@ web
 
 ## Product Purpose
 
-The Whisper i18n editor is a 100% client-side companion to the Whisper i18n library (npm package `whisper-i18n`). A user signs in with GitHub (OAuth device flow through a small CORS proxy, or a personal access token), points the editor at a repository, branch and locales folder, edits the locale JSON files in a grid with one column per language, and submits the result as a pull request or a direct commit.
+The Whisper i18n editor is a browser-based companion to the Whisper i18n library (npm package `whisper-i18n`). A user signs in with GitHub (OAuth device flow through a small CORS proxy that relays the sign-in codes and the resulting token, or a personal access token), points the editor at a repository, branch and locales folder, edits the locale JSON files in a grid with one column per language, and submits the result as a pull request or a direct commit.
 
 Success means: a translator can find and fill missing strings in minutes without touching JSON, and the owner receives a clean, minimal, reviewable diff that round-trips the original file structure.
 

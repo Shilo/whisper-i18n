@@ -29,7 +29,7 @@
 	},
 	"signIn": {
 		"headline": "Translate an app without touching JSON.",
-		"intro": "Open the locale files of any GitHub repository that uses {library}, fill in what is missing, and send it back as a pull request. Everything runs in this tab; there is no server.",
+		"intro": "Open the locale files of any GitHub repository that uses {library}, fill in what is missing, and send it back as a pull request. The editor runs in your browser.",
 		"example": "Example: one row per key, one box per language",
 		"yourEdit": "your edit",
 		"stillMissing": "still missing",
@@ -55,7 +55,9 @@
 		"tokenRejected": "GitHub did not accept that token. Check it was copied in full and has not expired.",
 		"lookingTitle": "Just looking?",
 		"lookingHint": "Try the editor on sample files. Nothing is sent anywhere.",
-		"privacy": "Your token is sent only to api.github.com. It stays in this tab (session storage) and is forgotten when the tab closes, unless you choose to stay signed in on this device."
+		"privacy": "A token you paste is sent only to api.github.com. Your token stays in this tab (session storage) and is forgotten when the tab closes, unless you choose to stay signed in on this device.",
+		"relay": "“{button}” passes the sign-in codes and the resulting token through a small relay the developer runs on Cloudflare, only to complete sign-in.",
+		"terms": "Terms & privacy"
 	},
 	"invite": {
 		"kicker": "Translation",

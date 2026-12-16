@@ -29,7 +29,7 @@
 	},
 	"signIn": {
 		"headline": "Traduza um app sem mexer em JSON.",
-		"intro": "Abra os arquivos de idioma de qualquer repositório do GitHub que use {library}, preencha o que falta e envie de volta como pull request. Tudo roda nesta aba; não há servidor.",
+		"intro": "Abra os arquivos de idioma de qualquer repositório do GitHub que use {library}, preencha o que falta e envie de volta como pull request. O editor roda no seu navegador.",
 		"example": "Exemplo: uma linha por chave, uma caixa por idioma",
 		"yourEdit": "sua edição",
 		"stillMissing": "ainda faltando",
@@ -55,7 +55,9 @@
 		"tokenRejected": "O GitHub não aceitou esse token. Verifique se ele foi copiado por inteiro e se não expirou.",
 		"lookingTitle": "Só dando uma olhada?",
 		"lookingHint": "Experimente o editor com arquivos de exemplo. Nada é enviado.",
-		"privacy": "Seu token é enviado apenas para api.github.com. Ele fica nesta aba (session storage) e é esquecido quando a aba fecha, a menos que você escolha continuar conectado neste dispositivo."
+		"privacy": "Um token que você cola é enviado apenas para api.github.com. Seu token fica nesta aba (session storage) e é esquecido quando a aba fecha, a menos que você escolha continuar conectado neste dispositivo.",
+		"relay": "“{button}” passa os códigos de login e o token resultante por um pequeno servidor intermediário que o desenvolvedor mantém no Cloudflare, apenas para concluir o login.",
+		"terms": "Termos e privacidade"
 	},
 	"invite": {
 		"kicker": "Tradução",

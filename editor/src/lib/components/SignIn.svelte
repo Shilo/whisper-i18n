@@ -199,7 +199,11 @@
 		</div>
 		{/if}
 
-		<footer class="hint">{t('signIn.privacy')}</footer>
+		<footer class="hint">
+			<p>{t('signIn.privacy')}</p>
+			{#if oauthAvailable}<p>{t('signIn.relay', { button: t('signIn.continue') })}</p>{/if}
+			<a href="https://github.com/Shilo/Shilo/blob/main/TERMS.md" target="_blank" rel="noopener noreferrer">{t('signIn.terms')}</a>
+		</footer>
 	</section>
 </div>
 
@@ -378,6 +382,9 @@
 		font-size: var(--t-body);
 	}
 	footer {
+		display: grid;
+		gap: 0.5rem;
+		justify-items: start;
 		padding: 0.875rem 1.25rem;
 		border-top: 1px solid var(--rule);
 		background: var(--paper);

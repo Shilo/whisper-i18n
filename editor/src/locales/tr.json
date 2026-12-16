@@ -29,7 +29,7 @@
 	},
 	"signIn": {
 		"headline": "JSON'a dokunmadan bir uygulamayı çevirin.",
-		"intro": "{library} kullanan herhangi bir GitHub deposunun dil dosyalarını açın, eksikleri doldurun ve pull request olarak geri gönderin. Her şey bu sekmede çalışır; sunucu yoktur.",
+		"intro": "{library} kullanan herhangi bir GitHub deposunun dil dosyalarını açın, eksikleri doldurun ve pull request olarak geri gönderin. Düzenleyici tarayıcınızda çalışır.",
 		"example": "Örnek: her anahtar için bir satır, her dil için bir kutu",
 		"yourEdit": "düzenlemeniz",
 		"stillMissing": "hâlâ eksik",
@@ -55,7 +55,9 @@
 		"tokenRejected": "GitHub bu token'ı kabul etmedi. Eksiksiz kopyalandığını ve süresinin dolmadığını kontrol edin.",
 		"lookingTitle": "Sadece göz mü atıyorsunuz?",
 		"lookingHint": "Düzenleyiciyi örnek dosyalarla deneyin. Hiçbir yere bir şey gönderilmez.",
-		"privacy": "Token’ınız yalnızca api.github.com’a gönderilir. Bu sekmede (session storage) tutulur ve sekme kapanınca unutulur; bu cihazda oturumunuzun açık kalmasını seçerseniz bu geçerli olmaz."
+		"privacy": "Yapıştırdığınız token yalnızca api.github.com’a gönderilir. Token’ınız bu sekmede (session storage) tutulur ve sekme kapanınca unutulur; bu cihazda oturumunuzun açık kalmasını seçerseniz bu geçerli olmaz.",
+		"relay": "“{button}” seçeneği, giriş kodlarını ve oluşan token’ı, yalnızca girişi tamamlamak için geliştiricinin Cloudflare üzerinde çalıştırdığı küçük bir aktarma sunucusundan geçirir.",
+		"terms": "Koşullar ve gizlilik"
 	},
 	"invite": {
 		"kicker": "Çeviri",
