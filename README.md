@@ -1042,13 +1042,13 @@ Choose something else when you need:
    `10 languages` · `JavaScript` · `Web`
 2. [PixelDoll](https://github.com/Shilo/PixelDoll) - Dress up your 2D game characters with pixel-perfect paper dolling. Generate swappable, frame-aligned equipment layers with PixelLab AI and export them to any game engine.<br>
    `10 languages` · `Svelte` · `Web` · `Windows` · `macOS` · `Linux`
-3. [Pixiful](https://github.com/Shilo/pixiful) - Full of pixels, not tools. A high-performance, minimalistic pixel art editor for the browser. Draw and animate with just the controls you need. Embed it in any web app as a web component.<br>
+3. [Pixiful](https://github.com/Shilo/pixiful) - Full of pixels, not tools. A high-performance, minimalistic pixel art editor for the browser: draw and animate with just the controls you need, or embed it in any web app as a web component.<br>
    `10 languages` · `TypeScript` · `Web`
 4. [Pixilate](https://github.com/Shilo/pixilate) - Every pixel is a true pixel. Turn AI-generated or handmade images into real pixel art at the exact size you choose, with a clean palette and no generative AI needed.<br>
    `10 languages` · `Svelte` · `Web`
 5. [GetContext](https://github.com/Shilo/GetContext) - Know what your AI agents changed. A desktop Git client for AI-assisted development: review changes across repos, turn review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
    `10 languages` · `JavaScript` · `Windows` · `macOS` · `Linux`
-6. [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan and share Backpack Tech builds for Run! Goddess.<br>
+6. [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan your backpack before you spend a Tech Crystal. An unofficial build planner for the mobile game Run! Goddess: level its three Backpack Tech trees, see what they cost, compare builds, and share them by link or image.<br>
    `4 languages` · `Svelte` · `Web`
 
 Using it in your app? Open a pull request to add it here.
