@@ -1401,3 +1401,29 @@ describe('the choice, has() and locales, as browser() and the core have them', (
         });
     });
 });
+
+describe('choosing the language already shown', () => {
+    test('is stored at once, and its file is loaded later all the same', async () => {
+        const w = await load();
+        w.addDictionary('fr', { hello: 'Bonjour' });
+        let online = false;
+        w.registerLoader(async () => { if (!online) throw new Error('offline'); return { hello: 'Hello' }; });
+        await withGlobals({ navigator: browser('fr'), localStorage: storage({ key: 'de' }) }, async () => {
+            await captureConsole('error', () => w.init({ persistKey: 'key', locales: ['en', 'fr'] }));
+            assert.equal(w.getLocale(), 'fr');
+            w.setLocale('fr'); // no await
+            assert.equal(localStorage.data.key, 'fr', 'stored at once');
+            assert.equal(w.getChoice(), 'fr');
+
+            await w.resetLocale();
+            await captureConsole('error', () => w.init({ persistKey: 'key', detect: false }));
+            assert.equal(w.getLocale(), 'en', 'the fallback, with no file');
+            let result;
+            await captureConsole('error', async () => { result = await w.setLocale('en'); });
+            assert.equal(result, false);
+            online = true;
+            assert.equal(await w.setLocale('en'), true);
+            assert.equal(w.t('hello'), 'Hello');
+        });
+    });
+});

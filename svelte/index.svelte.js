@@ -88,11 +88,11 @@ export function registerLoader(locale, loader) {
 
 /** Resolves true once `locale` is active, false if it could not be loaded, undefined if a newer call won. */
 export function setLocale(locale) {
-    const shown = locale === whisper.getLocale();
     const done = whisper.setLocale(chosen = locale);
-    // The language already shown changes no locale, so markup and stores are told of the choice here, once
-    // its dictionary is sure to be there: adding nothing to it then calls the subscribers.
-    if (shown) done.then(ok => ok && store() && addDictionary(locale, {}));
+    // The language already shown is stored at once. It changes no locale, so markup and stores are told of the
+    // choice once the switch succeeded, when its dictionary is sure to be there: adding nothing to it then calls
+    // the subscribers, and never stands in for a file that could not be loaded.
+    if (store()) done.then(ok => ok && addDictionary(locale, {}));
     return done;
 }
 

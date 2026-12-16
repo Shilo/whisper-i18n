@@ -113,6 +113,10 @@ describe('browser()', () => {
             assert.equal(localStorage.data.key, 'ja');
             await language.setLocale('ja');
             assert.deepEqual(seen, ['ja'], 'the same choice again is no news');
+            language.resetLocale();
+            await language.init();
+            language.setLocale('ja'); // no await
+            assert.equal(localStorage.data.key, 'ja', 'stored at once');
         });
     });
 
@@ -258,7 +262,7 @@ describe('browser() choice, as the Svelte entry has it', () => {
         });
     });
 
-    test('choosing the language shown while its file is missing stores nothing and leaves it loadable', async () => {
+    test('choosing the language shown while its file is missing leaves it loadable', async () => {
         await withGlobals({ navigator: languages('en'), localStorage: storage(), document: page() }, async () => {
             const whisper = createWhisper();
             let online = false;
@@ -270,8 +274,6 @@ describe('browser() choice, as the Svelte entry has it', () => {
             let result;
             await captureConsole('error', async () => { result = await language.setLocale('en'); });
             assert.equal(result, false);
-            assert.equal(language.getChoice(), undefined);
-            assert.deepEqual(localStorage.data, {});
 
             online = true;
             assert.equal(await language.setLocale('en'), true, 'not taken as loaded by an empty dictionary');

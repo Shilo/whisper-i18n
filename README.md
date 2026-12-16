@@ -981,7 +981,7 @@ The tools know this from `whisper-i18n.lock`, which `apply` and `sync` keep in t
 { "whisper-i18n": { "locales": "src/locales", "source": "en", "usage": "src" } }
 ```
 
-An app with several catalogs, such as its own and its website's, or a part [loaded later](#load-part-of-a-language-later), lists them all. Every command then works on each folder, and `apply` and `keep` send each key to the folder whose source has it, so the loop above stays two commands. `--dir` picks one folder.
+An app with several catalogs, such as its own and its website's, or a part [loaded later](#load-part-of-a-language-later), lists them all. Every command then works on each folder, and `apply` and `keep` send each key to the folder whose source has it (a key that several folders give the same text goes to each), checking every folder before writing any, so the loop above stays two commands. A key moved from one folder to another is translated again. `--dir` picks one folder.
 
 ```json
 { "whisper-i18n": { "locales": ["src/locales", "src/locales/reports", { "dir": "site/locales", "usage": "site" }], "usage": "src" } }

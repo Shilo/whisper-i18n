@@ -769,7 +769,7 @@ describe('several catalogs in package.json', () => {
         const p = app(t);
         const report = p.json('check', '--usage', 'src');
         assert.deepEqual(Object.keys(report), ['src/locales', 'site/locales']);
-        assert.deepEqual(report['src/locales'].undefined, [], 'hero is in the other catalog, so it is not undefined');
+        assert.deepEqual(report['src/locales'].undefined.map(u => u.key), ['hero'], 'the website catalog is scanned with other code');
         assert.deepEqual(report['site/locales'].locales.fr.missing, ['save']);
         const { code, out } = p.run('check');
         assert.equal(code, 1);
@@ -784,7 +784,12 @@ describe('several catalogs in package.json', () => {
         writeFileSync(join(p.cwd, 'work.json'), JSON.stringify({ fr: { 'site.save': 'x' } }));
         assert.throws(() => p.run('apply', 'work.json'), /Not in the source locale of any catalog, so nothing was written: site\.save/);
         writeFileSync(join(p.cwd, 'work.json'), JSON.stringify({ fr: { save: 'x' } }));
-        assert.throws(() => p.run('apply', 'work.json'), /"save" is in more than one catalog \(src\/locales, site\/locales\): pass --dir/);
+        p.run('apply', 'work.json');
+        assert.equal(JSON.parse(p.read('src/locales/fr.json')).save, 'x', 'the same text in two catalogs goes to both');
+        assert.equal(JSON.parse(p.read('site/locales/fr.json')).save, 'x');
+        writeFileSync(join(p.cwd, 'site/locales/en.json'), JSON.stringify({ hero: 'Welcome', save: 'Save!' }));
+        assert.throws(() => p.run('apply', 'work.json'), /"save" has a different source text in src\/locales, site\/locales: pass --dir/);
+        writeFileSync(join(p.cwd, 'site/locales/en.json'), JSON.stringify({ hero: 'Welcome', save: 'Save' }));
 
         writeFileSync(join(p.cwd, 'work.json'), JSON.stringify({ fr: { 'nav.home': 'Maison', hero: 'Salut' }, de: { hero: 'Willkommen' } }));
         const result = p.json('apply', 'work.json');
@@ -824,4 +829,88 @@ describe('formatting', () => {
         p.run('apply', 'work.json');
         assert.equal(JSON.parse(p.read('locales/fr.json')).nav.about, 'À propos', 'a change is written');
     });
+});
+
+describe('review fixes', () => {
+    test('apply across catalogs writes nothing when one of them is wrong, and never a catalog source', t => {
+        const p = project({
+            'package.json': { 'whisper-i18n': { locales: ['app', { dir: 'site', source: 'fr' }] } },
+            'app/en.json': { a: 'A' },
+            'site/fr.json': { b: 'B' },
+            'site/de.json': { b: 'Bb' },
+        }, t);
+        writeFileSync(join(p.cwd, 'work.json'), JSON.stringify({ fr: { b: 'X' } }));
+        assert.throws(() => p.run('apply', 'work.json'), /"fr" is the source locale/);
+        assert.deepEqual(JSON.parse(p.read('site/fr.json')), { b: 'B' });
+
+        writeFileSync(join(p.cwd, 'site/de.json'), '{ "nest.b": "x", "nest": { "b": "y" } }');
+        writeFileSync(join(p.cwd, 'site/fr.json'), JSON.stringify({ b: 'B', nest: { b: 'N' } }));
+        writeFileSync(join(p.cwd, 'work.json'), JSON.stringify({ de: { a: 'Ä', 'nest.b': 'z' } }));
+        assert.throws(() => p.run('apply', 'work.json'));
+        assert.equal(existsSync(join(p.cwd, 'app/de.json')), false, 'the valid catalog was not written either');
+    });
+
+    test('todo lists a renamed key that was outdated before the rename', t => {
+        const p = project({
+            'locales/en.json': { a: { title: 'Title' } },
+            'locales/fr.json': { a: { title: 'Titre' } },
+            'locales/de.json': { a: { title: 'Titel' } },
+        }, t);
+        p.run('sync');
+        writeFileSync(join(p.cwd, 'locales/en.json'), JSON.stringify({ a: { title: 'Heading' } }));
+        writeFileSync(join(p.cwd, 'fr.json'), JSON.stringify({ 'a.title': 'En-tête' }));
+        p.run('apply', 'fr', 'fr.json');
+        writeFileSync(join(p.cwd, 'locales/en.json'), JSON.stringify({ c: { title: 'Heading' } }));
+        const report = p.json('todo');
+        assert.deepEqual(report.todo, [{ locales: ['de'], missing: {}, outdated: { 'c.title': 'Heading' } }]);
+    });
+
+    test('a lock with a merge conflict says how to recover', t => {
+        const p = project({ 'locales/en.json': { a: 'A' }, 'locales/fr.json': { a: 'B' } }, t);
+        writeFileSync(join(p.cwd, 'locales/whisper-i18n.lock'), '{\n<<<<<<< HEAD\n}');
+        assert.throws(() => p.run('check'), /not valid JSON, perhaps after a merge conflict[\s\S]*Do not delete the file/);
+    });
+
+    test('apply reads a file whose name looks like a locale id', t => {
+        const p = project({ 'locales/en.json': { a: 'A' } }, t);
+        writeFileSync(join(p.cwd, 'tr'), JSON.stringify({ fr: { a: 'B' } }));
+        p.run('apply', 'tr');
+        assert.equal(JSON.parse(p.read('locales/fr.json')).a, 'B');
+    });
+});
+
+test('catalogs scanned with the same code count each other\'s keys as defined', t => {
+    const p = project({
+        'package.json': { 'whisper-i18n': { locales: ['src/locales', 'src/locales/reports'], usage: 'src' } },
+        'src/locales/en.json': { title: 'Title' },
+        'src/locales/reports/en.json': { chart: 'Chart' },
+        'src/App.js': `t('title'); t('chart');`,
+    }, t);
+    const report = p.json('check');
+    assert.deepEqual(report['src/locales'].undefined, []);
+    assert.deepEqual(report['src/locales/reports'].undefined, []);
+});
+
+test('a rename keeps a locale outdated when another locale was translated first', t => {
+    const p = project({
+        'locales/en.json': { old: 'Save' },
+        'locales/fr.json': { old: 'Enregistrer' },
+        'locales/de.json': { old: 'Speichern' },
+    }, t);
+    p.run('sync');
+    writeFileSync(join(p.cwd, 'locales/en.json'), JSON.stringify({ old: 'Store' }));
+    writeFileSync(join(p.cwd, 'fr.json'), JSON.stringify({ old: 'Stocker' }));
+    p.run('apply', 'fr', 'fr.json');
+    writeFileSync(join(p.cwd, 'locales/en.json'), JSON.stringify({ renamed: 'Store' }));
+    writeFileSync(join(p.cwd, 'empty.json'), '{}');
+    p.run('apply', 'fr', 'empty.json');
+    p.run('sync');
+    assert.deepEqual(p.json('check').locales.de.outdated, ['renamed']);
+    assert.deepEqual(p.json('check').locales.fr.outdated, []);
+});
+
+test('a lock that is valid JSON but not an object is reported, not a crash', t => {
+    const p = project({ 'locales/en.json': { a: 'A' } }, t);
+    writeFileSync(join(p.cwd, 'locales/whisper-i18n.lock'), 'null');
+    assert.throws(() => p.run('check'), /not valid JSON/);
 });
