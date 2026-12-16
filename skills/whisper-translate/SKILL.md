@@ -5,7 +5,7 @@ description: Translate or update the locale JSON files of an app that uses Whisp
 
 # Translate Whisper i18n locales
 
-The source locale file (usually `en.json`) is the only file edited by hand. Every other locale mirrors its keys, nesting and order, and is written by the tools: never edit or rewrite another locale file directly.
+The source locale file (usually `en.json`) is where text changes. Every other locale mirrors its keys, nesting and order: write translations with `apply` rather than editing those files, so `whisper-i18n.lock` knows they are current.
 
 All commands are run from the app's root, with `whisper-i18n` installed. If a command cannot find the locales, pass `--dir <folder> --source <id>` to every command. An app that lists several locale folders in `package.json` needs nothing more: every command covers them all, its `--json` output is keyed by folder, and `apply` sends each key to the folder that has it.
 
