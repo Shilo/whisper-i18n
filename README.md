@@ -124,7 +124,7 @@ Languages: English (source), Spanish, Simplified Chinese, Brazilian Portuguese, 
 German, French, Korean, Turkish, Indonesian.
 ```
 
-The agent installs the library for the app's framework, moves the app's text into `en.json`, translates it, and leaves the project set up so that from then on only `en.json` is edited by hand: see [Keeping translations in step](#keeping-translations-in-step). If the app's text is still changing every day, add "Translations may lag behind until a release" and the everyday check will not fail on them.
+The agent installs the library for the app's framework, moves the app's text into `en.json`, translates it, and leaves the project set up so that a later change of `en.json` is translated with two commands: see [Keeping translations in step](#keeping-translations-in-step). If the app's text is still changing every day, add "Translations may lag behind until a release" and the everyday check will not fail on them.
 
 ## Quick start
 

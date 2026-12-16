@@ -235,7 +235,7 @@ From here on the source locale is the only file anyone edits by hand; the tools 
    ```md
    # Translating <App>
 
-   `en.json` is the source and the only file edited by hand. After changing it: `npx whisper-i18n todo`, translate what it lists, `npx whisper-i18n apply <file>`. The steps and rules are in `node_modules/whisper-i18n/skills/whisper-translate/SKILL.md`.
+   `en.json` is the source. After changing it: `npx whisper-i18n todo`, translate what it lists, `npx whisper-i18n apply <file>`. The steps and rules are in `node_modules/whisper-i18n/skills/whisper-translate/SKILL.md`.
 
    ## Audience and tone
    Who reads this app, and how it speaks to them: one or two sentences.
@@ -250,15 +250,15 @@ From here on the source locale is the only file anyone edits by hand; the tools 
    | File | Language | Notes |   <- a row per locale; Notes stays empty unless this app departs from languages.md
    ```
 
-4. **Add a paragraph to the project's agent instructions** (`AGENTS.md` or `CLAUDE.md`, whichever the project has; if it has neither, ask before creating one), so a later session that changes a text knows the loop:
+4. **Add a paragraph to the project's agent instructions** (`AGENTS.md` or `CLAUDE.md`, whichever the project has; if it has neither, ask before creating one), so a later session that changes a text knows where to look. Keep it this short: the skill holds the steps.
 
    ```md
    ## Localization
 
-   Every text a user sees comes from `src/locales/en.json` through whisper-i18n: no hard-coded text in components. Edit `en.json` only; the other locale files are written by the tools. After changing it, run `npx whisper-i18n todo`, translate what it lists following `node_modules/whisper-i18n/skills/whisper-translate/SKILL.md` and `src/locales/TRANSLATING.md`, and apply it with `npx whisper-i18n apply <file>`. `npm run check:locales` must pass.
+   User-facing text comes from `src/locales/en.json` (whisper-i18n). After changing it, update the other languages with `node_modules/whisper-i18n/skills/whisper-translate/SKILL.md`; `npm run check:locales` must pass.
    ```
 
-   Use the project's own paths and script name. For a project that translates before a release only, say that instead: which script is the everyday one and which gates a release.
+   Use the project's own paths and script name. If translations may lag until a release, name the release script instead.
 
 Then translate: `npx whisper-i18n todo <locale> <locale> … --json` lists every source key for the languages asked for, and the `whisper-translate` skill takes it from there. The run of `apply` creates the locale files and `whisper-i18n.lock`, which is committed with them.
 
