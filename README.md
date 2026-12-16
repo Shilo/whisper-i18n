@@ -15,7 +15,9 @@
   <a href="docs/brand.md">Brand assets</a>
 </p>
 
-Tiny runtime i18n for single-page apps, with any framework or none. Locales load on demand, the API is a handful of functions, and the core adds about **1.4 kB** to an app. React, Preact, Vue, Solid, Lit and Angular components follow it through an adapter of about 0.2 kB; Svelte has an entry of its own, about **2.2 kB** with the core, with detection, persistence and a dev overlay built in.
+**Give your app more languages, not more weight.** A tiny JavaScript i18n library for single-page apps: a 1.4 kB gzipped core loads each language on demand and handles plurals, with optional Intl formatting and adapters for React, Vue, Angular, Svelte, Preact, Solid and Lit.
+
+Use it with any framework or none: the API is a handful of functions. React, Preact, Vue, Solid, Lit and Angular components follow the core through an adapter of about 0.2 kB; Svelte has an entry of its own, about **2.2 kB** with the core, with detection, persistence and a dev overlay built in.
 
 It is for apps that render in the browser. There is no build step and no server integration: see [How it compares](#how-it-compares) for when another library fits better.
 
@@ -1044,7 +1046,7 @@ Choose something else when you need:
    `10 languages` · `TypeScript` · `Web`
 4. [Pixilate](https://github.com/Shilo/pixilate) - Every pixel is a true pixel. Turn AI-generated or handmade images into real pixel art at the exact size you choose, with a clean palette and no generative AI needed.<br>
    `10 languages` · `Svelte` · `Web`
-5. [GetContext](https://github.com/Shilo/GetContext) - Git client for AI-assisted development. Review changes across repos, convert review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
+5. [GetContext](https://github.com/Shilo/GetContext) - Know what your AI agents changed. A desktop Git client for AI-assisted development: review changes across repos, turn review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
    `10 languages` · `JavaScript` · `Windows` · `macOS` · `Linux`
 6. [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan and share Backpack Tech builds for Run! Goddess.<br>
    `4 languages` · `Svelte` · `Web`
