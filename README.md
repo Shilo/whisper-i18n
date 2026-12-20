@@ -1089,6 +1089,8 @@ Choose something else when you need:
    `10 languages` · `JavaScript` · `Windows` · `macOS` · `Linux`
 6. [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan your backpack before you spend a Tech Crystal. An unofficial build planner for the mobile game Run! Goddess: level its three Backpack Tech trees, see what they cost, compare builds, and share them by link or image.<br>
    `4 languages` · `Svelte` · `Web`
+7. [SimplySay](https://github.com/Shilo/SimplySay) - Less to read, everything you need. AI agents reply in short, plain messages, with the answer first.<br>
+   `10 languages` · `JavaScript` · `Web`
 
 Using it in your app? Open a pull request to add it here.
 
