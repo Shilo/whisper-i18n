@@ -1091,11 +1091,13 @@ Choose something else when you need:
    `10 languages` · `Svelte` · `Web`
 7. [ByteBroom](https://github.com/Shilo/ByteBroom) - Sweep away dev trash and turn wasted bytes into free space. Find, review, and remove stale AI conversations, Git branches, worktrees, processes, caches, and leftover files across your development environment.<br>
    `10 languages` · `TypeScript` · `Rust` · `Windows`
-8. [GetContext](https://github.com/Shilo/GetContext) - Know what your AI agents changed. A desktop Git client for AI-assisted development: review changes across repos, turn review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
+8. [WordTaxi](https://github.com/Shilo/WordTaxi) - Takes your words to any language. Read messages in your language and reply in theirs, right in the chat.<br>
+   `40 languages` · `TypeScript` · `Rust` · `Windows`
+9. [GetContext](https://github.com/Shilo/GetContext) - Know what your AI agents changed. A desktop Git client for AI-assisted development: review changes across repos, turn review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
    `10 languages` · `JavaScript` · `Windows` · `macOS` · `Linux`
-9. [Colorfetti](https://github.com/Shilo/colorfetti) - Throw your pixels a palette party. Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.<br>
-   `10 languages` · `Svelte` · `Web`
-10. [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan your backpack before you spend a Tech Crystal. An unofficial build planner for the mobile game Run! Goddess: level its three Backpack Tech trees, see what they cost, compare builds, and share them by link or image.<br>
+10. [Colorfetti](https://github.com/Shilo/colorfetti) - Throw your pixels a palette party. Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.<br>
+    `10 languages` · `Svelte` · `Web`
+11. [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan your backpack before you spend a Tech Crystal. An unofficial build planner for the mobile game Run! Goddess: level its three Backpack Tech trees, see what they cost, compare builds, and share them by link or image.<br>
     `4 languages` · `Svelte` · `Web`
 
 Using it in your app? Open a pull request to add it here.
