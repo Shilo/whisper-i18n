@@ -1087,14 +1087,16 @@ Choose something else when you need:
    `10 languages` · `Svelte` · `Web`
 5. [SimplySay](https://github.com/Shilo/SimplySay) - Less to read, everything you need. AI agents reply in short, plain messages, with the answer first.<br>
    `10 languages` · `JavaScript` · `Web`
-6. [ByteBroom](https://github.com/Shilo/ByteBroom) - Sweep away dev trash and turn wasted bytes into free space. Find, review, and remove stale AI conversations, Git branches, worktrees, caches, and leftover files across your development environment.<br>
-   `10 languages` · `Windows`
-7. [GetContext](https://github.com/Shilo/GetContext) - Know what your AI agents changed. A desktop Git client for AI-assisted development: review changes across repos, turn review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
-   `10 languages` · `JavaScript` · `Windows` · `macOS` · `Linux`
-8. [Colorfetti](https://github.com/Shilo/colorfetti) - Throw your pixels a palette party. Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.<br>
+6. [Tocktivity](https://github.com/Shilo/tocktivity) - Make every tick and tock count. A time tracker for freelancers to run multiple timers at once, track hours by client and project, and create invoices.<br>
    `10 languages` · `Svelte` · `Web`
-9. [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan your backpack before you spend a Tech Crystal. An unofficial build planner for the mobile game Run! Goddess: level its three Backpack Tech trees, see what they cost, compare builds, and share them by link or image.<br>
-   `4 languages` · `Svelte` · `Web`
+7. [ByteBroom](https://github.com/Shilo/ByteBroom) - Sweep away dev trash and turn wasted bytes into free space. Find, review, and remove stale AI conversations, Git branches, worktrees, caches, and leftover files across your development environment.<br>
+   `10 languages` · `Windows`
+8. [GetContext](https://github.com/Shilo/GetContext) - Know what your AI agents changed. A desktop Git client for AI-assisted development: review changes across repos, turn review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
+   `10 languages` · `JavaScript` · `Windows` · `macOS` · `Linux`
+9. [Colorfetti](https://github.com/Shilo/colorfetti) - Throw your pixels a palette party. Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.<br>
+   `10 languages` · `Svelte` · `Web`
+10. [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan your backpack before you spend a Tech Crystal. An unofficial build planner for the mobile game Run! Goddess: level its three Backpack Tech trees, see what they cost, compare builds, and share them by link or image.<br>
+    `4 languages` · `Svelte` · `Web`
 
 Using it in your app? Open a pull request to add it here.
 
