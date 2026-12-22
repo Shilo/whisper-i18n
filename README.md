@@ -1087,7 +1087,7 @@ Choose something else when you need:
    `10 languages` · `Svelte` · `Web`
 5. [SimplySay](https://github.com/Shilo/SimplySay) - Less to read, everything you need. AI agents reply in short, plain messages, with the answer first.<br>
    `10 languages` · `JavaScript` · `Web`
-6. [ByteBroom](https://github.com/Shilo/ByteBroom) - Sweep away dev trash. Turn wasted bytes into free space. Find, review, and remove stale AI conversations, Git branches, worktrees, caches, and leftover files across your development environment.<br>
+6. [ByteBroom](https://github.com/Shilo/ByteBroom) - Sweep away dev trash and turn wasted bytes into free space. Find, review, and remove stale AI conversations, Git branches, worktrees, caches, and leftover files across your development environment.<br>
    `10 languages` · `Windows`
 7. [GetContext](https://github.com/Shilo/GetContext) - Know what your AI agents changed. A desktop Git client for AI-assisted development: review changes across repos, turn review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
    `10 languages` · `JavaScript` · `Windows` · `macOS` · `Linux`
