@@ -1097,7 +1097,9 @@ Choose something else when you need:
    `10 languages` · `JavaScript` · `Windows` · `macOS` · `Linux`
 10. [Colorfetti](https://github.com/Shilo/colorfetti) - Throw your pixels a palette party. Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.<br>
     `10 languages` · `Svelte` · `Web`
-11. [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan your backpack before you spend a Tech Crystal. An unofficial build planner for the mobile game Run! Goddess: level its three Backpack Tech trees, see what they cost, compare builds, and share them by link or image.<br>
+11. [PixelLab Pip](https://github.com/Shilo/pixellab-pip) - Meet PixelLab Pip: a tiny pup who fetches the right PixelLab workflow. Create, edit, and animate pixel art in your coding agent with this unofficial PixelLab skill.<br>
+    `10 languages` · `TypeScript` · `Web`
+12. [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan your backpack before you spend a Tech Crystal. An unofficial build planner for the mobile game Run! Goddess: level its three Backpack Tech trees, see what they cost, compare builds, and share them by link or image.<br>
     `4 languages` · `Svelte` · `Web`
 
 Using it in your app? Open a pull request to add it here.
