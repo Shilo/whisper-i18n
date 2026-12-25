@@ -1103,6 +1103,8 @@ Choose something else when you need:
 
 ## Used by
 
+GitHub also lists [public repositories that depend on Whisper i18n](https://github.com/Shilo/whisper-i18n/network/dependents).
+
 1. [Shilo's Portfolio](https://github.com/Shilo/shilo) - An interactive showcase of Shilo’s career, technical skills, and open-source tools for game and software development.<br>
    `10 languages` · `JavaScript` · `Web`
 2. [PixelDoll](https://github.com/Shilo/PixelDoll) - Dress up your 2D game characters with pixel-perfect paper dolling. Generate swappable, frame-aligned equipment layers with PixelLab AI and export them to any game engine.<br>
