@@ -101,6 +101,11 @@ html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
 }
+/* The space keeps what gets the focus clear of the sticky header. For the header's own controls the browser would scroll
+   the page to bring them out of it, each time the language list opens or closes. */
+html:has(header :focus) {
+    scroll-padding-top: 0;
+}
 
 body {
     margin: 0;
