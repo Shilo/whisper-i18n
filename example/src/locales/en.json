@@ -107,6 +107,7 @@
     "foot": {
         "source": "Source of this page",
         "brand": "Brand assets",
-        "license": "License"
+        "license": "License",
+        "terms": "Terms & privacy"
     }
 }

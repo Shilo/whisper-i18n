@@ -59,7 +59,8 @@ switcher is a chart: each language is a row, and its file lands beside the name 
   Arabic get no letter-spacing and taller lines.
 - **Evergreen, white and mint.** Evergreen (`.brand`) opens and closes the page in both themes. The editor's band is mint
   by day and evergreen by night. The library's own bar is evergreen on white and white on dark, so it differs from mint.
-- **Flat.** One-pixel rules, no shadows, no gradients, no icons, no cards.
+- **Flat.** One-pixel rules, no gradients, no cards. The one shadow is under the open language list, which lies over the
+  page. The only icons are the GitHub and npm marks in the header; each has its name as label and tooltip.
 - **One grid.** Four parts for the heading, eight for the content; one column under 56rem. Use logical properties, so
   Arabic mirrors by itself. Code stays left to right.
 - **Large text.** At 200% text on a 360 px screen a weight goes under its name, and the header wraps and scrolls away

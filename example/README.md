@@ -21,6 +21,8 @@ JavaScript use the core and an adapter instead, as in the [Frameworks](../README
   no locale file, so nobody is asked to translate it.
 - **A legacy component.** `src/lib/LegacyCount.svelte` switches runes off for itself and writes `$t`.
 - **`t()` outside components.** `src/words.js` translates and formats from a plain module and stays reactive.
+- **A native list, styled.** The *Automatic* list in `src/lib/Head.svelte` is a plain `<select>` with
+  `appearance: base-select`. A browser without it keeps its own list.
 - **Typed keys.** `src/whisper.d.ts` registers `en.json`, so keys autocomplete and typos are underlined.
 
 ## Run it
@@ -55,5 +57,6 @@ node bin/whisper-i18n.js check --dir example/src/locales --usage example/src
 | `src/lib/Ledger.svelte`, `Compare.svelte` | The switcher and the comparison, drawn to scale. |
 | `src/lib/switcher.svelte.js` | Calls `setLocale()` and `resetLocale()`, and keeps what came of it. |
 | `src/lib/downloads.svelte.js` | Reads the size of each locale file from the browser. For this page, not needed in your app. |
+| `used-by.js`, `src/env.d.ts` | Reads the apps under "Used by" from the README when the page is built, so a push that adds one there updates the page. |
 | `src/lib/sizes.js`, `snippets.js` | The README's measured sizes, and its quick start as whole files to copy. Change them together with the README. |
 | `src/app.css` | The colours, the scale and the few shared styles. See [DESIGN.md](DESIGN.md). |

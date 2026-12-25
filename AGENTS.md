@@ -54,6 +54,8 @@ npm run bench        # micro-benchmarks
 - Every behaviour change comes with a test. Core tests create an instance each. The Svelte adapter keeps a module-level instance, so its tests load a fresh compiled copy with `load()` from `test/helpers.js`, check reactivity in real effects with `observe()`, and compile components against the URL of a fresh copy from `fresh()`. Behaviour the core and the Svelte adapter share is tested once, through the adapter, in `test/svelte.test.js`.
 - A new function of the core belongs to the instance when it needs the instance's state and is a plain export when it does not. Add it to the Svelte adapter only when a Svelte app needs it bound to the active locale.
 - Keep `README.md`, `llms.txt`, every `index.d.ts`, `CHANGELOG.md` and the skills in step with the code in the same change.
+- The tagline and the description are the same words in the README, `package.json`, the homepage and the GitHub repository's About. `test/branding.test.js` compares the first three; change the fourth with `gh repo edit --description`.
+- The homepage's "Used by" is the README's list, read at build time: add an app to the README only.
 - Published claims about size and speed must come from `npm run size` and `npm run bench`.
 - `setLocale` must stay synchronous when the dictionary is already in memory, in the core and through every adapter.
 - Commit messages follow Conventional Commits.

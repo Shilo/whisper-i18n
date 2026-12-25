@@ -107,6 +107,7 @@
     "foot": {
         "source": "Code source de cette page",
         "brand": "Éléments de marque",
-        "license": "Licence"
+        "license": "Licence",
+        "terms": "Conditions et confidentialité"
     }
 }

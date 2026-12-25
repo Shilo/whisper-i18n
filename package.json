@@ -1,7 +1,7 @@
 {
   "name": "whisper-i18n",
   "version": "3.1.2",
-  "description": "Give your app more languages, not more weight. A tiny JavaScript i18n library for single-page apps: a 1.4 kB gzipped core loads each language on demand and handles plurals, with optional Intl formatting and adapters for React, Vue, Angular, Svelte, Preact, Solid and Lit.",
+  "description": "More languages, not more weight. An i18n library with a 1.4 kB gzipped core, for single-page apps in React, Vue, Angular, Svelte, Preact, Solid, Lit or plain JavaScript. Each language is one small file, downloaded when someone first reads it.",
   "keywords": [
     "i18n",
     "l10n",

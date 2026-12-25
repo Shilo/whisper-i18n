@@ -1,29 +1,13 @@
 <script>
     import { t } from 'whisper-i18n/svelte';
-
-    // The README's list, in its order.
-    const apps = {
-        'Shilo’s Portfolio': 'shilo',
-        PixelDoll: 'PixelDoll',
-        Pixiful: 'pixiful',
-        Pixilate: 'pixilate',
-        SimplySay: 'SimplySay',
-        Tocktivity: 'tocktivity',
-        ByteBroom: 'ByteBroom',
-        WordTaxi: 'WordTaxi',
-        GetContext: 'GetContext',
-        Colorfetti: 'colorfetti',
-        'PixelLab Pip': 'pixellab-pip',
-        'Run! Goddess Backpack Planner': 'rg-backpack-planner',
-    };
 </script>
 
 <section class="wrap" aria-labelledby="used">
     <div class="split">
         <h2 id="used">{t('used.title')}</h2>
         <ul lang="en">
-            {#each Object.entries(apps) as [name, repo] (repo)}
-                <li><a href="https://github.com/Shilo/{repo}" dir="ltr">{name}</a></li>
+            {#each USED_BY as { name, href } (href)}
+                <li><a {href} dir="ltr">{name}</a></li>
             {/each}
         </ul>
     </div>

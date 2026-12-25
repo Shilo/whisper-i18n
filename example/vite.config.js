@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { usedBy } from './used-by.js';
 
 export default defineConfig({
     // Deploying under a sub-path? `BASE_PATH=/whisper-i18n/ npm run build`
@@ -7,6 +8,7 @@ export default defineConfig({
     // One page and no router: any other address, such as /editor/, is a 404 here as it is on a static host.
     appType: 'mpa',
     plugins: [svelte()],
+    define: { USED_BY: JSON.stringify(usedBy()) },
     build: {
         rolldownOptions: {
             output: {

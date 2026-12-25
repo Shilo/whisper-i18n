@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1.3
+
+- **Going back to "Automatic" while offline keeps the page readable.** `resetLocale()`, in the Svelte entry and in `browser()`, showed raw keys such as `hero.title` when neither the browser's language nor the fallback had been downloaded and neither could be loaded. The language on the page now stays.
+- **The homepage and the editor**: a shorter start page for the editor, without the sample table that looked like a form; language lists styled like the rest of the page in browsers that allow it; GitHub and npm as icons, and the terms, on the homepage.
+
 ## 3.1.2
 
 Nothing in the library's code changed.

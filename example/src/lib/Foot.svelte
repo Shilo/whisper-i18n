@@ -1,7 +1,7 @@
 <script>
     import { t } from 'whisper-i18n/svelte';
     import inline from '../../../editor/public/brand/inline.svg';
-    import { editor, npm, repo } from './links.js';
+    import { editor, npm, repo, terms } from './links.js';
 </script>
 
 <footer class="brand">
@@ -14,6 +14,7 @@
             <li><a href="{repo}/tree/main/example/src">{t('foot.source')}</a></li>
             <li><a href="{repo}/blob/main/docs/brand.md">{t('foot.brand')}</a></li>
             <li><a href="{repo}/blob/main/LICENSE">{t('foot.license')}</a></li>
+            <li><a href={terms}>{t('foot.terms')}</a></li>
         </ul>
     </div>
 </footer>

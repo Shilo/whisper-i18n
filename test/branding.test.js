@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { window } from './dom.js';
+import { usedBy } from '../example/used-by.js';
 
 const asset = path => new URL('../' + path, import.meta.url);
 
@@ -48,4 +49,20 @@ test('brand downloads resolve to public files and the ICO contains the three pub
         assert.equal(png.readUInt32BE(20), size);
         assert.deepEqual(ico.subarray(offset, offset + ico.readUInt32LE(entry + 8)), png);
     }
+});
+
+test('the README, npm and the homepage describe the project in the same words', () => {
+    const read = path => readFileSync(asset(path), 'utf8');
+    const { title, lede } = JSON.parse(read('example/src/locales/en.json')).hero;
+    const description = lede.replace('{size}', '1.4 kB');
+    assert.ok(read('README.md').includes(`**${title}** ${description}`));
+    assert.equal(JSON.parse(read('package.json')).description, `${title} ${description}`);
+    assert.ok(read('example/index.html').includes(`name="description" content="${title} ${description}"`));
+});
+
+test('the homepage lists every app the README says uses the library', () => {
+    const list = readFileSync(asset('README.md'), 'utf8').split('## Used by')[1].split('## License')[0];
+    const apps = usedBy();
+    assert.equal(apps.length, list.match(/^\d+\. /gm).length);
+    assert.ok(apps.every(({ name, href }) => name && href.startsWith('https://')));
 });

@@ -7,7 +7,7 @@
   </a>
 </h1>
 
-**Give your app more languages, not more weight.** A tiny JavaScript i18n library for single-page apps: a 1.4 kB gzipped core loads each language on demand and handles plurals, with optional Intl formatting and adapters for React, Vue, Angular, Svelte, Preact, Solid and Lit.
+**More languages, not more weight.** An i18n library with a 1.4 kB gzipped core, for single-page apps in React, Vue, Angular, Svelte, Preact, Solid, Lit or plain JavaScript. Each language is one small file, downloaded when someone first reads it.
 
 **[Website and live demo](https://shilo.github.io/whisper-i18n/)** · [npm](https://www.npmjs.com/package/whisper-i18n) · [Quick start](#quick-start) · [Frameworks](#frameworks) · [Editor](https://shilo.github.io/whisper-i18n/editor/) · [Brand assets](docs/brand.md)
 
