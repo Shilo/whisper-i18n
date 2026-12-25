@@ -45,7 +45,8 @@ export function createWhisper() {
             // Stop on success, and also when a newer setLocale() took over while this one was loading.
             if (await change(candidate) !== false || request !== mine) return;
         }
-        apply(fallback); // nothing could be loaded: keep a defined locale, keys render as-is
+        // Nothing could be loaded: a language on the page stays. Without one, a defined locale, and keys render as-is.
+        if (!active) apply(fallback);
     }
 
     function addDictionary(locale, dict) {

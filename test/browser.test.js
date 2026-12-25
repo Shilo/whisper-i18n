@@ -203,6 +203,20 @@ describe('browser()', () => {
         });
     });
 
+    test('resetLocale keeps the language on the page when neither the detected one nor the fallback can be loaded', async () => {
+        await withGlobals({ navigator: languages('ja-JP'), localStorage: storage({ key: 'fr' }), document: page() }, async () => {
+            const whisper = createWhisper();
+            whisper.registerLoader('fr', async () => ({ hello: 'Bonjour' }));
+            for (const id of ['ja', 'en']) whisper.registerLoader(id, async () => { throw new Error('offline'); });
+            const language = browser(whisper, { persistKey: 'key' });
+            await language.init();
+            await captureConsole('error', () => language.resetLocale());
+            assert.deepEqual([whisper.getLocale(), whisper.t('hello'), document.documentElement.lang], ['fr', 'Bonjour', 'fr']);
+            assert.equal(language.getChoice(), undefined);
+            assert.deepEqual(localStorage.data, {});
+        });
+    });
+
     test('without persistKey the choice lasts for the visit and nothing is stored', async () => {
         await withGlobals({ navigator: languages('en'), localStorage: storage(), document: page() }, async () => {
             const whisper = app();

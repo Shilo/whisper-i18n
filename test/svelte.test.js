@@ -557,6 +557,25 @@ describe('persistence', () => {
         });
     });
 
+    test('resetLocale keeps the language on the page when neither the detected one nor the fallback can be loaded', async () => {
+        const w = await load();
+        let online = false;
+        const file = dict => async () => { if (!online) throw new Error('offline'); return dict; };
+        w.registerLoader('fr', async () => ({ hi: 'Salut' }));
+        w.registerLoader('ja', file({ hi: 'やあ' }));
+        w.registerLoader('en', file({ hi: 'Hi' }));
+        await withGlobals({ navigator: browser('ja-JP'), localStorage: storage({ key: 'fr' }) }, async () => {
+            await w.init({ persistKey: 'key' });
+            await captureConsole('error', () => w.resetLocale());
+            assert.deepEqual([w.getLocale(), w.t('hi')], ['fr', 'Salut']);
+            assert.deepEqual([w.getChoice(), localStorage.data.key], [undefined, undefined], 'the choice is forgotten all the same');
+
+            online = true;
+            await w.resetLocale();
+            assert.deepEqual([w.getLocale(), w.t('hi')], ['ja', 'やあ']);
+        });
+    });
+
     test('a choice is stored the moment it is active, before anything that follows the change runs', async () => {
         const w = await app();
         const file = deferred();
@@ -1404,10 +1423,14 @@ describe('the choice, has() and locales, as browser() and the core have them', (
 
 describe('choosing the language already shown', () => {
     test('is stored at once, and its file is loaded later all the same', async () => {
-        const w = await load();
-        w.addDictionary('fr', { hello: 'Bonjour' });
         let online = false;
-        w.registerLoader(async () => { if (!online) throw new Error('offline'); return { hello: 'Hello' }; });
+        const app = async () => {
+            const w = await load();
+            w.registerLoader(async () => { if (!online) throw new Error('offline'); return { hello: 'Hello' }; });
+            return w;
+        };
+        let w = await app();
+        w.addDictionary('fr', { hello: 'Bonjour' });
         await withGlobals({ navigator: browser('fr'), localStorage: storage({ key: 'de' }) }, async () => {
             await captureConsole('error', () => w.init({ persistKey: 'key', locales: ['en', 'fr'] }));
             assert.equal(w.getLocale(), 'fr');
@@ -1415,7 +1438,8 @@ describe('choosing the language already shown', () => {
             assert.equal(localStorage.data.key, 'fr', 'stored at once');
             assert.equal(w.getChoice(), 'fr');
 
-            await w.resetLocale();
+            localStorage.removeItem('key');
+            w = await app();
             await captureConsole('error', () => w.init({ persistKey: 'key', detect: false }));
             assert.equal(w.getLocale(), 'en', 'the fallback, with no file');
             let result;
