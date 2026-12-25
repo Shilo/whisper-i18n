@@ -28,8 +28,7 @@
 	},
 	"signIn": {
 		"headline": "无需接触 JSON 即可翻译应用。",
-		"intro": "打开任何使用 {library} 的 GitHub 仓库中的语言文件，补全缺失的翻译，再以拉取请求的形式提交回去。编辑器在你的浏览器中运行。",
-		"example": "示例：每个键一行，每种语言一个输入框",
+		"intro": "打开使用 {library} 的 GitHub 仓库，补全缺失的翻译，然后提交拉取请求。",
 		"title": "使用 GitHub 登录",
 		"why": "读取文件和创建拉取请求时需要。",
 		"enterCode": "在 GitHub 上输入此代码，然后回到这里。",
@@ -51,7 +50,7 @@
 		"pasteFirst": "请先粘贴令牌。",
 		"tokenRejected": "GitHub 未接受该令牌。请检查是否完整复制，以及是否已过期。",
 		"lookingHint": "可以用示例文件试用编辑器，不会发送任何内容。",
-		"how": "登录的工作方式",
+		"how": "访问权限与隐私",
 		"privacy": "你粘贴的令牌只会发送到 api.github.com。令牌保存在此标签页中（session storage），关闭标签页即被清除，除非你选择在此设备上保持登录。",
 		"relay": "“{button}”会通过开发者在 Cloudflare 上运行的小型中继服务传递登录代码和生成的令牌，仅用于完成登录。",
 		"terms": "条款与隐私"

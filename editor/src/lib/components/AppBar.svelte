@@ -150,6 +150,8 @@
 		position: absolute;
 		inset: 0;
 		width: 100%;
+		min-width: 0; /* a styled select is at least as wide as its text */
+		overflow: hidden;
 		opacity: 0;
 		font-size: 1rem; /* no zoom on iOS */
 		cursor: pointer;

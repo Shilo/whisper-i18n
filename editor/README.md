@@ -46,7 +46,7 @@ Keyboard: <kbd>/</kbd> search, <kbd>Enter</kbd> next row (on the last row, the n
 
 ## Using it
 
-1. Open the editor and sign in with GitHub, or paste a personal access token.
+1. Open the editor and choose **Continue with GitHub**, or paste a personal access token under **Use a personal access token instead**. What each gives access to is under **Access and privacy**.
 2. Enter the repository (`owner/name` or a GitHub URL) and the locales folder. Once you are signed in, your own repositories are suggested as you type, most recently pushed first; any other public repository works as well. Leave the branch empty to use the repository's default branch; the branch in use is shown in the top bar. Changing the repository clears the branch, since branches belong to one repository.
 3. Choose the language under **Translate into**. The editor starts on the language of the link you followed, else on the one you chose last in this repository, else on the first of your browser's languages that the repository has. If you can write to the repository, it starts on **All languages** instead.
 4. Fill in the gaps, then choose **Review & send**. After a pull request the files show without your edits until it is merged, because the editor reads the branch.

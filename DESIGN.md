@@ -61,7 +61,7 @@ The tokens are at the top of `editor/src/app.css`. `ground` to `on-act`, the hea
 - **One language at a time.** The source and one translation are the normal view. All languages is for people who look after all of them.
 - **Show the gap.** An untranslated box is the only tinted box in the grid. As the work is done, the column turns white.
 - **Dotted means "not here yet".** A dotted line is never decoration.
-- **The tail belongs to an answer.** The corner of 2px at the bottom start, 10px elsewhere, is for the box being typed in and the example on the start page. An edited box keeps a small tail in the same corner. In a right-to-left column the tail is on the right.
+- **The tail belongs to an answer.** The corner of 2px at the bottom start, 10px elsewhere, is for the box being typed in. An edited box keeps a small tail in the same corner. In a right-to-left column the tail is on the right.
 - **Unsent work is never hidden.** The status bar, the Edited filter, drafts and the review cover every file, also when a column is not on screen. Edited shows the columns it needs.
 - **Red means something is wrong:** an error, a placeholder problem, a removal. It always comes with words.
 - **One filled button on a screen:** the next step.

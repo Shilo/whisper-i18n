@@ -181,6 +181,55 @@ option {
 	background: var(--ground);
 	color: var(--ink);
 }
+/* Where the browser lets a page style the list, it looks like the rest. */
+@supports (appearance: base-select) {
+	select,
+	select::picker(select) {
+		appearance: base-select;
+	}
+	select::picker-icon {
+		content: '';
+		align-self: center;
+		width: 0.4375rem;
+		height: 0.4375rem;
+		margin: 0 0.25rem 0.25rem auto;
+		border: solid var(--act);
+		border-width: 0 2px 2px 0;
+		rotate: 45deg;
+	}
+	select::picker(select) {
+		min-width: max(anchor-size(self-inline), 12rem);
+		max-width: calc(100vw - 1rem);
+		max-height: min(26rem, 70vh);
+		margin-block: 0.375rem;
+		padding: 0.375rem;
+		border: 1px solid var(--box);
+		border-radius: var(--radius-lg);
+		background: var(--ground);
+		color: var(--ink);
+		box-shadow: var(--shadow);
+	}
+	option {
+		min-height: var(--control);
+		padding: 0.25rem 0.75rem;
+		border-radius: var(--radius);
+		font-size: var(--t-ui);
+		font-weight: 400;
+	}
+	option:hover,
+	option:focus-visible {
+		background: var(--surface);
+	}
+	option:checked {
+		background: var(--act);
+		color: var(--on-act);
+		font-weight: 600;
+	}
+	option::checkmark {
+		order: 1;
+		margin-inline-start: auto;
+	}
+}
 
 :focus-visible {
 	outline: 2px solid var(--focus, var(--act));

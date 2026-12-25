@@ -13,7 +13,6 @@
 	 */
 	let { ondemo, invite = null } = $props();
 
-	let showToken = $state(!oauthAvailable);
 	let token = $state('');
 	/** Keep the token on this device for 30 days, not only in this tab: the reader's choice, off at first. */
 	let remember = $state(false);
@@ -86,6 +85,40 @@
 	}
 </script>
 
+{#snippet tokenForm()}
+	<form class="token" onsubmit={useToken}>
+		<div class="field">
+			<label class="label" for="token">{t('signIn.token')}</label>
+			<input
+				id="token"
+				class="input mono"
+				type="password"
+				autocomplete="off"
+				spellcheck="false"
+				placeholder="github_pat_…"
+				aria-describedby="token-hint"
+				bind:value={token}
+				bind:this={tokenInput}
+				data-focus={!oauthAvailable || undefined}
+			/>
+			<!-- Contents and Pull requests are the permissions as GitHub names them, in English. -->
+			<p class="hint" id="token-hint">
+				{#each split(t('signIn.tokenHint')) as part, i (i)}{#if part === 'link' && i % 2}<a
+							href={PAT_URL}
+							target="_blank"
+							rel="noopener noreferrer">{t('signIn.createToken')}</a
+						>{:else if i % 2}<strong>{part === 'contents' ? 'Contents' : 'Pull requests'}</strong>{:else}{part}{/if}{/each}
+			</p>
+		</div>
+		<div class="actions">
+			<button class="btn wide" class:solid={!oauthAvailable} disabled={busy}>{busy ? t('signIn.checking') : t('signIn.withToken')}</button>
+			{#if !oauthAvailable && !invite}
+				<button class="btn wide" type="button" onclick={ondemo} title={t('signIn.lookingHint')}>{t('common.openDemo')}</button>
+			{/if}
+		</div>
+	</form>
+{/snippet}
+
 {#snippet signIn()}
 	<section class="sign-in" aria-labelledby="signin-title">
 		<h2 id="signin-title" class="visually-hidden">{t('signIn.title')}</h2>
@@ -109,71 +142,50 @@
 		{:else}
 			{#if oauthAvailable}
 				<div class="actions">
-					<button class="btn solid wide" onclick={github} disabled={busy} bind:this={githubButton} aria-describedby="scope-hint" data-focus>
+					<button class="btn solid wide" onclick={github} disabled={busy} bind:this={githubButton} data-focus>
 						<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
 						{t('signIn.continue')}
 					</button>
 					{#if !invite}<button class="btn wide" onclick={ondemo} title={t('signIn.lookingHint')}>{t('common.openDemo')}</button>{/if}
 				</div>
-				<p id="scope-hint" class="hint">{t('signIn.why')} {t('signIn.scope')}</p>
-			{/if}
-
-			{#if showToken}
-				<form class="token" onsubmit={useToken}>
-					<div class="field">
-						<label class="label" for="token">{t('signIn.token')}</label>
-						<input
-							id="token"
-							class="input mono"
-							type="password"
-							autocomplete="off"
-							spellcheck="false"
-							placeholder="github_pat_…"
-							aria-describedby="token-hint"
-							bind:value={token}
-							bind:this={tokenInput}
-							data-focus
-						/>
-						<!-- Contents and Pull requests are the permissions as GitHub names them, in English. -->
-						<p class="hint" id="token-hint">
-							{#each split(t('signIn.tokenHint')) as part, i (i)}{#if part === 'link' && i % 2}<a
-										href={PAT_URL}
-										target="_blank"
-										rel="noopener noreferrer">{t('signIn.createToken')}</a
-									>{:else if i % 2}<strong>{part === 'contents' ? 'Contents' : 'Pull requests'}</strong>{:else}{part}{/if}{/each}
-						</p>
-					</div>
-					<div class="actions">
-						<button class="btn wide" class:solid={!oauthAvailable} disabled={busy}>{busy ? t('signIn.checking') : t('signIn.withToken')}</button>
-						{#if !oauthAvailable && !invite}
-							<button class="btn wide" type="button" onclick={ondemo} title={t('signIn.lookingHint')}>{t('common.openDemo')}</button>
-						{/if}
-					</div>
-				</form>
 			{:else}
-				<button class="link" onclick={() => ((showToken = true), focusSoon(() => tokenInput))}>{t('signIn.useToken')}</button>
+				{@render tokenForm()}
 			{/if}
-
 			<label class="remember">
 				<input type="checkbox" bind:checked={remember} />
-				<span>{t('signIn.remember', { days: REMEMBER_DAYS })}<span class="hint">{t('signIn.rememberHint')}</span></span>
+				{t('signIn.remember', { days: REMEMBER_DAYS })}
 			</label>
 		{/if}
 
 		{#if error}<p class="error-text" role="alert">{error}</p>{/if}
 
-		<details>
-			<summary>{t('signIn.how')}</summary>
-			<div class="hint">
-				{#if oauthAvailable}<p>{t('signIn.relay', { button: t('signIn.continue') })}</p>{/if}
-				<p>{t('signIn.privacy')}</p>
-				<p><a href="https://github.com/Shilo/Shilo/blob/main/TERMS.md" target="_blank" rel="noopener noreferrer">{t('signIn.terms')}</a></p>
-			</div>
-		</details>
+		<div class="more">
+			{#if oauthAvailable && !device}
+				<details ontoggle={(e) => e.currentTarget.open && tokenInput?.focus()}>
+					<summary>{t('signIn.useToken')}</summary>
+					{@render tokenForm()}
+				</details>
+			{/if}
+			<details>
+				<summary>{t('signIn.how')}</summary>
+				<dl>
+					{#if oauthAvailable}
+						<dt>{t('signIn.continue')}</dt>
+						<dd>{t('signIn.why')} {t('signIn.scope')}</dd>
+						<dd>{t('signIn.relay', { button: t('signIn.continue') })}</dd>
+					{/if}
+					<dt>{t('signIn.token')}</dt>
+					<dd>{t('signIn.privacy')}</dd>
+					<dt>{t('signIn.remember', { days: REMEMBER_DAYS })}</dt>
+					<dd>{t('signIn.rememberHint')}</dd>
+				</dl>
+			</details>
+		</div>
+		<a class="terms" href="https://github.com/Shilo/Shilo/blob/main/TERMS.md" target="_blank" rel="noopener noreferrer">{t('signIn.terms')}</a>
 	</section>
 {/snippet}
 
-<div class="page">
+<div class="page" class:one={!invite}>
 	{#if invite}
 		<RepoIntro {...invite} {ondemo}>{@render signIn()}</RepoIntro>
 	{:else}
@@ -184,19 +196,6 @@
 			</p>
 			{@render signIn()}
 		</div>
-		<!-- Sample data, like the demo's files: it stays as it is in every interface language. -->
-		<figure class="example" aria-label={t('signIn.example')}>
-			<div class="pair">
-				<code>notes.<b>empty</b></code>
-				<p lang="en">No notes yet. Start with a title.</p>
-				<p class="answer" lang="fr">Aucune note pour le moment.</p>
-			</div>
-			<div class="pair">
-				<code>notes.<b>pinned</b></code>
-				<p lang="en">Pinned</p>
-				<p class="gap">{t('grid.notTranslated')}</p>
-			</div>
-		</figure>
 	{/if}
 </div>
 
@@ -216,6 +215,11 @@
 			gap: 5rem;
 			padding-inline: 2rem;
 		}
+	}
+	/* The editor's own start page is one column, in the middle. */
+	.one {
+		grid-template-columns: minmax(0, 34rem);
+		justify-content: center;
 	}
 	.start,
 	.sign-in,
@@ -238,6 +242,7 @@
 		color: var(--ink-2);
 	}
 	.sign-in {
+		width: 100%;
 		margin-top: 1rem;
 		max-width: 34rem;
 	}
@@ -251,31 +256,75 @@
 	}
 	.token {
 		width: 100%;
-		padding-top: 1rem;
-		border-top: 1px solid var(--rule);
 	}
 	.remember {
 		display: flex;
+		align-items: center;
 		gap: 0.625rem;
+		min-height: 1.75rem;
 		cursor: pointer;
 	}
 	.remember input {
 		flex: none;
 		width: 1.125rem;
 		height: 1.125rem;
-		margin: 0.125rem 0 0;
+		margin: 0;
 	}
-	.remember .hint {
-		display: block;
+	.more {
+		width: 100%;
+		margin-top: 0.5rem;
+		border-bottom: 1px solid var(--rule);
+	}
+	details {
+		border-top: 1px solid var(--rule);
 	}
 	summary {
-		width: fit-content;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 2.75rem;
+		padding: 0.5rem 0.25rem;
+		font-weight: 500;
+		list-style: none;
+		cursor: pointer;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary::after {
+		content: '';
+		flex: none;
+		width: 0.4375rem;
+		height: 0.4375rem;
+		margin: 0 0.25rem 0.25rem 0;
+		border: solid var(--act);
+		border-width: 0 2px 2px 0;
+		rotate: 45deg;
+	}
+	[open] > summary::after {
+		margin-bottom: -0.25rem;
+		rotate: 225deg;
+	}
+	summary:hover {
 		color: var(--act);
 	}
-	details div {
-		display: grid;
-		gap: 0.5rem;
-		padding-top: 0.5rem;
+	details > :global(:not(summary)) {
+		margin: 0;
+		padding: 0.25rem 0.25rem 1.25rem;
+	}
+	dd {
+		margin: 0.25rem 0 0;
+		color: var(--ink-2);
+	}
+	dt {
+		font-weight: 600;
+	}
+	dd + dt {
+		margin-top: 1rem;
+	}
+	.terms {
+		font-size: var(--t-sm);
 	}
 	.code {
 		display: flex;
@@ -310,44 +359,6 @@
 		50% {
 			opacity: 0.25;
 		}
-	}
-	.example {
-		display: grid;
-		gap: 1.75rem;
-		align-self: start;
-		margin: 0.5rem 0 0;
-		padding: 1.5rem;
-		border-radius: var(--radius-lg);
-		background: var(--surface);
-		font-size: var(--t-body);
-	}
-	.pair {
-		display: grid;
-		gap: 0.25rem;
-	}
-	.pair code {
-		font-size: var(--t-sm);
-		color: var(--ink-2);
-	}
-	.pair b {
-		font-weight: 600;
-		color: var(--ink);
-	}
-	.answer,
-	.gap {
-		margin-top: 0.375rem;
-		padding: 0.625rem 0.75rem;
-	}
-	.answer {
-		border: 2px solid var(--act);
-		border-radius: var(--tail);
-		background: var(--ground);
-	}
-	.gap {
-		border: 1px dotted var(--box);
-		border-radius: var(--radius);
-		background: var(--todo);
-		color: var(--ink-2);
 	}
 	@media (max-width: 30rem) {
 		.actions,

@@ -28,8 +28,7 @@
 	},
 	"signIn": {
 		"headline": "Terjemahkan aplikasi tanpa menyentuh JSON.",
-		"intro": "Buka berkas bahasa dari repositori GitHub mana pun yang menggunakan {library}, isi yang masih kurang, lalu kirim kembali sebagai pull request. Editor ini berjalan di browser Anda.",
-		"example": "Contoh: satu baris per kunci, satu kotak per bahasa",
+		"intro": "Buka repositori GitHub yang menggunakan {library}, isi yang masih kurang, lalu kirim pull request.",
 		"title": "Masuk dengan GitHub",
 		"why": "Diperlukan untuk membaca berkas dan membuka pull request.",
 		"enterCode": "Masukkan kode ini di GitHub, lalu kembali ke sini.",
@@ -51,7 +50,7 @@
 		"pasteFirst": "Tempel token terlebih dahulu.",
 		"tokenRejected": "GitHub tidak menerima token itu. Pastikan token disalin utuh dan belum kedaluwarsa.",
 		"lookingHint": "Coba editor dengan berkas contoh. Tidak ada yang dikirim ke mana pun.",
-		"how": "Cara kerja proses masuk",
+		"how": "Akses dan privasi",
 		"privacy": "Token yang Anda tempel hanya dikirim ke api.github.com. Token Anda disimpan di tab ini (session storage) dan dilupakan saat tab ditutup, kecuali Anda memilih tetap masuk di perangkat ini.",
 		"relay": "“{button}” meneruskan kode masuk dan token yang dihasilkan melalui relai kecil yang dijalankan pengembang di Cloudflare, hanya untuk menyelesaikan proses masuk.",
 		"terms": "Ketentuan & privasi"

@@ -28,8 +28,7 @@
 	},
 	"signIn": {
 		"headline": "JSON'a dokunmadan bir uygulamayı çevirin.",
-		"intro": "{library} kullanan herhangi bir GitHub deposunun dil dosyalarını açın, eksikleri doldurun ve pull request olarak geri gönderin. Düzenleyici tarayıcınızda çalışır.",
-		"example": "Örnek: her anahtar için bir satır, her dil için bir kutu",
+		"intro": "{library} kullanan bir GitHub deposunu açın, eksikleri doldurun ve pull request gönderin.",
 		"title": "GitHub ile giriş yapın",
 		"why": "Dosyaları okumak ve pull request açmak için gerekli.",
 		"enterCode": "Bu kodu GitHub'a girin, sonra buraya dönün.",
@@ -51,7 +50,7 @@
 		"pasteFirst": "Önce bir token yapıştırın.",
 		"tokenRejected": "GitHub bu token'ı kabul etmedi. Eksiksiz kopyalandığını ve süresinin dolmadığını kontrol edin.",
 		"lookingHint": "Düzenleyiciyi örnek dosyalarla deneyin. Hiçbir yere bir şey gönderilmez.",
-		"how": "Giriş nasıl çalışır",
+		"how": "Erişim ve gizlilik",
 		"privacy": "Yapıştırdığınız token yalnızca api.github.com’a gönderilir. Token’ınız bu sekmede (session storage) tutulur ve sekme kapanınca unutulur; bu cihazda oturumunuzun açık kalmasını seçerseniz bu geçerli olmaz.",
 		"relay": "“{button}” seçeneği, giriş kodlarını ve oluşan token’ı, yalnızca girişi tamamlamak için geliştiricinin Cloudflare üzerinde çalıştırdığı küçük bir aktarma sunucusundan geçirir.",
 		"terms": "Koşullar ve gizlilik"

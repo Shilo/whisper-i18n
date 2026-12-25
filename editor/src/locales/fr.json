@@ -28,8 +28,7 @@
 	},
 	"signIn": {
 		"headline": "Traduisez une application sans toucher au JSON.",
-		"intro": "Ouvrez les fichiers de langue de n’importe quel dépôt GitHub qui utilise {library}, complétez ce qui manque et renvoyez le tout sous forme de pull request. L’éditeur s’exécute dans votre navigateur.",
-		"example": "Exemple : une ligne par clé, une case par langue",
+		"intro": "Ouvrez un dépôt GitHub qui utilise {library}, complétez ce qui manque et envoyez une pull request.",
 		"title": "Se connecter avec GitHub",
 		"why": "Nécessaire pour lire les fichiers et ouvrir une pull request.",
 		"enterCode": "Saisissez ce code sur GitHub, puis revenez ici.",
@@ -51,7 +50,7 @@
 		"pasteFirst": "Collez d’abord un jeton.",
 		"tokenRejected": "GitHub n’a pas accepté ce jeton. Vérifiez qu’il a été copié en entier et qu’il n’a pas expiré.",
 		"lookingHint": "Essayez l’éditeur sur des fichiers d’exemple. Rien n’est envoyé nulle part.",
-		"how": "Comment fonctionne la connexion",
+		"how": "Accès et confidentialité",
 		"privacy": "Un jeton que vous collez n’est envoyé qu’à api.github.com. Votre jeton reste dans cet onglet (session storage) et est oublié à sa fermeture, sauf si vous choisissez de rester connecté sur cet appareil.",
 		"relay": "« {button} » fait passer les codes de connexion et le jeton obtenu par un petit relais que le développeur gère sur Cloudflare, uniquement pour terminer la connexion.",
 		"terms": "Conditions et confidentialité"
