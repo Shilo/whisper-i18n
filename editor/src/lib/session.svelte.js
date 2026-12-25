@@ -44,9 +44,9 @@ const local = () => storage('localStorage');
 const session = () => storage('sessionStorage');
 
 /**
- * Where one repository was last opened: its branch and locales folder, and the locale
- * folders found in it, offered by the folder picker.
- * @typedef {{ branch: string, dir: string, folders?: string[] }} Place
+ * Where one repository was last opened: its branch and locales folder, the locale folders found
+ * in it, offered by the folder picker, and the language chosen in it ('' for all of them).
+ * @typedef {{ branch: string, dir: string, folders?: string[], lang?: string }} Place
  * @typedef {{ repo: string, branch: string, dir: string, source: string, mode: 'pr' | 'commit', places: Record<string, Place> }} Config
  */
 

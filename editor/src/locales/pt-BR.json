@@ -24,15 +24,12 @@
 		"where": "no branch {branch}, em {dir}",
 		"in": "em {dir}",
 		"demoSettings": "Configurações da demonstração",
-		"sample": "Arquivos de exemplo",
-		"demo": "Demonstração"
+		"sample": "Arquivos de exemplo"
 	},
 	"signIn": {
 		"headline": "Traduza um app sem mexer em JSON.",
 		"intro": "Abra os arquivos de idioma de qualquer repositório do GitHub que use {library}, preencha o que falta e envie de volta como pull request. O editor roda no seu navegador.",
 		"example": "Exemplo: uma linha por chave, uma caixa por idioma",
-		"yourEdit": "sua edição",
-		"stillMissing": "ainda faltando",
 		"title": "Entrar com o GitHub",
 		"why": "Necessário para ler os arquivos e abrir um pull request.",
 		"enterCode": "Digite este código no GitHub e depois volte aqui.",
@@ -53,14 +50,13 @@
 		"rememberHint": "Só em um computador que seja seu. Caso contrário, você sai ao fechar esta aba.",
 		"pasteFirst": "Cole um token primeiro.",
 		"tokenRejected": "O GitHub não aceitou esse token. Verifique se ele foi copiado por inteiro e se não expirou.",
-		"lookingTitle": "Só dando uma olhada?",
 		"lookingHint": "Experimente o editor com arquivos de exemplo. Nada é enviado.",
+		"how": "Como funciona o login",
 		"privacy": "Um token que você cola é enviado apenas para api.github.com. Seu token fica nesta aba (session storage) e é esquecido quando a aba fecha, a menos que você escolha continuar conectado neste dispositivo.",
 		"relay": "“{button}” passa os códigos de login e o token resultante por um pequeno servidor intermediário que o desenvolvedor mantém no Cloudflare, apenas para concluir o login.",
 		"terms": "Termos e privacidade"
 	},
 	"invite": {
-		"kicker": "Tradução",
 		"title": "Ajude a traduzir {name}",
 		"intro": "Entre com o GitHub, preencha o que falta no seu idioma e envie para {owner} como um pull request para revisão.",
 		"languages": {
@@ -94,7 +90,6 @@
 		"folder": "Pasta de idiomas",
 		"folderPlaceholder": "encontrar automaticamente",
 		"load": "Carregar arquivos",
-		"loading": "Carregando…",
 		"openThese": "Abrir estes arquivos",
 		"badRepo": "Use o formato dono/repositório, por exemplo {example}.",
 		"noneFound": "Nenhum arquivo de idioma foi encontrado em {branch}. Digite a pasta que os contém.",
@@ -175,11 +170,12 @@
 	},
 	"toolbar": {
 		"search": "Buscar chaves e textos",
+		"into": "Traduzir para",
+		"allLanguages": "Todos os idiomas",
 		"show": "Mostrar",
 		"all": "Todas",
 		"missing": "Faltando",
 		"edited": "Editadas",
-		"next": "Próxima",
 		"nextMissing": "Próxima faltando",
 		"nextTitle": "Ir para a próxima caixa sem tradução (Alt+N)",
 		"addKey": "Adicionar uma chave",
@@ -187,9 +183,6 @@
 		"languages": "Idiomas exibidos",
 		"langMissing": "{lang}: faltando {count}",
 		"langComplete": "{lang}: completo",
-		"source": "origem",
-		"missingState": "faltando",
-		"complete": "completo",
 		"language": "Idioma"
 	},
 	"status": {
@@ -205,6 +198,7 @@
 			"other": "{count} arquivos"
 		},
 		"draft": "rascunho salvo neste navegador",
+		"notSaved": "O rascunho não foi salvo neste navegador. Envie suas edições antes de fechar esta aba.",
 		"none": "Nenhuma edição ainda",
 		"keys": "{enter} próxima linha {shiftEnter} nova linha {esc} restaurar caixa",
 		"review": "Revisar e enviar"
@@ -261,12 +255,6 @@
 	"review": {
 		"title": "Revisar alterações",
 		"nothing": "Nada para enviar. As edições que você faz na grade aparecem aqui.",
-		"summary": "Resumo",
-		"files": "Arquivos",
-		"added": "Adicionadas",
-		"changed": "Alteradas",
-		"removed": "Removidas",
-		"issues": "Problemas de marcadores",
 		"newFile": "arquivo novo",
 		"changes": {
 			"one": "{count} alteração",
@@ -287,26 +275,23 @@
 		"prForkHint": "Seu fork recebe um branch; o pull request vai para {repo}.",
 		"commit": "Fazer commit no branch {branch}",
 		"commitHint": "Direto no branch. Para mantenedores.",
-		"commitNeeds": "Requer acesso de escrita ao repositório.",
 		"prTitle": "Título do pull request",
 		"commitMessage": "Mensagem do commit",
 		"note": "Nota para quem revisa",
-		"declaration": "Declaração",
-		"declPr": "{changes} em {langs} no repositório {repo}, como pull request para o branch {branch}.",
-		"declPrIssues": "{changes} em {langs} no repositório {repo}, como pull request para o branch {branch}, com {issues}.",
-		"declCommit": "{changes} em {langs} no repositório {repo}, com commit direto no branch {branch}.",
-		"declCommitIssues": "{changes} em {langs} no repositório {repo}, com commit direto no branch {branch}, com {issues}.",
+		"leadPr": "{changes} em {langs} no repositório {repo}, como pull request para o branch {branch}.",
+		"leadPrIssues": "{changes} em {langs} no repositório {repo}, como pull request para o branch {branch}, com {issues}.",
+		"leadCommit": "{changes} em {langs} no repositório {repo}, com commit direto no branch {branch}.",
+		"leadCommitIssues": "{changes} em {langs} no repositório {repo}, com commit direto no branch {branch}, com {issues}.",
 		"issueCount": {
 			"one": "{count} problema de marcador",
 			"many": "{count} problemas de marcadores",
 			"other": "{count} problemas de marcadores"
 		},
 		"demoNote": "Demonstração: nada sai desta aba.",
-		"sender": "Remetente",
-		"demoVisitor": "visitante da demonstração",
-		"you": "você",
 		"sending": "Enviando…",
-		"openPr": "Abrir pull request"
+		"openPr": "Abrir pull request",
+		"sentHint": "{owner} vai revisar no GitHub. Até ele ser mesclado, a tabela mostra os arquivos sem suas edições.",
+		"reload": "Recarregar os arquivos"
 	},
 	"errors": {
 		"invalidJson": "{file} não é um JSON válido ({detail}). Corrija no repositório primeiro.",
@@ -314,6 +299,7 @@
 		"duplicate": "{file} define {key} duas vezes, uma aninhada e outra como chave com pontos. Corrija no repositório primeiro.",
 		"token": "O GitHub rejeitou o token. Entre novamente.",
 		"rateLimit": "Limite de requisições do GitHub atingido. Aguarde alguns minutos e tente novamente.",
+		"offline": "Não foi possível acessar o GitHub. Verifique sua conexão e tente de novo.",
 		"folderNotFound": "Essa pasta ou branch não foi encontrado. Verifique os dois nomes.",
 		"branchNotFound": "Esse branch não foi encontrado. Verifique o nome.",
 		"repoNotFound": "Repositório não encontrado. Verifique o dono/nome e o branch, e se a conta do GitHub com que você entrou (ou seu token) tem acesso a este repositório.",

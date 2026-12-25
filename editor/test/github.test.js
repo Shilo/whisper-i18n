@@ -77,7 +77,7 @@ const options = (files, more = {}) => ({
 test('a file changed on the branch since loading stops submit before anything is written', async () => {
 	repo();
 	const files = [{ path: 'src/locales/fr.json', text: '{}', sha: 'sha-fr-old' }];
-	await assert.rejects(submit(options(files)), { status: 409, message: /fr\.json changed on main since you loaded it/ });
+	await assert.rejects(submit(options(files)), { status: 409, conflict: true, message: /fr\.json changed on main since you loaded it/ });
 	assert.deepEqual(writes(), []);
 });
 
@@ -111,6 +111,121 @@ test('without push access the branch goes to a fork and the pull request targets
 	assert.deepEqual(pr?.body, { title: 'Update translations', body: '', head: `me:${branch}`, base: 'main', maintainer_can_modify: true });
 });
 
+test('a file that changes right after the check is not overwritten', async () => {
+	repo();
+	let head = 'base';
+	const listed = routes['GET /repos/o/app/contents/src/locales'];
+	routes['GET /repos/o/app/git/ref/heads/main'] = () => [200, { object: { sha: head } }];
+	routes['GET /repos/o/app/git/commits/theirs'] = () => [200, { tree: { sha: 'tree-theirs' } }];
+	routes['GET /repos/o/app/contents/src/locales'] = () => {
+		head = 'theirs'; // someone pushes a moment after the versions were read
+		return listed();
+	};
+	routes['PATCH /repos/o/app/git/refs/heads/main'] = () => {
+		const parents = calls.find((c) => c.path === '/repos/o/app/git/commits')?.body.parents;
+		return parents[0] === head ? [200, {}] : [422, { message: 'Update is not a fast forward' }];
+	};
+	const files = [{ path: 'src/locales/fr.json', text: '{}', sha: 'sha-fr' }];
+	await assert.rejects(submit(options(files, { mode: 'commit' })), { conflict: true });
+	assert.match(calls.find((c) => c.path.includes('/contents/'))?.path ?? '', /ref=base$/, 'versions are read at the parent commit');
+});
+
+/**
+ * GitHub with a memory: branches, commits and pull requests. `lose` names the request that is
+ * carried out while its answer never arrives, once.
+ */
+function remembering(target = 'o/app') {
+	repo(target);
+	/** @type {any} */
+	const s = { refs: { main: 'base' }, trees: { base: 'tree0' }, pulls: [], lose: '' };
+	const arrive = (what, answer) => {
+		if (s.lose !== what) return answer;
+		s.lose = '';
+		throw new TypeError('Failed to fetch');
+	};
+	const at = `/repos/${target}/git`;
+	const branch = () => decodeURIComponent(calls.at(-1)?.path.split('/heads/')[1] ?? '');
+	routes[`POST ${at}/refs`] = (b) => {
+		const name = b.ref.replace('refs/heads/', '');
+		if (s.refs[name]) return [422, { message: 'Reference already exists' }];
+		s.refs[name] = b.sha;
+		routes[`GET ${at}/ref/heads/${name}`] = () => [200, { object: { sha: s.refs[name] } }];
+		routes[`PATCH ${at}/refs/heads/${name}`] = (b) => ((s.refs[branch()] = b.sha), arrive('move', [200, {}]));
+		return arrive('branch', [201, {}]);
+	};
+	routes[`POST ${at}/trees`] = (b) => [201, { sha: `${b.base_tree}+${b.tree.map((t) => t.content)}` }];
+	routes[`POST ${at}/commits`] = (b) => {
+		const sha = `c${Object.keys(s.trees).length}`;
+		s.trees[sha] = b.tree;
+		routes[`GET ${at}/commits/${sha}`] = () => [200, { tree: { sha: b.tree } }];
+		return [201, { sha }];
+	};
+	routes['GET /repos/o/app/pulls'] = () => {
+		const head = new URL('https://x' + calls.at(-1)?.path).searchParams.get('head');
+		return [200, s.pulls.filter((p) => p.head === head)];
+	};
+	routes['POST /repos/o/app/pulls'] = (b) => {
+		const number = s.pulls.length + 1;
+		const pull = { number, html_url: `https://github.com/o/app/pull/${number}`, title: b.title, body: b.body, head: b.head.includes(':') ? b.head : `o:${b.head}` };
+		s.pulls.push(pull);
+		routes[`PATCH /repos/o/app/pulls/${number}`] = (b) => [200, Object.assign(pull, b)];
+		return arrive('pull', [201, pull]);
+	};
+	return s;
+}
+const commits = () => calls.filter((c) => c.method === 'POST' && c.path.endsWith('/git/commits'));
+const french = (text) => [{ path: 'src/locales/fr.json', text, sha: 'sha-fr' }];
+
+for (const lose of ['branch', 'move', 'pull']) {
+	test(`trying again after a lost answer (${lose}) gives one branch, one commit and one pull request`, async () => {
+		const s = remembering();
+		s.lose = lose;
+		const o = options(french('{"a":"1"}'), { attempt: {} });
+		await assert.rejects(submit(o), { status: 0 });
+		// The attempt is stored with the draft, so it goes through JSON.
+		const again = { ...o, attempt: JSON.parse(JSON.stringify(o.attempt)) };
+		assert.equal((/** @type {any} */ (await submit(again))).number, 1);
+		assert.equal(s.pulls.length, 1);
+		assert.equal(Object.keys(s.refs).length, 2, 'main and one branch');
+		assert.equal(commits().length, 1);
+	});
+}
+
+test('edits made before trying again go to the same pull request, from a fork too', async () => {
+	const s = remembering('me/app');
+	routes['POST /repos/o/app/forks'] = () => [202, { full_name: 'me/app', owner: { login: 'me' } }];
+	s.lose = 'pull';
+	const o = options(french('{"a":"1"}'), { canPush: false, attempt: {} });
+	await assert.rejects(submit(o), { status: 0 });
+	const result = await submit({ ...o, title: 'Better title', files: french('{"a":"2"}') });
+	assert.equal(/** @type {any} */ (result).number, 1);
+	assert.equal(s.pulls.length, 1);
+	assert.equal(s.pulls[0].title, 'Better title');
+	const [first, second] = commits();
+	assert.deepEqual(first.body.parents, ['base']);
+	assert.deepEqual(second.body.parents, ['c1', 'base'], 'on top of the first try');
+	assert.ok(calls.filter((c) => c.method === 'PATCH').every((c) => c.body.force !== true));
+});
+
+test('a branch someone else has committed to since is left alone', async () => {
+	const s = remembering();
+	s.lose = 'move';
+	const o = options(french('{"a":"1"}'), { attempt: {} });
+	await assert.rejects(submit(o), { status: 0 });
+	const name = /** @type {any} */ (o.attempt).branch;
+	s.refs[name] = 'maintainer';
+	o.attempt = { .../** @type {any} */ (o.attempt), branch: name };
+	const now = Date;
+	globalThis.Date = /** @type {any} */ (class extends now { constructor() { super(now.now() + 5000); } });
+	try {
+		await submit(o);
+	} finally {
+		globalThis.Date = now;
+	}
+	assert.equal(s.refs[name], 'maintainer');
+	assert.notEqual(s.pulls[0].head, `o:${name}`);
+});
+
 test('GitHub errors map to messages a translator can act on', async () => {
 	const cases = [
 		[401, '', '/user', 'GitHub rejected the token. Sign in again.'],
@@ -127,6 +242,8 @@ test('GitHub errors map to messages a translator can act on', async () => {
 		routes[`GET ${path}`] = () => [status, { message }];
 		await assert.rejects(api('t', path), (e) => {
 			assert.equal(e.status, status);
+			// The review offers to read the files again exactly when the branch has moved.
+			assert.equal(e.conflict, /^Someone else/.test(e.message));
 			if (typeof expected === 'string') assert.equal(e.message, expected);
 			else assert.match(e.message, expected);
 			return true;

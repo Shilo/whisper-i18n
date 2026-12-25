@@ -12,12 +12,12 @@ web
 
 - **The repository owner (developer).** On a desktop, mid-task, wants to fix a typo or add a handful of strings across languages without leaving the browser or hand-editing JSON. Knows git and JSON. Usually commits directly or opens a PR to their own repo.
 - **Volunteer translators.** Contribute one language, possibly from a phone, may not know JSON, git or what a pull request is. Need to see what is missing in *their* language, type it in, and hand it back safely. Their changes always go through a PR for the owner to review.
-- **First-time visitors (assumption).** People who land on the hosted editor from the README to see what it is before connecting a repo. They should be able to try the grid without credentials.
+- **First-time visitors (assumption).** People who come to the hosted editor from the library's homepage or README to see what it is before connecting a repo. They should be able to try the grid without credentials.
 - **An app's users.** People who follow a "Help translate" link from an app's README or about page (`?repo=owner/name&path=…`) to fix a translation in their own language. Like volunteer translators, they need a GitHub account and nothing else; the editor's own interface is in their language (en, de, es, fr, id, ja, ko, pt-BR, tr, zh-Hans), chosen from the browser.
 
 ## Product Purpose
 
-The Whisper i18n editor is a browser-based companion to the Whisper i18n library (npm package `whisper-i18n`). A user signs in with GitHub (OAuth device flow through a small CORS proxy that relays the sign-in codes and the resulting token, or a personal access token), points the editor at a repository, branch and locales folder, edits the locale JSON files in a grid with one column per language, and submits the result as a pull request or a direct commit.
+The Whisper i18n editor is a browser-based companion to the Whisper i18n library (npm package `whisper-i18n`). A user signs in with GitHub (OAuth device flow through a small CORS proxy that relays the sign-in codes and the resulting token, or a personal access token), points the editor at a repository, branch and locales folder, translates the locale JSON files in a grid, one language next to the source or all of them, and submits the result as a pull request or a direct commit.
 
 Success means: a translator can find and fill missing strings in minutes without touching JSON, and the owner receives a clean, minimal, reviewable diff that round-trips the original file structure.
 
@@ -27,7 +27,7 @@ Whisper i18n is a pure-runtime i18n library for client-side SPAs in any framewor
 
 ## Operating Context
 
-- Hosted on GitHub Pages at https://shilo.github.io/whisper-i18n/ (a plain Vite + Svelte single-page app, base path `/whisper-i18n`), deployed by `.github/workflows/deploy-editor.yml`.
+- Hosted on GitHub Pages at https://shilo.github.io/whisper-i18n/editor/ (a plain Vite + Svelte single-page app, base path `/whisper-i18n/editor`), next to the library's homepage at https://shilo.github.io/whisper-i18n/ (`example/`). Both are deployed by `.github/workflows/deploy-site.yml`.
 - Talks directly to `api.github.com` from the browser. OAuth device flow needs a Cloudflare Worker (or similar) CORS proxy for GitHub's two OAuth endpoints; without it, only PAT sign-in is offered.
 - Locale files are one JSON file per language in a folder (default `src/locales`, the Svelte entry's zero-config default is `/locales/<lang>.json` under `public/`). Values may be flat keys (`"app.title"`) or nested objects resolved by dotted paths; strings may contain named `{name}` and indexed `{0}` placeholders. A plural is a group of sibling keys (`one`, `few`, `many`, `other`, or an exact number), of which only `other` is required in every language. `null` means not translated yet.
 - Sessions are short and task-shaped: open, find the gaps, fill them, submit.
@@ -45,7 +45,7 @@ Whisper i18n is a pure-runtime i18n library for client-side SPAs in any framewor
 
 ## Brand Commitments
 
-- Write **Whisper i18n** in prose and `whisper-i18n` in code. Use the [stacked logo or W speech bubble](docs/brand.md) for the editor and demo.
+- Write **Whisper i18n** in prose and `whisper-i18n` in code. The editor and the homepage share one Evergreen header with the white [horizontal logo](docs/brand.md); on a phone with a document open, the editor shows the W speech bubble.
 - Voice: plain, quiet, precise. Short sentences, no hype, no exclamation marks, no emoji in the UI. (assumption, derived from the library's "quiet, small, unobtrusive" identity)
 - The editor should echo the library's character: small, fast, unobtrusive; brand lives in precise details rather than decoration.
 
@@ -58,7 +58,7 @@ Whisper i18n is a pure-runtime i18n library for client-side SPAs in any framewor
 ## Product Principles
 
 1. **Small is the feature.** If a capability makes the editor noticeably heavier or more confusing, it does not ship.
-2. **Show the gap.** The first thing either user needs is what is missing or changed; the grid makes gaps and edits obvious at a glance.
+2. **Show the gap.** The first thing either user needs is what is missing or changed: a translator starts on their own language and its gaps, an owner on every language, and unsent edits are counted wherever they are.
 3. **Never surprise a repository.** Edits round-trip the file's structure and key order; nothing is written until the user has seen the diff and chosen PR or commit.
 4. **No JSON, no git required.** A translator can complete the whole job knowing only their language.
 5. **Trust through plainness.** Clear state, honest copy about where the token lives and what will be written.

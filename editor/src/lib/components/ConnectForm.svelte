@@ -9,13 +9,14 @@
 	 * @type {{
 	 *   initial: { repo: string, branch: string, dir: string },
 	 *   submitLabel?: string,
-	 *   busy?: boolean,
 	 *   pickFolder?: boolean,
-	 *   onsubmit: (v: { repo: string, branch: string, dir: string }) => void,
-	 *   children?: import('svelte').Snippet
+	 *   expand?: boolean,
+	 *   onsubmit: (v: { repo: string, branch: string, dir: string }) => void
 	 * }}
+	 * `pickFolder`: open the list of folders to choose from. `expand`: show branch and folder, for
+	 * example because opening the files failed; otherwise they show when one of them is set.
 	 */
-	let { initial, submitLabel = '', busy = false, pickFolder = false, onsubmit, children } = $props();
+	let { initial, submitLabel = '', pickFolder = false, expand = false, onsubmit } = $props();
 
 	// Local copies so that cancelling a dialog leaves the saved settings untouched.
 	const start = untrack(() => ({ ...initial }));
@@ -23,6 +24,7 @@
 	let branch = $state(start.branch);
 	let dir = $state(start.dir);
 	let error = $state('');
+	let more = $state(untrack(() => pickFolder || expand || !!(start.branch || start.dir)));
 	/** @type {HTMLInputElement | undefined} */ let dirInput = $state();
 
 	const valid = (/** @type {string} */ r) => /^[\w.-]+\/[\w.-]+$/.test(r);
@@ -67,6 +69,7 @@
 		const place = next === normaliseRepo(start.repo) ? start : config.places[next];
 		branch = place?.branch ?? '';
 		dir = place?.dir ?? '';
+		if (branch || dir) more = true;
 	}
 
 	// Several folders were found and none was clearly the one: open the list to pick from.
@@ -87,7 +90,7 @@
 
 <form class="connect" onsubmit={submit} novalidate>
 	<div class="field">
-		<label class="caption" for="c-repo">{t('connect.repo')}</label>
+		<label class="label" for="c-repo">{t('connect.repo')}</label>
 		<Combobox
 			id="c-repo"
 			class="input mono"
@@ -104,58 +107,74 @@
 			aria-describedby="c-repo-hint"
 			aria-invalid={!!error}
 		/>
-		<p id="c-repo-hint" class="hint">{repos.length ? t('connect.repoSuggest') : t('connect.repoHint')}</p>
+		{#if error}
+			<p id="c-repo-hint" class="error-text" role="alert">{error}</p>
+		{:else}
+			<p id="c-repo-hint" class="hint">{repos.length ? t('connect.repoSuggest') : t('connect.repoHint')}</p>
+		{/if}
 	</div>
-	<div class="row">
-		<div class="field">
-			<label class="caption" for="c-branch">{t('connect.branch')}</label>
-			<Combobox
-				id="c-branch"
-				class="input mono"
-				bind:value={branch}
-				options={branches.repo === current ? branches.names : []}
-				label={t('connect.branch')}
-				onopen={loadBranches}
-				placeholder={t('connect.branchPlaceholder')}
-				autocapitalize="off"
-				spellcheck="false"
-			/>
+	<details bind:open={more}>
+		<summary>{t('connect.branch')} · {t('connect.folder')}</summary>
+		<div class="row">
+			<div class="field">
+				<label class="label" for="c-branch">{t('connect.branch')}</label>
+				<Combobox
+					id="c-branch"
+					class="input mono"
+					bind:value={branch}
+					options={branches.repo === current ? branches.names : []}
+					label={t('connect.branch')}
+					onopen={loadBranches}
+					placeholder={t('connect.branchPlaceholder')}
+					autocapitalize="off"
+					spellcheck="false"
+				/>
+			</div>
+			<div class="field">
+				<label class="label" for="c-dir">{t('connect.folder')}</label>
+				<Combobox
+					id="c-dir"
+					class="input mono"
+					bind:value={dir}
+					bind:input={dirInput}
+					options={folders}
+					label={t('connect.folder')}
+					placeholder={t('connect.folderPlaceholder')}
+					autocapitalize="off"
+					spellcheck="false"
+				/>
+			</div>
 		</div>
-		<div class="field">
-			<label class="caption" for="c-dir">{t('connect.folder')}</label>
-			<Combobox
-				id="c-dir"
-				class="input mono"
-				bind:value={dir}
-				bind:input={dirInput}
-				options={folders}
-				label={t('connect.folder')}
-				placeholder={t('connect.folderPlaceholder')}
-				autocapitalize="off"
-				spellcheck="false"
-			/>
-		</div>
-	</div>
-	{#if error}<p class="error-text" role="alert">{error}</p>{/if}
-	{@render children?.()}
-	<button class="btn solid submit" disabled={busy}>{busy ? t('connect.loading') : submitLabel || t('connect.load')}</button>
+	</details>
+	<button class="btn solid wide">{submitLabel || t('connect.load')}</button>
 </form>
 
 <style>
 	.connect {
 		display: grid;
-		gap: 1rem;
+		gap: 1.25rem;
+	}
+	summary {
+		width: fit-content;
+		color: var(--act);
+		font-weight: 500;
 	}
 	.row {
 		display: grid;
 		gap: 1rem;
+		padding-top: 1rem;
 	}
 	@media (min-width: 30rem) {
 		.row {
 			grid-template-columns: 1fr 1fr;
 		}
 	}
-	.submit {
-		min-height: 2.75rem;
+	.wide {
+		justify-self: start;
+	}
+	@media (max-width: 30rem) {
+		.wide {
+			justify-self: stretch;
+		}
 	}
 </style>

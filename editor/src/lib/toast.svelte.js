@@ -1,8 +1,8 @@
 // App-wide status messages. Errors stay until dismissed; other messages clear
-// themselves. A message that names files or lost edits is pinned: it stays, above
-// the others, until the user closes it.
+// themselves. A message that names files or lost edits is pinned: it stays above the
+// grid until the user closes it.
 
-/** @typedef {{ text: string, tone: 'info' | 'error' | 'success', action?: { label: string, href?: string, run?: () => void } }} Toast */
+/** @typedef {{ text: string, tone: 'info' | 'error' | 'success', action?: { label: string, run: () => void } }} Toast */
 
 export const toast = $state({ /** @type {Toast | null} */ current: null, /** @type {Toast | null} */ pinned: null });
 

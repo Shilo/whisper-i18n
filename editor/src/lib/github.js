@@ -7,10 +7,11 @@ import { isLocaleFile } from './lang.js';
 const API = 'https://api.github.com';
 
 class GitHubError extends Error {
-	/** @param {string} message @param {number} status */
-	constructor(message, status) {
+	/** @param {string} message @param {number} status @param {boolean} [conflict]  someone else changed the branch: read it again */
+	constructor(message, status, conflict = false) {
 		super(message);
 		this.status = status;
+		this.conflict = conflict;
 	}
 }
 
@@ -30,15 +31,21 @@ export async function api(token, path, opts = {}) {
 		},
 		body: opts.body ? JSON.stringify(opts.body) : undefined,
 		cache: 'no-store'
+	}).catch(() => {
+		throw new GitHubError(t('errors.offline'), 0);
 	});
 	if (!res.ok) {
 		const detail = await res.json().catch(() => ({}));
-		throw new GitHubError(explain(res.status, detail.message, path), res.status);
+		throw new GitHubError(explain(res.status, detail.message, path), res.status, isConflict(res.status, detail.message));
 	}
 	if (res.status === 204) return null;
 	// Decoded by hand: res.text() drops a byte order mark, and the file must keep it.
 	return opts.raw ? new TextDecoder('utf-8', { ignoreBOM: true }).decode(await res.arrayBuffer()) : res.json();
 }
+
+/** A branch that moved is refused as 409, or as 422 "not a fast forward". */
+/** @param {number} status @param {string | undefined} message */
+const isConflict = (status, message) => status === 409 || (status === 422 && /fast.?forward/i.test(message || ''));
 
 /** @param {number} status @param {string | undefined} message @param {string} path */
 function explain(status, message, path) {
@@ -49,9 +56,7 @@ function explain(status, message, path) {
 		if (path.includes('/git/ref') || path.includes('/git/trees/')) return t('errors.branchNotFound');
 		return t('errors.repoNotFound');
 	}
-	if (status === 409 || (status === 422 && /fast.?forward/i.test(message || ''))) {
-		return t('errors.conflict');
-	}
+	if (isConflict(status, message)) return t('errors.conflict');
 	return message ? t('errors.statusMessage', { status, message }) : t('errors.status', { status });
 }
 
@@ -180,13 +185,15 @@ export function readFile(token, repo, branch, path) {
 }
 
 /**
- * Commit whole-file contents on top of `parent` and move `branch` to it.
+ * Commit whole-file contents on top of `base` and move `branch` to it.
  * Uses inline tree content, so the commit costs three requests however many files change.
- * @param {string} token @param {string} repo @param {string} branch @param {string} parent
+ * @param {string} token @param {string} repo @param {string} branch @param {string} base
  * @param {{ path: string, text: string }[]} files @param {string} message
+ * @param {string | null} [at]  where the branch stands, when an earlier try left it elsewhere than `base`
+ * @param {string[]} [made]  collects the new commit, before the branch moves to it
  */
-async function commitFiles(token, repo, branch, parent, files, message) {
-	const commit = await api(token, `/repos/${repo}/git/commits/${parent}`);
+async function commitFiles(token, repo, branch, base, files, message, at = null, made = []) {
+	const commit = await api(token, `/repos/${repo}/git/commits/${base}`);
 	const tree = await api(token, `/repos/${repo}/git/trees`, {
 		method: 'POST',
 		body: {
@@ -194,10 +201,14 @@ async function commitFiles(token, repo, branch, parent, files, message) {
 			tree: files.map((f) => ({ path: f.path, mode: '100644', type: 'blob', content: f.text }))
 		}
 	});
+	const moved = at && at !== base;
+	// The earlier try got this far: the branch holds these very files already.
+	if (moved && (await api(token, `/repos/${repo}/git/commits/${at}`)).tree.sha === tree.sha) return at;
 	const next = await api(token, `/repos/${repo}/git/commits`, {
 		method: 'POST',
-		body: { message, tree: tree.sha, parents: [parent] }
+		body: { message, tree: tree.sha, parents: moved ? [at, base] : [base] }
 	});
+	made.push(next.sha);
 	await api(token, `/repos/${repo}/git/refs/heads/${encodePath(branch)}`, {
 		method: 'PATCH',
 		body: { sha: next.sha, force: false }
@@ -216,29 +227,34 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /**
  * Submit edited locale files as a pull request or a direct commit.
  *
- * Before writing, the current SHAs of the touched files are compared with the
- * SHAs seen at load time, so the editor never overwrites changes someone else
- * pushed in the meantime. Contributors without push access get a fork.
+ * The SHAs of the touched files are compared with the SHAs seen at load time, in the very commit
+ * the new one is built on. What someone else pushed before it stops the send here, and what they
+ * push after it makes GitHub refuse the branch, so nothing of theirs is overwritten.
+ * Contributors without push access get a fork.
+ *
+ * GitHub can accept a request whose answer is lost on the way. `attempt` remembers the branch
+ * and the commits made for it: with the same object, trying again goes on with that branch
+ * and its pull request instead of opening a second one.
  *
  * @param {{
  *   token: string, repo: string, branch: string, dir: string, mode: 'pr' | 'commit',
  *   files: { path: string, text: string, sha: string | null }[],
- *   title: string, body: string, canPush: boolean
+ *   title: string, body: string, canPush: boolean, attempt?: Attempt
  * }} o
  * @returns {Promise<{ mode: 'pr', url: string, number: number } | { mode: 'commit', sha: string }>}
  */
 export async function submit(o) {
-	const { files: current } = await listLocaleFiles(o.token, o.repo, o.branch, o.dir);
+	const base = await headSha(o.token, o.repo, o.branch);
+	const { files: current } = await listLocaleFiles(o.token, o.repo, base, o.dir);
 	const shaByPath = new Map(current.map((f) => [f.path, f.sha]));
 	const stale = o.files.filter((f) => (shaByPath.get(f.path) ?? null) !== f.sha);
 	if (stale.length) {
 		throw new GitHubError(
 			t('errors.stale', { files: stale.map((f) => f.path.split('/').pop()).join(', '), branch: o.branch }),
-			409
+			409,
+			true
 		);
 	}
-
-	const base = await headSha(o.token, o.repo, o.branch);
 
 	if (o.mode === 'commit') {
 		const sha = await commitFiles(o.token, o.repo, o.branch, base, o.files, o.title);
@@ -247,15 +263,31 @@ export async function submit(o) {
 
 	// Pull request: write to a new branch in the repository, or in the user's fork.
 	let target = o.repo;
-	let headOwner = '';
+	let owner = o.repo.split('/')[0];
 	if (!o.canPush) {
 		const fork = await api(o.token, `/repos/${o.repo}/forks`, { method: 'POST', body: { default_branch_only: true } });
 		target = fork.full_name;
-		headOwner = fork.owner.login;
+		owner = fork.owner.login;
 	}
-	const branch = `whisper/translations-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}`;
+
+	const attempt = o.attempt ?? {};
+	/** Where an earlier try left its branch; null when it is not there. */
+	/** @type {string | null} */
+	let at = null;
+	if (attempt.branch) {
+		at = await headSha(o.token, target, attempt.branch).catch((e) => {
+			if (e.status !== 404) throw e;
+			return null;
+		});
+		// Someone else has committed to it since: leave it as it is.
+		if (at && !attempt.made?.includes(at)) at = attempt.branch = null;
+	}
+	const branch = (attempt.branch ||= `whisper/translations-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}`);
+	const made = at ? (attempt.made ??= []) : (attempt.made = [base]);
+	const [pull] = at ? await api(o.token, `/repos/${o.repo}/pulls?state=open&head=${encodeURIComponent(`${owner}:${branch}`)}`) : [];
+
 	// A fresh fork can take a few seconds before it accepts writes.
-	for (let attempt = 0; ; attempt++) {
+	for (let tries = 0; !at; tries++) {
 		try {
 			await api(o.token, `/repos/${target}/git/refs`, {
 				method: 'POST',
@@ -263,20 +295,25 @@ export async function submit(o) {
 			});
 			break;
 		} catch (e) {
-			if (target === o.repo || attempt >= 8) throw e;
+			if (target === o.repo || tries >= 8) throw e;
 			await wait(1500);
 		}
 	}
-	await commitFiles(o.token, target, branch, base, o.files, o.title);
-	const pr = await api(o.token, `/repos/${o.repo}/pulls`, {
-		method: 'POST',
-		body: {
-			title: o.title,
-			body: o.body,
-			head: headOwner ? `${headOwner}:${branch}` : branch,
-			base: o.branch,
-			maintainer_can_modify: true
-		}
-	});
+	await commitFiles(o.token, target, branch, base, o.files, o.title, at, made);
+	const text = { title: o.title, body: o.body };
+	const pr = !pull
+		? await api(o.token, `/repos/${o.repo}/pulls`, {
+				method: 'POST',
+				body: { ...text, head: o.canPush ? branch : `${owner}:${branch}`, base: o.branch, maintainer_can_modify: true }
+			})
+		: pull.title === o.title && (pull.body ?? '') === o.body
+			? pull
+			: await api(o.token, `/repos/${o.repo}/pulls/${pull.number}`, { method: 'PATCH', body: text });
 	return { mode: 'pr', url: pr.html_url, number: pr.number };
 }
+
+/**
+ * What a send did on GitHub so far: the branch for its pull request, and the commits this editor
+ * put there. Plain data, kept with the draft.
+ * @typedef {{ branch?: string | null, made?: string[] }} Attempt
+ */

@@ -214,10 +214,15 @@ export class LocaleDoc {
 		if (!key.trim()) return t('key.enter');
 		if (key !== key.trim() || /\s/.test(key)) return t('key.spaces');
 		if (/^\.|\.$|\.\./.test(key)) return t('key.emptySegment');
+		return this.#taken(key, current);
+	}
+
+	/** Why a row other than `current` leaves no room for the name, or null. */
+	/** @param {string} key @param {string} current */
+	#taken(key, current) {
 		if (key !== current && this.keys.includes(key)) return t('key.exists');
 		const clash = this.keys.find((k) => k !== current && (k.startsWith(key + '.') || key.startsWith(k + '.')));
-		if (clash) return t('key.conflict', { key: clash });
-		return null;
+		return clash ? t('key.conflict', { key: clash }) : null;
 	}
 
 	/** @param {string} key */
@@ -239,7 +244,7 @@ export class LocaleDoc {
 	/** @param {string} from @param {string} to */
 	renameKey(from, to) {
 		const i = this.keys.indexOf(from);
-		if (i === -1 || from === to || this.isFixedKey(from)) return;
+		if (i === -1 || this.keys.includes(to) || this.isFixedKey(from)) return;
 		this.keys[i] = to;
 		const original = this.renamed[from] ?? from;
 		delete this.renamed[from];
@@ -268,6 +273,31 @@ export class LocaleDoc {
 	/** @param {string} key */
 	restoreKey(key) {
 		delete this.deleted[key];
+	}
+
+	/**
+	 * Undo one change of the review. A rename goes back only while its old name is free: another
+	 * key may have taken it since.
+	 * @param {string} lang @param {string} key
+	 * @returns {string | null} why it cannot be undone, or null when it was
+	 */
+	revert(lang, key) {
+		const from = this.renamed[key];
+		if (this.deleted[key]) this.restoreKey(key);
+		else if (from) {
+			const taken = this.#taken(from, key);
+			if (taken) return taken;
+			this.renameKey(key, from);
+		} else this.set(lang, key, this.base[lang]?.[key] ?? '');
+		return null;
+	}
+
+	/** The same files with no edit in them. */
+	unedited() {
+		const list = Object.entries(this.files)
+			.filter(([, f]) => f.parsed)
+			.map(([lang, f]) => ({ name: `${lang}.json`, path: f.path, sha: f.sha, text: f.parsed?.text ?? '' }));
+		return new LocaleDoc(list, this.dir, this.source);
 	}
 
 	/** @param {string} lang */
@@ -315,8 +345,7 @@ export class LocaleDoc {
 			}
 			// Keys renamed away disappear from this.keys entirely.
 			for (const k of [...Object.keys(base), ...empty]) if (!live.has(k)) e[k] = null;
-			const isNew = this.files[lang].sha === null && !this.files[lang].parsed;
-			if (Object.keys(e).length || isNew) out[lang] = e;
+			if (Object.keys(e).length) out[lang] = e;
 		}
 		return out;
 	}

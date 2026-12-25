@@ -4,14 +4,15 @@
 	import { languageName, LANG_PATTERN } from '../lang.js';
 	import { split } from '../i18n.js';
 
-	/** @type {{ open: boolean, doc: import('../doc.svelte.js').LocaleDoc, ondone: (lang: string) => void }} */
-	let { open = $bindable(), doc, ondone } = $props();
+	/** `start`: the code to begin with, when a link asked for a language that has no file yet. */
+	/** @type {{ open: boolean, doc: import('../doc.svelte.js').LocaleDoc, start?: string, ondone: (lang: string) => void }} */
+	let { open = $bindable(), doc, start = '', ondone } = $props();
 
 	let code = $state('');
 	let touched = $state(false);
 
 	$effect(() => {
-		if (open) (code = ''), (touched = false);
+		if (open) (code = start), (touched = false);
 	});
 
 	let c = $derived(code.trim());
@@ -39,7 +40,7 @@
 
 <Dialog bind:open title={t('lang.title')}>
 	<form id="lang-form" class="field" onsubmit={submit} novalidate>
-		<label class="caption" for="l-code">{t('lang.code')}</label>
+		<label class="label" for="l-code">{t('lang.code')}</label>
 		<!-- svelte-ignore a11y_autofocus -->
 		<input
 			id="l-code"
@@ -58,7 +59,7 @@
 			<p id="l-hint" class="error-text">{error}</p>
 		{:else}
 			<p id="l-hint" class="hint">
-				{#if name && name !== c}{name}. {/if}{#each split(t('lang.creates')) as part, i (i)}{#if i % 2}<code>{doc.dir}/{c || 'xx'}.json</code
+				{#if name && name !== c}{name}.{' '}{/if}{#each split(t('lang.creates')) as part, i (i)}{#if i % 2}<code>{doc.dir}/{c || 'xx'}.json</code
 					>{:else}{part}{/if}{/each}
 			</p>
 		{/if}

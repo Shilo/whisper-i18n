@@ -1,5 +1,6 @@
 <script>
 	import Dialog from './Dialog.svelte';
+	import { localeDir } from 'whisper-i18n';
 	import { t } from 'whisper-i18n/svelte';
 	import { languageName } from '../lang.js';
 
@@ -48,7 +49,7 @@
 <Dialog bind:open title={renaming ? t('key.renameTitle') : t('key.add')}>
 	<form id="key-form" class="form" onsubmit={submit} novalidate>
 		<div class="field">
-			<label class="caption" for="k-key">{t('key.key')}</label>
+			<label class="label" for="k-key">{t('key.key')}</label>
 			<!-- svelte-ignore a11y_autofocus -->
 			<input
 				id="k-key"
@@ -73,8 +74,8 @@
 			<p class="hint">{t('key.renameHint')}</p>
 		{:else}
 			<div class="field">
-				<label class="caption" for="k-text">{t('key.text', { lang: languageName(doc.source) })} <span class="opt">{t('common.optional')}</span></label>
-				<textarea id="k-text" class="input" rows="2" bind:value={text} lang={doc.source} dir="auto"></textarea>
+				<label class="label" for="k-text">{t('key.text', { lang: languageName(doc.source) })} <span>{t('common.optional')}</span></label>
+				<textarea id="k-text" class="input" rows="2" bind:value={text} lang={doc.source} dir={localeDir(doc.source)}></textarea>
 			</div>
 		{/if}
 	</form>
@@ -88,14 +89,5 @@
 	.form {
 		display: grid;
 		gap: 1rem;
-	}
-	textarea {
-		resize: vertical;
-	}
-	.opt {
-		font-weight: 400;
-		letter-spacing: 0.04em;
-		text-transform: none;
-		color: var(--ink-2);
 	}
 </style>

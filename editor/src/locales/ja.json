@@ -24,15 +24,12 @@
 		"where": "{branch} ブランチの {dir}",
 		"in": "{dir}",
 		"demoSettings": "デモの設定",
-		"sample": "サンプルファイル",
-		"demo": "デモ"
+		"sample": "サンプルファイル"
 	},
 	"signIn": {
 		"headline": "JSON に触れずにアプリを翻訳します。",
 		"intro": "{library} を使う GitHub リポジトリの言語ファイルを開き、足りない翻訳を埋めて、プルリクエストとして送り返します。エディターはブラウザーの中で動きます。",
 		"example": "例：キーごとに 1 行、言語ごとに 1 つの入力欄",
-		"yourEdit": "あなたの編集",
-		"stillMissing": "未翻訳",
 		"title": "GitHub でサインイン",
 		"why": "ファイルの読み込みとプルリクエストの作成に必要です。",
 		"enterCode": "このコードを GitHub で入力してから、ここに戻ってください。",
@@ -53,14 +50,13 @@
 		"rememberHint": "自分のコンピューターでのみ使ってください。チェックしない場合は、このタブを閉じるとサインアウトします。",
 		"pasteFirst": "先にトークンを貼り付けてください。",
 		"tokenRejected": "GitHub がこのトークンを受け付けませんでした。全体がコピーされているか、期限が切れていないかを確認してください。",
-		"lookingTitle": "見てみるだけですか？",
 		"lookingHint": "サンプルファイルでエディターを試せます。どこにも何も送信されません。",
+		"how": "サインインの仕組み",
 		"privacy": "貼り付けたトークンは api.github.com にのみ送信されます。トークンはこのタブ（セッションストレージ）に保持され、タブを閉じると破棄されます。このデバイスでサインインしたままにすることを選んだ場合を除きます。",
 		"relay": "「{button}」では、サインインを完了するためだけに、サインイン用のコードと発行されたトークンが、開発者が Cloudflare で運用する小さな中継サーバーを通ります。",
 		"terms": "利用規約とプライバシー"
 	},
 	"invite": {
-		"kicker": "翻訳",
 		"title": "{name} の翻訳に協力する",
 		"intro": "GitHub でサインインし、あなたの言語で足りない部分を埋めて、レビュー用のプルリクエストとして {owner} に送ってください。",
 		"languages": {
@@ -94,7 +90,6 @@
 		"folder": "言語ファイルのフォルダー",
 		"folderPlaceholder": "自動で検出",
 		"load": "ファイルを読み込む",
-		"loading": "読み込み中…",
 		"openThese": "これらのファイルを開く",
 		"badRepo": "所有者/リポジトリ の形式で入力してください（例：{example}）。",
 		"noneFound": "{branch} に言語ファイルが見つかりませんでした。言語ファイルのあるフォルダーを入力してください。",
@@ -163,11 +158,12 @@
 	},
 	"toolbar": {
 		"search": "キーとテキストを検索",
+		"into": "翻訳先",
+		"allLanguages": "すべての言語",
 		"show": "表示",
 		"all": "すべて",
 		"missing": "未翻訳",
 		"edited": "編集済み",
-		"next": "次へ",
 		"nextMissing": "次の未翻訳",
 		"nextTitle": "次の未翻訳の入力欄へ移動（Alt+N）",
 		"addKey": "キーを追加",
@@ -175,9 +171,6 @@
 		"languages": "表示する言語",
 		"langMissing": "{lang}：未翻訳 {count} 件",
 		"langComplete": "{lang}：完了",
-		"source": "ソース",
-		"missingState": "未翻訳",
-		"complete": "完了",
 		"language": "言語"
 	},
 	"status": {
@@ -189,6 +182,7 @@
 			"other": "{count} 個のファイル"
 		},
 		"draft": "下書きをこのブラウザーに保存中",
+		"notSaved": "下書きをこのブラウザーに保存できません。このタブを閉じる前に編集を送信してください。",
 		"none": "まだ編集はありません",
 		"keys": "{enter} 次の行 {shiftEnter} 改行 {esc} 入力欄を元に戻す",
 		"review": "確認して送信"
@@ -245,12 +239,6 @@
 	"review": {
 		"title": "変更の確認",
 		"nothing": "送信するものはありません。グリッドで行った編集がここに表示されます。",
-		"summary": "概要",
-		"files": "ファイル",
-		"added": "追加",
-		"changed": "変更",
-		"removed": "削除",
-		"issues": "プレースホルダーの問題",
 		"newFile": "新規ファイル",
 		"changes": {
 			"other": "{count} 件の変更"
@@ -269,24 +257,21 @@
 		"prForkHint": "あなたのフォークにブランチを作り、プルリクエストは {repo} に送られます。",
 		"commit": "{branch} にコミット",
 		"commitHint": "ブランチに直接反映します。メンテナー向けです。",
-		"commitNeeds": "リポジトリへの書き込み権限が必要です。",
 		"prTitle": "プルリクエストのタイトル",
 		"commitMessage": "コミットメッセージ",
 		"note": "レビュアーへのメモ",
-		"declaration": "申告",
-		"declPr": "{repo} の {langs} への {changes}。{branch} へのプルリクエストとして送ります。",
-		"declPrIssues": "{repo} の {langs} への {changes}（{issues}）。{branch} へのプルリクエストとして送ります。",
-		"declCommit": "{repo} の {langs} への {changes}。{branch} に直接コミットします。",
-		"declCommitIssues": "{repo} の {langs} への {changes}（{issues}）。{branch} に直接コミットします。",
+		"leadPr": "{repo} の {langs} への {changes}。{branch} へのプルリクエストとして送ります。",
+		"leadPrIssues": "{repo} の {langs} への {changes}（{issues}）。{branch} へのプルリクエストとして送ります。",
+		"leadCommit": "{repo} の {langs} への {changes}。{branch} に直接コミットします。",
+		"leadCommitIssues": "{repo} の {langs} への {changes}（{issues}）。{branch} に直接コミットします。",
 		"issueCount": {
 			"other": "プレースホルダーの問題 {count} 件"
 		},
 		"demoNote": "デモ：このタブの外には何も出ません。",
-		"sender": "差出人",
-		"demoVisitor": "デモの訪問者",
-		"you": "あなた",
 		"sending": "送信中…",
-		"openPr": "プルリクエストを作成"
+		"openPr": "プルリクエストを作成",
+		"sentHint": "{owner} が GitHub で確認します。マージされるまで、表には編集前のファイルが表示されます。",
+		"reload": "ファイルを再読み込み"
 	},
 	"errors": {
 		"invalidJson": "{file} は有効な JSON ではありません（{detail}）。先にリポジトリで修正してください。",
@@ -294,6 +279,7 @@
 		"duplicate": "{file} は {key} を 2 回定義しています（ネストとドット付きキーで 1 回ずつ）。先にリポジトリで修正してください。",
 		"token": "GitHub がトークンを拒否しました。もう一度サインインしてください。",
 		"rateLimit": "GitHub のレート制限に達しました。数分待ってからもう一度お試しください。",
+		"offline": "GitHub に接続できません。接続を確認してから、もう一度お試しください。",
 		"folderNotFound": "そのフォルダーまたはブランチが見つかりませんでした。両方の名前を確認してください。",
 		"branchNotFound": "そのブランチが見つかりませんでした。名前を確認してください。",
 		"repoNotFound": "リポジトリが見つかりません。所有者/名前とブランチ、そしてサインインした GitHub アカウント（またはトークン）からこのリポジトリが見えるかを確認してください。",

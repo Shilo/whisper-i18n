@@ -32,49 +32,39 @@
 </script>
 
 <header class="bar" class:compact={!!address || demo}>
-	<span class="mark">
+	<!-- The homepage of the library is one level above the editor. -->
+	<a class="home" href="{import.meta.env.BASE_URL}../">
 		<picture>
 			{#if address || demo}
-				<source media="(max-width: 47.99rem)" srcset={import.meta.env.BASE_URL + 'brand/icon.svg'} />
+				<source media="(max-width: 47.99rem)" srcset="{import.meta.env.BASE_URL}brand/icon.svg" />
 			{/if}
-			<source media="(prefers-color-scheme: dark)" srcset={import.meta.env.BASE_URL + 'brand/stacked.svg'} />
-			<img src={import.meta.env.BASE_URL + 'brand/stacked-light.svg'} alt="Whisper i18n" width="125" height="40" />
+			<img src="{import.meta.env.BASE_URL}brand/inline.svg" alt="Whisper i18n" width="143" height="28" />
 		</picture>
-		<span class="sub">{t('app.mark')}</span>
-	</span>
+	</a>
+	<span class="sub">{t('app.mark')}</span>
 
-	{#if address}
-		<button class="address" onclick={onsettings} title={t('bar.change')}>
-			<span class="repo">{address.repo}</span>
+	{#if address || demo}
+		<button class="btn address" onclick={onsettings} title={demo ? t('bar.demoSettings') : t('bar.change')}>
+			<span class="repo">{address ? address.repo : t('bar.sample')}</span>
 			<span class="meta"
-				>{#each split(t('bar.where')) as part, i (i)}{#if i % 2}{part === 'branch' ? address.branch : address.dir}{:else}<span class="sep"
-							>{part}</span
-						>{/if}{/each}</span
-			>
-			<Icon name="settings" size={16} />
-		</button>
-	{:else if demo}
-		<button class="address" onclick={onsettings} title={t('bar.demoSettings')}>
-			<span class="repo">{t('bar.sample')}</span>
-			<span class="meta"
-				>{#each split(t('bar.in')) as part, i (i)}{#if i % 2}src/locales{:else}<span class="sep">{part}</span>{/if}{/each}</span
+				>{#each split(t(address ? 'bar.where' : 'bar.in')) as part, i (i)}{#if i % 2}<code>{part === 'branch' ? address?.branch : (address?.dir ?? 'src/locales')}</code
+					>{:else}{part}{/if}{/each}</span
 			>
 			<Icon name="settings" size={16} />
 		</button>
 	{/if}
 
 	<div class="end">
-		<label class="btn quiet pick" title={t('language.label')}>
-			<Icon name="lang" size={16} />
-			<span class="pick-code" aria-hidden="true">{getLocale()}</span>
+		<label class="btn pick" title={t('language.label')}>
+			<Icon name="lang" size={18} />
+			<span class="pick-name" aria-hidden="true">{localeName(getLocale())}</span>
 			<select aria-label={t('language.label')} value={auto ? '' : getLocale()} onchange={pick}>
 				<option value="">{t('language.automatic', { name: localeName(detectLocale() || 'en') })}</option>
 				{#each [...getLocales()].sort() as id (id)}<option value={id} lang={id}>{localeName(id)}</option>{/each}
 			</select>
 		</label>
 		{#if demo}
-			<span class="demo-tag">{t('bar.demo')}</span>
-			<button class="btn quiet" onclick={onexitdemo}>{t('common.exitDemo')}</button>
+			<button class="btn" onclick={onexitdemo}>{t('common.exitDemo')}</button>
 		{:else if auth.token}
 			{#if auth.user}
 				<span class="user">
@@ -82,90 +72,78 @@
 					<span class="login">{auth.user.login}</span>
 				</span>
 			{/if}
-			<button class="btn quiet icon" aria-label={t('common.signOut')} title={t('common.signOut')} onclick={onsignout}><Icon name="out" /></button>
+			<button class="btn icon" aria-label={t('common.signOut')} title={t('common.signOut')} onclick={onsignout}><Icon name="out" /></button>
 		{/if}
 	</div>
 </header>
 
 <style>
 	.bar {
+		--focus: #fff;
 		display: flex;
+		flex-wrap: wrap; /* with enlarged text */
 		align-items: center;
 		gap: 0.75rem;
-		min-height: var(--bar-h);
-		padding: 0 0.5rem 0 0.75rem;
-		background: var(--paper-2);
-		border-bottom: 1px solid var(--rule-strong);
+		min-height: 3.5rem;
+		padding: 0.25rem 0.5rem 0.25rem 1rem;
+		background: var(--bar);
+		color: #fff;
 	}
-	.mark {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
+	.home {
 		flex: none;
+		border-radius: 4px;
 	}
-	.mark img {
+	.home img {
 		display: block;
 	}
 	.sub {
-		font-size: var(--t-cap);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--form-ink);
-		padding-top: 0.15rem;
+		font-size: var(--t-ui);
+		/* On the baseline of the lettering, which sits above the tail of the W. */
+		padding-top: 0.125rem;
 	}
-	.address {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
+	.bar .btn {
 		min-width: 0;
-		min-height: 2.25rem;
-		padding: 0 0.625rem;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius);
-		background: var(--field);
-		color: var(--form-ink);
-		font-family: var(--mono);
-		font-size: var(--t-sm);
-		cursor: pointer;
+		border-color: transparent;
+		background: transparent;
+		color: inherit;
 	}
-	.address:hover {
-		border-color: var(--form-ink);
+	.bar .btn:hover {
+		background: rgb(255 255 255 / 0.12);
+	}
+	.bar .address {
+		flex: 1 1 5.5rem;
+		max-width: max-content;
+		border-color: var(--bar-line);
+		padding: 0 0.625rem;
 	}
 	.repo {
-		color: var(--ink);
 		font-weight: 600;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
+	.repo,
 	.meta {
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
-	.sep {
-		font-family: var(--font);
-		color: var(--ink-2);
+	.meta {
+		font-weight: 400;
 	}
 	.end {
 		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
 		align-items: center;
-		gap: 0.375rem;
-		margin-left: auto;
-		flex: none;
+		gap: 0.25rem;
+		max-width: 100%;
+		margin-inline-start: auto;
 	}
 	.pick {
 		position: relative;
-		gap: 0.375rem;
-		padding: 0 0.5rem;
+		padding: 0 0.625rem;
 	}
 	.pick:has(select:focus-visible) {
-		outline: 2px solid var(--form-ink);
+		outline: 2px solid #fff;
 		outline-offset: 2px;
-	}
-	.pick-code {
-		font: 600 var(--t-sm) var(--mono);
 	}
 	/* The native list does the work; it covers the button so a click or tap anywhere opens it. */
 	.pick select {
@@ -180,34 +158,24 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		color: var(--ink-2);
+		padding-inline-start: 0.5rem;
 	}
 	.user img {
 		border-radius: 50%;
-		border: 1px solid var(--rule);
 	}
-	.demo-tag {
-		padding: 0.1rem 0.4rem;
-		border: 1px solid var(--form-ink);
-		color: var(--form-ink);
-		font-size: var(--t-cap);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-	@media (max-width: 47.99rem) {
-		.compact .mark img {
-			width: 32px;
-			height: 32px;
-		}
-		.sub,
-		.meta,
-		.login {
+	@media (max-width: 64rem) {
+		.compact .meta {
 			display: none;
 		}
 	}
-	@media (max-width: 26rem) {
-		.compact .pick-code {
+	@media (max-width: 47.99rem) {
+		.compact .home img {
+			width: 36px;
+			height: 36px;
+		}
+		.compact .sub,
+		.compact .pick-name,
+		.login {
 			display: none;
 		}
 	}

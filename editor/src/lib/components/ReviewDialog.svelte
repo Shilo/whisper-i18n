@@ -1,14 +1,16 @@
 <script>
+	import { tick } from 'svelte';
+	import { localeDir } from 'whisper-i18n';
 	import Dialog from './Dialog.svelte';
 	import Icon from './Icon.svelte';
 	import { showPlaceholder } from '../json.js';
 	import { t } from 'whisper-i18n/svelte';
 	import { languageName } from '../lang.js';
 	import { split } from '../i18n.js';
-	import { auth } from '../session.svelte.js';
 
 	/**
-	 * The declaration: every change, file by file, then how to send it.
+	 * What would be sent: every change, file by file, then how to send it. A failure and the
+	 * result show here too. It lists every file, also those whose column is not on screen.
 	 * @type {{
 	 *   open: boolean,
 	 *   doc: import('../doc.svelte.js').LocaleDoc,
@@ -17,56 +19,89 @@
 	 *   demo: boolean,
 	 *   canPush: boolean,
 	 *   mode: 'pr' | 'commit',
+	 *   title: string | null,
+	 *   note: string,
 	 *   sending: boolean,
+	 *   error: { message: string, status?: number, conflict?: boolean } | null,
+	 *   sent: { title?: string, text: string, href?: string } | null,
+	 *   ongoto: (lang: string, key: string) => void,
+	 *   onreload: () => void,
+	 *   onsignin: () => void,
+	 *   ondiscard: () => void,
 	 *   onsend: (o: { mode: 'pr' | 'commit', title: string, body: string, files: import('../doc.svelte.js').OutFile[] }) => void
 	 * }}
+	 * `title` is what was typed; null while the title follows the files.
 	 */
-	let { open = $bindable(), doc, repo, branch, demo, canPush, mode = $bindable(), sending, onsend } = $props();
+	let {
+		open = $bindable(),
+		doc,
+		repo,
+		branch,
+		demo,
+		canPush,
+		mode = $bindable(),
+		title = $bindable(),
+		note = $bindable(),
+		sending,
+		error,
+		sent,
+		ongoto,
+		onreload,
+		onsignin,
+		ondiscard,
+		onsend
+	} = $props();
 
 	let files = $derived(open ? doc.outputFiles() : []);
-	let totals = $derived.by(() => {
-		let added = 0, changed = 0, removed = 0, warnings = 0;
-		for (const f of files)
-			for (const c of f.changes) {
-				const to = Object.hasOwn(doc.renamed, c.key);
-				const from = Object.values(doc.renamed).includes(c.key) && c.after === undefined;
-				if (from) continue; // counted once, on the renamed key
-				if (to) changed++;
-				else if (c.before === undefined) added++;
-				else if (c.after === undefined) removed++;
-				else changed++;
-				if (warningFor(f.lang, c)) warnings++;
-			}
-		return { added, changed, removed, warnings };
-	});
+	/** Placeholder problems among the changes, by the grid's own check, so both always agree. */
+	let issues = $derived(files.reduce((n, f) => n + f.changes.filter((c) => warningFor(f.lang, c)).length, 0));
 
 	let changeTotal = $derived(files.reduce((n, f) => n + f.changes.length, 0));
 	let langList = $derived(files.map((f) => languageName(f.lang, true)).join(', '));
 
 	let renamedTo = $derived(Object.fromEntries(Object.entries(doc.renamed).map(([to, from]) => [from, to])));
 
-	let title = $state('');
-	let body = $state('');
-	$effect(() => {
-		if (open) {
-			const langs = files.filter((f) => f.lang !== doc.source).map((f) => f.lang);
-			// Read on GitHub by the repository's maintainers, so in English, as the commit conventions are.
-			title = langs.length && langs.length <= 3 ? `i18n: update ${langs.join(', ')} translations` : 'i18n: update translations';
-			body = '';
-		}
+	// Read on GitHub by the repository's maintainers, so in English, as the commit conventions are.
+	let autoTitle = $derived.by(() => {
+		const langs = files.filter((f) => f.lang !== doc.source).map((f) => f.lang);
+		return langs.length && langs.length <= 3 ? `i18n: update ${langs.join(', ')} translations` : 'i18n: update translations';
 	});
 
-	/** The grid's own check, so the grid and the review always agree. */
+	/** An undo that another key stands in the way of: the change it belongs to, and why. */
+	let refused = $state({ at: '', why: '' });
+	$effect(() => {
+		if (open) refused = { at: '', why: '' };
+	});
+
+	/** @type {HTMLElement | undefined} */ let list = $state();
+	/** @type {HTMLElement | undefined} */ let done = $state();
+	/** @type {HTMLElement | undefined} */ let remedy = $state();
+	/** @type {HTMLElement | undefined} */ let sendButton = $state();
+	// The button that sent is gone, or was disabled: the next step takes the focus.
+	$effect(() => {
+		if (sent || error) tick().then(() => (sent ? done : (remedy ?? sendButton))?.focus());
+	});
+
 	/** @param {string} lang @param {{ key: string, after: string | undefined }} c */
 	const warningFor = (lang, c) => (c.after === undefined ? null : doc.warning(lang, c.key));
 
-	/** @param {string} lang @param {string} key */
-	function revert(lang, key) {
-		if (doc.deleted[key]) return doc.restoreKey(key);
-		const from = doc.renamed[key];
-		if (from) return doc.renameKey(key, from);
-		doc.set(lang, key, doc.base[lang]?.[key] ?? '');
+	/** @param {{ missing: string[], extra: string[] }} w */
+	const describe = (w) =>
+		[
+			w.missing.length && t('grid.missingPlaceholders', { placeholders: w.missing.map(showPlaceholder).join(' ') }),
+			w.extra.length && t('grid.extraPlaceholders', { placeholders: w.extra.map(showPlaceholder).join(' ') })
+		]
+			.filter(Boolean)
+			.join(' · ');
+
+	function firstIssue() {
+		const el = /** @type {HTMLElement | null | undefined} */ (list?.querySelector('.issue'));
+		el?.scrollIntoView({ block: 'center' });
+		el?.focus({ preventScroll: true });
 	}
+
+	/** @param {string} lang @param {string} key */
+	const revert = (lang, key) => (refused = { at: `${lang} ${key}`, why: doc.revert(lang, key) ?? '' });
 
 	/** @param {import('../doc.svelte.js').OutFile} f */
 	function download(f) {
@@ -79,164 +114,157 @@
 	function send() {
 		onsend({
 			mode,
-			title: title.trim() || 'i18n: update translations',
-			body: body.trim(),
+			title: (title ?? '').trim() || autoTitle,
+			body: note.trim(),
 			files
 		});
 	}
 </script>
 
-<Dialog bind:open title={t('review.title')} wide>
-	{#if files.length === 0}
+<Dialog bind:open title={sent?.title ?? t('review.title')} wide={!sent} busy={sending && !sent}>
+	{#if sent}
+		<p class="lead" role="status">{sent.text}</p>
+	{:else if files.length === 0}
 		<p class="hint">{t('review.nothing')}</p>
 	{:else}
-		<dl class="totals" aria-label={t('review.summary')}>
-			<div><dt class="caption">{t('review.files')}</dt><dd>{files.length}</dd></div>
-			<div><dt class="caption">{t('review.added')}</dt><dd>{totals.added}</dd></div>
-			<div><dt class="caption">{t('review.changed')}</dt><dd>{totals.changed}</dd></div>
-			<div><dt class="caption">{t('review.removed')}</dt><dd>{totals.removed}</dd></div>
-			<div class="issues" class:alert={totals.warnings}><dt class="caption">{t('review.issues')}</dt><dd>{totals.warnings}</dd></div>
-		</dl>
+		<p class="lead">
+			{#each split(t(mode === 'pr' ? (issues ? 'review.leadPrIssues' : 'review.leadPr') : issues ? 'review.leadCommitIssues' : 'review.leadCommit')) as part, i (i)}{#if !(i % 2)}{part}{:else if part === 'changes'}<strong
+						>{t('review.changes', { count: changeTotal })}</strong
+					>{:else if part === 'langs'}{langList}{:else if part === 'repo'}<strong>{repo}</strong>{:else if part === 'branch'}<code>{branch}</code>{:else}<button
+						class="link alert"
+						onclick={firstIssue}>{t('review.issueCount', { count: issues })}</button
+					>{/if}{/each}{#if demo}{' '}{t('review.demoNote')}{/if}
+		</p>
 
-		{#each files as f (f.lang)}
-			<section class="file" aria-label="{f.path}">
-				<header>
-					<h3><code>{f.path}</code></h3>
-					<span class="hint">{languageName(f.lang)}{f.isNew ? ` · ${t('review.newFile')}` : ''} · {t('review.changes', { count: f.changes.length })}</span>
-					<button class="btn quiet mini" onclick={() => download(f)} title={t('review.download', { file: `${f.lang}.json` })}>
-						<Icon name="download" size={15} /> <span>JSON</span>
-					</button>
-				</header>
-				<ol>
-					{#each f.changes as c (c.key)}
-						{@const w = warningFor(f.lang, c)}
-						<li>
-							<code class="key">{c.key}</code>
-							<div class="diff">
-								{#if c.before !== undefined}<del lang={f.lang} dir="auto"><span class="visually-hidden">{t('review.before')} </span>{c.before}</del>{/if}
-								{#if c.after !== undefined}<ins lang={f.lang} dir="auto"><span class="visually-hidden">{t('review.after')} </span>{c.after}</ins>
-								{:else if renamedTo[c.key]}<span class="moved"
-										>{#each split(t('review.renamedTo')) as part, i (i)}{#if i % 2}<code>{renamedTo[c.key]}</code>{:else}{part}{/if}{/each}</span
+		<div class="files" bind:this={list}>
+			{#each files as f (f.lang)}
+				<section aria-label={f.path}>
+					<header>
+						<h3>{languageName(f.lang)}</h3>
+						<code>{f.path}</code>
+						<span class="hint">{f.isNew ? `${t('review.newFile')} · ` : ''}{t('review.changes', { count: f.changes.length })}</span>
+						<button class="btn quiet mini" onclick={() => download(f)} title={t('review.download', { file: `${f.lang}.json` })}>
+							<Icon name="download" size={15} /> JSON
+						</button>
+					</header>
+					<ol>
+						{#each f.changes as c (c.key)}
+							{@const w = warningFor(f.lang, c)}
+							<li>
+								<code class="key">{c.key}</code>
+								<div class="diff">
+									{#if c.before !== undefined}<del lang={f.lang} dir={localeDir(f.lang)}><span class="visually-hidden">{t('review.before')} </span>{c.before}</del>{/if}
+									{#if c.after !== undefined}<ins lang={f.lang} dir={localeDir(f.lang)}><span class="visually-hidden">{t('review.after')} </span>{c.after}</ins>
+									{:else if renamedTo[c.key]}<span class="hint"
+											>{#each split(t('review.renamedTo')) as part, i (i)}{#if i % 2}<code>{renamedTo[c.key]}</code>{:else}{part}{/if}{/each}</span
+										>
+									{:else}<span class="removed">{t('review.removedValue')}</span>{/if}
+									{#if doc.renamed[c.key]}<span class="hint"
+											>{#each split(t('review.renamedFrom')) as part, i (i)}{#if i % 2}<code>{doc.renamed[c.key]}</code>{:else}{part}{/if}{/each}</span
+										>{/if}
+									{#if w}<button class="link alert issue" onclick={() => ongoto(f.lang, c.key)}>{describe(w)}</button>{/if}
+									{#if refused.why && refused.at === `${f.lang} ${c.key}`}<span class="removed" role="alert">{refused.why}</span>{/if}
+								</div>
+								{#if doc.keys.includes(c.key)}
+									<button
+										class="btn quiet icon mini"
+										aria-label={doc.renamed[c.key] ? t('review.undoRename', { key: doc.renamed[c.key] }) : t('review.undoChange', { key: c.key })}
+										title={t('common.undo')}
+										onclick={() => revert(f.lang, c.key)}
 									>
-								{:else}<span class="removed">{t('review.removedValue')}</span>{/if}
-								{#if doc.renamed[c.key]}<span class="moved"
-										>{#each split(t('review.renamedFrom')) as part, i (i)}{#if i % 2}<code>{doc.renamed[c.key]}</code>{:else}{part}{/if}{/each}</span
-									>{/if}
-								{#if w}
-									<p class="warn-text">
-										{#if w.missing.length}{t('grid.missingPlaceholders', { placeholders: w.missing.map(showPlaceholder).join(' ') })}{/if}
-										{#if w.missing.length && w.extra.length} · {/if}
-										{#if w.extra.length}{t('grid.extraPlaceholders', { placeholders: w.extra.map(showPlaceholder).join(' ') })}{/if}
-									</p>
+										<Icon name="undo" size={15} />
+									</button>
 								{/if}
-							</div>
-							{#if doc.keys.includes(c.key)}
-								<button class="btn quiet icon mini" aria-label={doc.renamed[c.key] ? t('review.undoRename', { key: doc.renamed[c.key] }) : t('review.undoChange', { key: c.key })}
-									title={t('common.undo')} onclick={() => revert(f.lang, c.key)}>
-									<Icon name="undo" size={15} />
-								</button>
-							{/if}
-						</li>
-					{/each}
-				</ol>
-			</section>
-		{/each}
+							</li>
+						{/each}
+					</ol>
+				</section>
+			{/each}
+		</div>
 
-		<fieldset class="send">
-			<legend class="caption">{#each split(t('review.sendTo')) as part, i (i)}{#if i % 2}<code>{repo}</code>{:else}{part}{/if}{/each}</legend>
-			<label class="option">
-				<input type="radio" name="mode" value="pr" bind:group={mode} />
-				<span>
-					<strong>{t('review.pr')}</strong>
-					<span class="hint">{canPush || demo ? t('review.prHint', { branch }) : t('review.prForkHint', { repo })}</span>
-				</span>
-			</label>
-			<label class="option" class:off={!canPush && !demo}>
-				<input type="radio" name="mode" value="commit" bind:group={mode} disabled={!canPush && !demo} />
-				<span>
-					<strong>{t('review.commit', { branch })}</strong>
-					<span class="hint">{canPush || demo ? t('review.commitHint') : t('review.commitNeeds')}</span>
-				</span>
-			</label>
-			<div class="field">
-				<label class="caption" for="r-title">{mode === 'pr' ? t('review.prTitle') : t('review.commitMessage')}</label>
-				<input id="r-title" class="input" bind:value={title} />
-			</div>
+		<fieldset>
+			<legend class="label">{#each split(t('review.sendTo')) as part, i (i)}{#if i % 2}{repo}{:else}{part}{/if}{/each}</legend>
+			{#if canPush || demo}
+				<div class="options">
+					<label>
+						<input type="radio" name="mode" value="pr" bind:group={mode} />
+						<span>{t('review.pr')}<span class="hint">{t('review.prHint', { branch })}</span></span>
+					</label>
+					<label>
+						<input type="radio" name="mode" value="commit" bind:group={mode} />
+						<span>{t('review.commit', { branch })}<span class="hint">{t('review.commitHint')}</span></span>
+					</label>
+				</div>
+			{:else}
+				<p class="hint">{t('review.prForkHint', { repo })}</p>
+			{/if}
 			{#if mode === 'pr'}
 				<div class="field">
-					<label class="caption" for="r-body">{t('review.note')} <span class="opt">{t('common.optional')}</span></label>
-					<textarea id="r-body" class="input" rows="2" bind:value={body}></textarea>
+					<label class="label" for="r-body">{t('review.note')} <span>{t('common.optional')}</span></label>
+					<textarea id="r-body" class="input" rows="2" bind:value={note}></textarea>
 				</div>
 			{/if}
+			<div class="field">
+				<label class="label" for="r-title">{mode === 'pr' ? t('review.prTitle') : t('review.commitMessage')}</label>
+				<input id="r-title" class="input" bind:value={() => title ?? autoTitle, (v) => (title = v)} />
+			</div>
 		</fieldset>
 	{/if}
 
 	{#snippet footer()}
-		{#if files.length}
-			<section class="declaration" aria-labelledby="decl-title">
-				<p>
-					<span id="decl-title" class="caption">{t('review.declaration')}</span>
-					{#each split(t(mode === 'pr' ? (totals.warnings ? 'review.declPrIssues' : 'review.declPr') : totals.warnings ? 'review.declCommitIssues' : 'review.declCommit')) as part, i (i)}{#if !(i % 2)}{part}{:else if part === 'changes'}{t('review.changes', { count: changeTotal })}{:else if part === 'langs'}{langList}{:else if part === 'repo'}<code
-								>{repo}</code
-							>{:else if part === 'branch'}<code>{branch}</code>{:else}<strong class="alert-text">{t('review.issueCount', { count: totals.warnings })}</strong
-							>{/if}{/each}{#if demo}{' '}{t('review.demoNote')}{/if}
-				</p>
-				<p class="sign">
-					<span class="signature">{demo ? t('review.demoVisitor') : auth.user?.login || t('review.you')}</span>
-					<span class="caption">{t('review.sender')}</span>
-				</p>
-			</section>
+		{#if sent}
+			<button class="btn" type="button" onclick={() => (open = false)} bind:this={done}>{t('common.keepEditing')}</button>
+			{#if sent.href}
+				<a class="btn solid" href={sent.href} target="_blank" rel="noopener noreferrer" bind:this={done}>{t('notes.viewOnGitHub')} <Icon name="external" size={16} /></a>
+			{/if}
+		{:else}
+			{#if error}
+				<div class="failed" role="alert">
+					<p>{error.message}</p>
+					{#if error.conflict}<button class="btn" type="button" onclick={onreload} bind:this={remedy}>{t('review.reload')}</button>
+					{:else if error.status === 401}<button class="btn" type="button" onclick={onsignin} bind:this={remedy}>{t('signIn.title')}</button>{/if}
+				</div>
+			{/if}
+			{#if files.length}<button class="btn quiet danger discard" type="button" disabled={sending} onclick={ondiscard}>{t('common.discard')}</button>{/if}
+			<button class="btn" type="button" disabled={sending} onclick={() => (open = false)}>{t('common.keepEditing')}</button>
+			<button class="btn solid" type="button" disabled={!files.length || sending} onclick={send} bind:this={sendButton}>
+				{sending ? t('review.sending') : mode === 'pr' ? t('review.openPr') : t('review.commit', { branch })}
+			</button>
 		{/if}
-		<button class="btn" type="button" onclick={() => (open = false)}>{t('common.keepEditing')}</button>
-		<button class="btn primary" type="button" disabled={!files.length || sending} onclick={send}>
-			<Icon name="send" size={16} />
-			{sending ? t('review.sending') : mode === 'pr' ? t('review.openPr') : t('review.commit', { branch })}
-		</button>
 	{/snippet}
 </Dialog>
 
 <style>
-	.totals {
-		display: grid;
-		grid-template-columns: repeat(5, 1fr);
-		margin: 0;
-		border: 1px solid var(--rule-strong);
-		border-bottom: 3px double var(--rule-strong);
+	.lead {
+		max-width: 65ch;
+		font-size: var(--t-body);
 	}
-	.totals div {
-		padding: 0.5rem 0.75rem;
-		border-right: 1px solid var(--rule);
-	}
-	.totals div:last-child {
-		border-right: 0;
-	}
-	.totals dd {
-		margin: 0.125rem 0 0;
-		font: 600 var(--t-xl) / 1.1 var(--font);
-		color: var(--ink);
-	}
-	.totals .alert dd,
-	.totals .alert dt {
+	.alert {
 		color: var(--alert);
+		text-align: start;
 	}
-	.file {
-		border: 1px solid var(--rule-strong);
+	.files {
+		display: grid;
+		gap: 1.5rem;
 	}
-	.file header {
+	header {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.75rem;
-		padding: 0.375rem 0.375rem 0.375rem 0.75rem;
-		background: var(--paper-2);
-		border-bottom: 1px solid var(--rule-strong);
+		align-items: baseline;
+		gap: 0 0.75rem;
+		padding-bottom: 0.25rem;
+		border-bottom: 1px solid var(--box);
 	}
-	.file h3 {
-		font-size: var(--t-ui);
-		color: var(--form-ink);
+	h3 {
+		font-size: var(--t-body);
 	}
-	.file header .hint {
-		flex: 1;
+	header code {
+		font-size: var(--t-sm);
+		color: var(--ink-2);
+		overflow-wrap: anywhere;
+	}
+	header .hint {
+		margin-inline-start: auto;
 	}
 	ol {
 		list-style: none;
@@ -245,166 +273,113 @@
 	}
 	li {
 		display: grid;
-		grid-template-columns: minmax(8rem, 14rem) 1fr auto;
-		gap: 0.25rem 0.75rem;
+		grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr) 1.75rem;
+		gap: 0.25rem 1rem;
 		align-items: start;
-		padding: 0.5rem 0.375rem 0.5rem 0.75rem;
+		padding: 0.625rem 0;
 		border-bottom: 1px solid var(--rule);
 	}
-	li:last-child {
-		border-bottom: 0;
-	}
 	.key {
-		font-size: var(--t-sm);
-		color: var(--form-ink);
-		overflow-wrap: anywhere;
 		padding-top: 0.125rem;
+		font-size: var(--t-sm);
+		color: var(--ink-2);
+		overflow-wrap: anywhere;
 	}
 	.diff {
 		display: grid;
 		gap: 0.125rem;
-		min-width: 0;
+		justify-items: start;
 		overflow-wrap: anywhere;
+	}
+	del,
+	ins {
+		width: 100%;
+		white-space: pre-wrap;
 	}
 	del {
 		color: var(--ink-2);
 		text-decoration-color: var(--alert);
 	}
 	ins {
-		text-decoration: underline;
-		text-decoration-color: var(--air);
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.25em;
-		color: var(--ink);
-		justify-self: start;
-	}
-	.moved {
-		font-size: var(--t-sm);
-		color: var(--form-ink);
+		font-size: var(--t-body);
+		text-decoration: none;
 	}
 	.removed {
-		font-size: var(--t-sm);
 		color: var(--alert);
 	}
-	.warn-text {
-		font-size: var(--t-sm);
-		color: var(--alert);
-	}
-	.mini {
-		min-height: 1.75rem;
-		font-size: var(--t-sm);
-		padding: 0 0.375rem;
-	}
-	.mini.icon {
-		width: 1.75rem;
-	}
-	.send {
+	fieldset {
 		display: grid;
-		gap: 0.75rem;
-		margin: 0;
-		padding: 1rem 0 0;
-		border: 0;
-		border-top: 1px dashed var(--rule-strong);
-	}
-	.send legend {
+		gap: 1rem;
+		margin: 0.5rem 0 0;
 		padding: 0;
-		float: left;
-		margin-bottom: 0.25rem;
+		border: 0;
 	}
-	.send legend code {
-		text-transform: none;
-		letter-spacing: 0;
-		font-size: var(--t-sm);
-	}
-	.option {
-		display: flex;
-		gap: 0.75rem;
-		align-items: flex-start;
-		padding: 0.625rem 0.75rem;
-		border: 1px solid var(--rule);
-		cursor: pointer;
-	}
-	.option:has(input:checked) {
-		border-color: var(--form-ink);
-		box-shadow: inset 0 0 0 1px var(--form-ink);
-	}
-	.option.off {
-		cursor: not-allowed;
-		opacity: 0.7;
-	}
-	.option input {
-		margin: 0.2rem 0 0;
-		accent-color: var(--form-ink);
-	}
-	.option span {
-		display: grid;
-		gap: 0.125rem;
-	}
-	.opt {
-		font-weight: 400;
-		letter-spacing: 0.04em;
-		text-transform: none;
-		color: var(--ink-2);
-	}
-	.declaration {
-		flex: 1 1 100%;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 0.5rem 1.5rem;
-		padding-bottom: 0.75rem;
-		margin-bottom: 0.25rem;
-		border-bottom: 1px dashed var(--rule-strong);
-		font-size: var(--t-sm);
-	}
-	.declaration p {
-		flex: 1 1 22rem;
-		max-width: 65ch;
-	}
-	.declaration .caption {
-		margin-right: 0.375rem;
-	}
-	.declaration code {
-		font-size: var(--t-sm);
-		color: var(--form-ink);
-	}
-	.alert-text {
-		color: var(--alert);
-	}
-	.declaration .sign {
-		flex: 0 1 12rem;
-		display: grid;
-		justify-items: start;
-	}
-	.signature {
-		min-width: min(12rem, 100%);
-		padding: 0 0.25rem 0.125rem;
-		border-bottom: 1px solid var(--ink);
-		font-family: var(--mono);
+	legend {
+		padding: 0;
+		margin-bottom: 0.5rem;
 		font-size: var(--t-body);
 	}
+	.options {
+		display: grid;
+		gap: 0.75rem;
+	}
+	.options label {
+		display: flex;
+		gap: 0.625rem;
+		font-weight: 500;
+		cursor: pointer;
+	}
+	.options input {
+		flex: none;
+		width: 1.125rem;
+		height: 1.125rem;
+		margin: 0.125rem 0 0;
+	}
+	.options .hint {
+		display: block;
+		font-weight: 400;
+	}
+	.failed {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		flex: 1 1 100%;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--alert);
+		border-radius: var(--radius);
+		background: var(--alert-wash);
+		color: var(--alert);
+	}
+	.failed p {
+		flex: 1 1 16rem;
+	}
+	.discard {
+		margin-inline-end: auto;
+		padding-inline: 0.5rem;
+	}
 	@media (max-width: 36rem) {
-		.totals {
-			grid-template-columns: repeat(3, 1fr);
+		header code {
+			order: 1;
+			flex: 1 1 100%;
 		}
-		.totals div:nth-child(3) {
-			border-right: 0;
+		.solid {
+			flex: 1 1 100%;
+			min-height: 2.75rem;
 		}
-		.totals div:nth-child(-n + 3) {
-			border-bottom: 1px solid var(--rule);
-		}
-		.totals .issues {
-			grid-column: span 2;
+		a.solid {
+			flex-basis: auto; /* the result: both buttons on one line */
 		}
 		li {
-			grid-template-columns: 1fr auto;
-		}
-		.diff {
-			grid-column: 1;
+			grid-template-columns: minmax(0, 1fr) 2.25rem;
 		}
 		.key {
 			grid-column: 1 / -1;
+		}
+		.mini.icon {
+			width: 2.25rem;
+			min-height: 2.25rem;
 		}
 	}
 </style>

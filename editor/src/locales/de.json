@@ -24,15 +24,12 @@
 		"where": "auf {branch} in {dir}",
 		"in": "in {dir}",
 		"demoSettings": "Demo-Einstellungen",
-		"sample": "Beispieldateien",
-		"demo": "Demo"
+		"sample": "Beispieldateien"
 	},
 	"signIn": {
 		"headline": "Übersetze eine App, ohne JSON anzufassen.",
 		"intro": "Öffne die Sprachdateien eines beliebigen GitHub-Repositorys, das {library} verwendet, ergänze, was fehlt, und schicke es als Pull Request zurück. Der Editor läuft in deinem Browser.",
 		"example": "Beispiel: eine Zeile pro Schlüssel, ein Feld pro Sprache",
-		"yourEdit": "deine Änderung",
-		"stillMissing": "fehlt noch",
 		"title": "Mit GitHub anmelden",
 		"why": "Nötig, um die Dateien zu lesen und einen Pull Request zu öffnen.",
 		"enterCode": "Gib diesen Code auf GitHub ein und komm dann hierher zurück.",
@@ -53,14 +50,13 @@
 		"rememberHint": "Nur auf deinem eigenen Computer. Sonst wirst du abgemeldet, wenn dieser Tab geschlossen wird.",
 		"pasteFirst": "Füge zuerst ein Token ein.",
 		"tokenRejected": "GitHub hat dieses Token nicht akzeptiert. Prüfe, ob es vollständig kopiert wurde und nicht abgelaufen ist.",
-		"lookingTitle": "Nur mal schauen?",
 		"lookingHint": "Probiere den Editor mit Beispieldateien aus. Nichts wird irgendwohin gesendet.",
+		"how": "So funktioniert die Anmeldung",
 		"privacy": "Ein eingefügtes Token wird nur an api.github.com gesendet. Dein Token bleibt in diesem Tab (Session Storage) und wird beim Schließen des Tabs vergessen, außer du bleibst auf diesem Gerät angemeldet.",
 		"relay": "„{button}“ leitet die Anmeldecodes und das daraus entstehende Token über ein kleines Relay, das der Entwickler bei Cloudflare betreibt, nur um die Anmeldung abzuschließen.",
 		"terms": "Nutzungsbedingungen & Datenschutz"
 	},
 	"invite": {
-		"kicker": "Übersetzung",
 		"title": "Hilf, {name} zu übersetzen",
 		"intro": "Melde dich mit GitHub an, ergänze, was in deiner Sprache fehlt, und schicke es {owner} als Pull Request zur Prüfung.",
 		"languages": {
@@ -94,7 +90,6 @@
 		"folder": "Ordner der Sprachdateien",
 		"folderPlaceholder": "automatisch finden",
 		"load": "Dateien laden",
-		"loading": "Wird geladen…",
 		"openThese": "Diese Dateien öffnen",
 		"badRepo": "Verwende die Form besitzer/repository, zum Beispiel {example}.",
 		"noneFound": "Auf {branch} wurden keine Sprachdateien gefunden. Gib den Ordner ein, der sie enthält.",
@@ -169,11 +164,12 @@
 	},
 	"toolbar": {
 		"search": "Schlüssel und Texte durchsuchen",
+		"into": "Zielsprache",
+		"allLanguages": "Alle Sprachen",
 		"show": "Anzeigen",
 		"all": "Alle",
 		"missing": "Fehlend",
 		"edited": "Geändert",
-		"next": "Weiter",
 		"nextMissing": "Nächste Lücke",
 		"nextTitle": "Zum nächsten unübersetzten Feld springen (Alt+N)",
 		"addKey": "Schlüssel hinzufügen",
@@ -181,9 +177,6 @@
 		"languages": "Angezeigte Sprachen",
 		"langMissing": "{lang}: {count} fehlend",
 		"langComplete": "{lang}: vollständig",
-		"source": "Quelle",
-		"missingState": "fehlt",
-		"complete": "vollständig",
 		"language": "Sprache"
 	},
 	"status": {
@@ -197,6 +190,7 @@
 			"other": "{count} Dateien"
 		},
 		"draft": "Entwurf in diesem Browser gespeichert",
+		"notSaved": "Entwurf in diesem Browser nicht gespeichert. Sende deine Änderungen, bevor du diesen Tab schließt.",
 		"none": "Noch keine Änderungen",
 		"keys": "{enter} nächste Zeile {shiftEnter} neue Zeile {esc} Feld zurücksetzen",
 		"review": "Prüfen und senden"
@@ -253,12 +247,6 @@
 	"review": {
 		"title": "Änderungen prüfen",
 		"nothing": "Nichts zu senden. Änderungen, die du im Raster machst, erscheinen hier.",
-		"summary": "Zusammenfassung",
-		"files": "Dateien",
-		"added": "Hinzugefügt",
-		"changed": "Geändert",
-		"removed": "Entfernt",
-		"issues": "Platzhalterprobleme",
 		"newFile": "neue Datei",
 		"changes": {
 			"one": "{count} Änderung",
@@ -278,25 +266,22 @@
 		"prForkHint": "Dein Fork erhält einen Branch; der Pull Request geht an {repo}.",
 		"commit": "In {branch} committen",
 		"commitHint": "Direkt in den Branch. Für Maintainer.",
-		"commitNeeds": "Erfordert Schreibzugriff auf das Repository.",
 		"prTitle": "Titel des Pull Requests",
 		"commitMessage": "Commit-Nachricht",
 		"note": "Notiz für die Prüfenden",
-		"declaration": "Erklärung",
-		"declPr": "{changes} an {langs} in {repo}, als Pull Request nach {branch}.",
-		"declPrIssues": "{changes} an {langs} in {repo}, als Pull Request nach {branch}, mit {issues}.",
-		"declCommit": "{changes} an {langs} in {repo}, direkt in {branch} committet.",
-		"declCommitIssues": "{changes} an {langs} in {repo}, direkt in {branch} committet, mit {issues}.",
+		"leadPr": "{changes} an {langs} in {repo}, als Pull Request nach {branch}.",
+		"leadPrIssues": "{changes} an {langs} in {repo}, als Pull Request nach {branch}, mit {issues}.",
+		"leadCommit": "{changes} an {langs} in {repo}, direkt in {branch} committet.",
+		"leadCommitIssues": "{changes} an {langs} in {repo}, direkt in {branch} committet, mit {issues}.",
 		"issueCount": {
 			"one": "{count} Platzhalterproblem",
 			"other": "{count} Platzhalterproblemen"
 		},
 		"demoNote": "Demo: Nichts verlässt diesen Tab.",
-		"sender": "Absender",
-		"demoVisitor": "Demo-Besucher",
-		"you": "du",
 		"sending": "Wird gesendet…",
-		"openPr": "Pull Request öffnen"
+		"openPr": "Pull Request öffnen",
+		"sentHint": "{owner} prüft ihn auf GitHub. Bis er übernommen ist, zeigt die Tabelle die Dateien ohne deine Änderungen.",
+		"reload": "Dateien neu laden"
 	},
 	"errors": {
 		"invalidJson": "{file} ist kein gültiges JSON ({detail}). Korrigiere es zuerst im Repository.",
@@ -304,6 +289,7 @@
 		"duplicate": "{file} definiert {key} doppelt, einmal verschachtelt und einmal als Schlüssel mit Punkten. Korrigiere es zuerst im Repository.",
 		"token": "GitHub hat das Token abgelehnt. Melde dich erneut an.",
 		"rateLimit": "GitHub-Ratenlimit erreicht. Warte ein paar Minuten und versuche es erneut.",
+		"offline": "GitHub ist nicht erreichbar. Prüfe deine Verbindung und versuche es dann erneut.",
 		"folderNotFound": "Dieser Ordner oder Branch wurde nicht gefunden. Prüfe beide Namen.",
 		"branchNotFound": "Dieser Branch wurde nicht gefunden. Prüfe seinen Namen.",
 		"repoNotFound": "Repository nicht gefunden. Prüfe Besitzer/Name und Branch und ob das GitHub-Konto, mit dem du angemeldet bist (oder dein Token), dieses Repository sehen kann.",

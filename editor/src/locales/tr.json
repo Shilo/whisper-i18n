@@ -24,15 +24,12 @@
 		"where": "{branch} dalı, {dir} klasörü",
 		"in": "{dir} klasörü",
 		"demoSettings": "Demo ayarları",
-		"sample": "Örnek dosyalar",
-		"demo": "Demo"
+		"sample": "Örnek dosyalar"
 	},
 	"signIn": {
 		"headline": "JSON'a dokunmadan bir uygulamayı çevirin.",
 		"intro": "{library} kullanan herhangi bir GitHub deposunun dil dosyalarını açın, eksikleri doldurun ve pull request olarak geri gönderin. Düzenleyici tarayıcınızda çalışır.",
 		"example": "Örnek: her anahtar için bir satır, her dil için bir kutu",
-		"yourEdit": "düzenlemeniz",
-		"stillMissing": "hâlâ eksik",
 		"title": "GitHub ile giriş yapın",
 		"why": "Dosyaları okumak ve pull request açmak için gerekli.",
 		"enterCode": "Bu kodu GitHub'a girin, sonra buraya dönün.",
@@ -53,14 +50,13 @@
 		"rememberHint": "Yalnızca size ait bir bilgisayarda. Aksi halde bu sekme kapanınca oturumunuz kapanır.",
 		"pasteFirst": "Önce bir token yapıştırın.",
 		"tokenRejected": "GitHub bu token'ı kabul etmedi. Eksiksiz kopyalandığını ve süresinin dolmadığını kontrol edin.",
-		"lookingTitle": "Sadece göz mü atıyorsunuz?",
 		"lookingHint": "Düzenleyiciyi örnek dosyalarla deneyin. Hiçbir yere bir şey gönderilmez.",
+		"how": "Giriş nasıl çalışır",
 		"privacy": "Yapıştırdığınız token yalnızca api.github.com’a gönderilir. Token’ınız bu sekmede (session storage) tutulur ve sekme kapanınca unutulur; bu cihazda oturumunuzun açık kalmasını seçerseniz bu geçerli olmaz.",
 		"relay": "“{button}” seçeneği, giriş kodlarını ve oluşan token’ı, yalnızca girişi tamamlamak için geliştiricinin Cloudflare üzerinde çalıştırdığı küçük bir aktarma sunucusundan geçirir.",
 		"terms": "Koşullar ve gizlilik"
 	},
 	"invite": {
-		"kicker": "Çeviri",
 		"title": "{name} çevirisine yardım edin",
 		"intro": "GitHub ile giriş yapın, dilinizde eksik olanları tamamlayın ve incelenmesi için {owner} hesabına pull request olarak gönderin.",
 		"languages": {
@@ -94,7 +90,6 @@
 		"folder": "Dil klasörü",
 		"folderPlaceholder": "otomatik bul",
 		"load": "Dosyaları yükle",
-		"loading": "Yükleniyor…",
 		"openThese": "Bu dosyaları aç",
 		"badRepo": "Biçim sahip/depo olmalı, örneğin {example}.",
 		"noneFound": "{branch} üzerinde dil dosyası bulunamadı. Dosyaları içeren klasörü yazın.",
@@ -169,11 +164,12 @@
 	},
 	"toolbar": {
 		"search": "Anahtarlarda ve metinlerde ara",
+		"into": "Hedef dil",
+		"allLanguages": "Tüm diller",
 		"show": "Göster",
 		"all": "Tümü",
 		"missing": "Eksik",
 		"edited": "Düzenlenen",
-		"next": "Sonraki",
 		"nextMissing": "Sonraki eksik",
 		"nextTitle": "Çevrilmemiş bir sonraki kutuya git (Alt+N)",
 		"addKey": "Anahtar ekle",
@@ -181,9 +177,6 @@
 		"languages": "Gösterilen diller",
 		"langMissing": "{lang}: {count} eksik",
 		"langComplete": "{lang}: tamam",
-		"source": "kaynak",
-		"missingState": "eksik",
-		"complete": "tamam",
 		"language": "Dil"
 	},
 	"status": {
@@ -197,6 +190,7 @@
 			"other": "{count} dosya"
 		},
 		"draft": "taslak bu tarayıcıda saklanıyor",
+		"notSaved": "Taslak bu tarayıcıda saklanamadı. Bu sekmeyi kapatmadan önce düzenlemelerinizi gönderin.",
 		"none": "Henüz düzenleme yok",
 		"keys": "{enter} sonraki satır {shiftEnter} yeni satır {esc} kutuyu geri yükle",
 		"review": "İncele ve gönder"
@@ -253,12 +247,6 @@
 	"review": {
 		"title": "Değişiklikleri incele",
 		"nothing": "Gönderilecek bir şey yok. Tabloda yaptığınız düzenlemeler burada görünür.",
-		"summary": "Özet",
-		"files": "Dosyalar",
-		"added": "Eklenen",
-		"changed": "Değişen",
-		"removed": "Kaldırılan",
-		"issues": "Yer tutucu sorunları",
 		"newFile": "yeni dosya",
 		"changes": {
 			"one": "{count} değişiklik",
@@ -278,25 +266,22 @@
 		"prForkHint": "Fork'unuzda bir dal açılır; pull request {repo} deposuna gider.",
 		"commit": "{branch} dalına commit et",
 		"commitHint": "Doğrudan dala. Bakımcılar için.",
-		"commitNeeds": "Depoya yazma erişimi gerekir.",
 		"prTitle": "Pull request başlığı",
 		"commitMessage": "Commit mesajı",
 		"note": "İnceleyene not",
-		"declaration": "Beyan",
-		"declPr": "{repo} deposunda {langs} için {changes}; {branch} dalına pull request olarak.",
-		"declPrIssues": "{repo} deposunda {langs} için {changes}; {branch} dalına pull request olarak, {issues} ile.",
-		"declCommit": "{repo} deposunda {langs} için {changes}; doğrudan {branch} dalına commit olarak.",
-		"declCommitIssues": "{repo} deposunda {langs} için {changes}; doğrudan {branch} dalına commit olarak, {issues} ile.",
+		"leadPr": "{repo} deposunda {langs} için {changes}; {branch} dalına pull request olarak.",
+		"leadPrIssues": "{repo} deposunda {langs} için {changes}; {branch} dalına pull request olarak, {issues} ile.",
+		"leadCommit": "{repo} deposunda {langs} için {changes}; doğrudan {branch} dalına commit olarak.",
+		"leadCommitIssues": "{repo} deposunda {langs} için {changes}; doğrudan {branch} dalına commit olarak, {issues} ile.",
 		"issueCount": {
 			"one": "{count} yer tutucu sorunu",
 			"other": "{count} yer tutucu sorunu"
 		},
 		"demoNote": "Demo: hiçbir şey bu sekmeden çıkmaz.",
-		"sender": "Gönderen",
-		"demoVisitor": "demo ziyaretçisi",
-		"you": "siz",
 		"sending": "Gönderiliyor…",
-		"openPr": "Pull request aç"
+		"openPr": "Pull request aç",
+		"sentHint": "{owner}, GitHub üzerinde inceler. Birleştirilene kadar tabloda dosyalar düzenlemeleriniz olmadan görünür.",
+		"reload": "Dosyaları yeniden yükle"
 	},
 	"errors": {
 		"invalidJson": "{file} geçerli bir JSON değil ({detail}). Önce depoda düzeltin.",
@@ -304,6 +289,7 @@
 		"duplicate": "{file} dosyası {key} anahtarını iki kez tanımlıyor: bir kez iç içe, bir kez noktalı anahtar olarak. Önce depoda düzeltin.",
 		"token": "GitHub token'ı reddetti. Tekrar giriş yapın.",
 		"rateLimit": "GitHub istek sınırına ulaşıldı. Birkaç dakika bekleyip tekrar deneyin.",
+		"offline": "GitHub’a ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
 		"folderNotFound": "Bu klasör veya dal bulunamadı. İki adı da kontrol edin.",
 		"branchNotFound": "Bu dal bulunamadı. Adını kontrol edin.",
 		"repoNotFound": "Depo bulunamadı. Sahip/ad ile dalı kontrol edin ve giriş yaptığınız GitHub hesabının (veya token'ınızın) bu depoyu görebildiğinden emin olun.",

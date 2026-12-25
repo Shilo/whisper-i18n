@@ -24,15 +24,12 @@
 		"where": "{branch} 브랜치의 {dir}",
 		"in": "{dir}",
 		"demoSettings": "데모 설정",
-		"sample": "샘플 파일",
-		"demo": "데모"
+		"sample": "샘플 파일"
 	},
 	"signIn": {
 		"headline": "JSON을 건드리지 않고 앱을 번역하세요.",
 		"intro": "{library} 라이브러리를 사용하는 GitHub 저장소의 언어 파일을 열고, 빠진 번역을 채운 뒤 풀 리퀘스트로 보냅니다. 편집기는 브라우저에서 실행됩니다.",
 		"example": "예: 키마다 한 행, 언어마다 한 칸",
-		"yourEdit": "내 편집",
-		"stillMissing": "아직 없음",
 		"title": "GitHub로 로그인",
 		"why": "파일을 읽고 풀 리퀘스트를 열려면 필요합니다.",
 		"enterCode": "GitHub에서 이 코드를 입력한 뒤 여기로 돌아오세요.",
@@ -53,14 +50,13 @@
 		"rememberHint": "본인 컴퓨터에서만 사용하세요. 선택하지 않으면 이 탭을 닫을 때 로그아웃됩니다.",
 		"pasteFirst": "먼저 토큰을 붙여 넣으세요.",
 		"tokenRejected": "GitHub가 이 토큰을 받아들이지 않았습니다. 토큰이 전부 복사되었는지, 만료되지 않았는지 확인하세요.",
-		"lookingTitle": "둘러보기만 하시나요?",
 		"lookingHint": "샘플 파일로 편집기를 사용해 보세요. 아무것도 전송되지 않습니다.",
+		"how": "로그인 방식",
 		"privacy": "붙여넣은 토큰은 api.github.com으로만 전송됩니다. 토큰은 이 탭(세션 스토리지)에 보관되며 탭을 닫으면 삭제됩니다. 이 기기에서 로그인을 유지하도록 선택한 경우는 예외입니다.",
 		"relay": "‘{button}’을 사용하면 로그인을 완료하기 위한 용도로만 로그인 코드와 발급된 토큰이 개발자가 Cloudflare에서 운영하는 작은 중계 서버를 거칩니다.",
 		"terms": "약관 및 개인정보 보호"
 	},
 	"invite": {
-		"kicker": "번역",
 		"title": "{name} 번역 돕기",
 		"intro": "GitHub로 로그인해 내 언어에서 빠진 부분을 채우고, 검토용 풀 리퀘스트로 {owner}에게 보내세요.",
 		"languages": {
@@ -94,7 +90,6 @@
 		"folder": "언어 파일 폴더",
 		"folderPlaceholder": "자동으로 찾기",
 		"load": "파일 불러오기",
-		"loading": "불러오는 중…",
 		"openThese": "이 파일 열기",
 		"badRepo": "소유자/저장소 형식으로 입력하세요. 예: {example}",
 		"noneFound": "{branch}에서 언어 파일을 찾지 못했습니다. 언어 파일이 있는 폴더를 입력하세요.",
@@ -163,11 +158,12 @@
 	},
 	"toolbar": {
 		"search": "키와 텍스트 검색",
+		"into": "번역할 언어",
+		"allLanguages": "모든 언어",
 		"show": "표시",
 		"all": "전체",
 		"missing": "누락",
 		"edited": "편집됨",
-		"next": "다음",
 		"nextMissing": "다음 누락",
 		"nextTitle": "번역되지 않은 다음 칸으로 이동(Alt+N)",
 		"addKey": "키 추가",
@@ -175,9 +171,6 @@
 		"languages": "표시할 언어",
 		"langMissing": "{lang}: {count}개 누락",
 		"langComplete": "{lang}: 완료",
-		"source": "원본",
-		"missingState": "누락",
-		"complete": "완료",
 		"language": "언어"
 	},
 	"status": {
@@ -189,6 +182,7 @@
 			"other": "파일 {count}개"
 		},
 		"draft": "이 브라우저에 초안 보관됨",
+		"notSaved": "이 브라우저에 초안을 저장하지 못했습니다. 이 탭을 닫기 전에 편집을 보내세요.",
 		"none": "아직 편집 없음",
 		"keys": "{enter} 다음 행 {shiftEnter} 줄바꿈 {esc} 칸 복원",
 		"review": "검토 후 보내기"
@@ -245,12 +239,6 @@
 	"review": {
 		"title": "변경 사항 검토",
 		"nothing": "보낼 내용이 없습니다. 그리드에서 편집한 내용이 여기에 표시됩니다.",
-		"summary": "요약",
-		"files": "파일",
-		"added": "추가됨",
-		"changed": "변경됨",
-		"removed": "삭제됨",
-		"issues": "플레이스홀더 문제",
 		"newFile": "새 파일",
 		"changes": {
 			"other": "변경 {count}개"
@@ -269,24 +257,21 @@
 		"prForkHint": "내 포크에 브랜치를 만들고, 풀 리퀘스트는 {repo}(으)로 보냅니다.",
 		"commit": "{branch}에 커밋",
 		"commitHint": "브랜치에 바로 반영합니다. 관리자용입니다.",
-		"commitNeeds": "저장소에 대한 쓰기 권한이 필요합니다.",
 		"prTitle": "풀 리퀘스트 제목",
 		"commitMessage": "커밋 메시지",
 		"note": "검토자에게 남길 메모",
-		"declaration": "신고",
-		"declPr": "{repo}의 {langs}에 대한 {changes}. {branch} 브랜치로 풀 리퀘스트를 엽니다.",
-		"declPrIssues": "{repo}의 {langs}에 대한 {changes}({issues} 포함). {branch} 브랜치로 풀 리퀘스트를 엽니다.",
-		"declCommit": "{repo}의 {langs}에 대한 {changes}. {branch} 브랜치에 바로 커밋합니다.",
-		"declCommitIssues": "{repo}의 {langs}에 대한 {changes}({issues} 포함). {branch} 브랜치에 바로 커밋합니다.",
+		"leadPr": "{repo}의 {langs}에 대한 {changes}. {branch} 브랜치로 풀 리퀘스트를 엽니다.",
+		"leadPrIssues": "{repo}의 {langs}에 대한 {changes}({issues} 포함). {branch} 브랜치로 풀 리퀘스트를 엽니다.",
+		"leadCommit": "{repo}의 {langs}에 대한 {changes}. {branch} 브랜치에 바로 커밋합니다.",
+		"leadCommitIssues": "{repo}의 {langs}에 대한 {changes}({issues} 포함). {branch} 브랜치에 바로 커밋합니다.",
 		"issueCount": {
 			"other": "플레이스홀더 문제 {count}개"
 		},
 		"demoNote": "데모: 이 탭 밖으로는 아무것도 나가지 않습니다.",
-		"sender": "보내는 사람",
-		"demoVisitor": "데모 방문자",
-		"you": "나",
 		"sending": "보내는 중…",
-		"openPr": "풀 리퀘스트 열기"
+		"openPr": "풀 리퀘스트 열기",
+		"sentHint": "GitHub에서 검토를 거칩니다(저장소 소유자: {owner}). 병합되기 전까지 표에는 편집 내용이 없는 파일이 표시됩니다.",
+		"reload": "파일 다시 불러오기"
 	},
 	"errors": {
 		"invalidJson": "{file}은(는) 올바른 JSON이 아닙니다({detail}). 먼저 저장소에서 수정하세요.",
@@ -294,6 +279,7 @@
 		"duplicate": "{file}에 {key}이(가) 중첩 형태와 점이 포함된 키 형태로 두 번 정의되어 있습니다. 먼저 저장소에서 수정하세요.",
 		"token": "GitHub가 토큰을 거부했습니다. 다시 로그인하세요.",
 		"rateLimit": "GitHub 요청 한도에 도달했습니다. 몇 분 기다린 뒤 다시 시도하세요.",
+		"offline": "GitHub에 연결할 수 없습니다. 연결을 확인한 뒤 다시 시도하세요.",
 		"folderNotFound": "폴더 또는 브랜치를 찾을 수 없습니다. 두 이름을 모두 확인하세요.",
 		"branchNotFound": "브랜치를 찾을 수 없습니다. 이름을 확인하세요.",
 		"repoNotFound": "저장소를 찾을 수 없습니다. 소유자/이름과 브랜치를 확인하고, 로그인한 GitHub 계정(또는 토큰)이 이 저장소를 볼 수 있는지 확인하세요.",

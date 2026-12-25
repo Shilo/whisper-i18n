@@ -4,6 +4,8 @@
 	import { getRepo, listLocaleFiles, listTree, readFile, submit } from './lib/github.js';
 	import { clearWinner, localeFolders } from './lib/detect.js';
 	import { LocaleDoc } from './lib/doc.svelte.js';
+	import { readDraft, saveDraft, removeDraft, hasUnstored } from './lib/drafts.svelte.js';
+	import { columns, editedFiles, firstLanguage, gapLanguages, isPair, keepTarget, languageToAdd, linkedLanguage, nextGap, rows } from './lib/view.js';
 	import { notify, dismiss } from './lib/toast.svelte.js';
 	import { t } from 'whisper-i18n/svelte';
 	import { languageName } from './lib/lang.js';
@@ -28,18 +30,26 @@
 	/** Loading found several locale folders and none clearly the one: the form opens its folder list. */
 	let pickFolder = $state(false);
 	/** The repository a shared link names (?repo=): its start screen introduces that repository. */
-	/** @type {{ repo: string, branch: string, dir: string, source: string } | null} */
+	/** @type {{ repo: string, branch: string, dir: string, source: string, lang: string } | null} */
 	let invite = $state(null);
-	/** Language requested by a shared link (?lang=fr): show it next to the source. */
-	let focusLang = '';
+	/** The language a shared link asks for (?lang=fr), until what it leads to has opened. */
+	let link = { lang: '', to: '' };
+	/** Where the document on screen came from: the key of its draft, and what tells reading it again from opening another. */
+	let place = '';
 
 	// Grid view state
 	let query = $state('');
-	/** @type {'all' | 'missing' | 'edited'} */
+	/** @type {import('./lib/view.js').Filter} */
 	let filter = $state('all');
+	/** The one language shown next to the source; '' shows every language that is not hidden. */
+	let target = $state('');
 	/** @type {string[]} */
 	let hidden = $state([]);
-	let refresh = $state(0);
+	/** The box used last: Next missing goes on from there after a click in the toolbar. */
+	/** @type {import('./lib/view.js').Cell | null} */
+	let last = null;
+	/** Languages known to have nothing missing, so that filling the last gap is said once. */
+	const finished = new Set();
 	/** @type {typeof import('./lib/components/editor.js') | null} */
 	let ui = $state.raw(null);
 	/** @type {Promise<unknown> | null} */
@@ -56,9 +66,25 @@
 	/** @type {string | null} */
 	let renaming = $state(null);
 	let langOpen = $state(false);
+	/** The code the "Add a language" dialog starts with. */
+	let newLang = $state('');
 	let reviewOpen = $state(false);
 	let discardOpen = $state(false);
 	let sending = $state(false);
+	/** Why the last send failed; `status` as GitHub answered it. */
+	/** @type {{ message: string, status?: number, conflict?: boolean } | null} */
+	let sendError = $state(null);
+	/** The pull request title or commit message as typed; null while the review words it itself. */
+	/** @type {string | null} */
+	let title = $state(null);
+	/** The note for the reviewer. */
+	let note = $state('');
+	/** What a failed send already did on GitHub, for the next try to go on with. */
+	/** @type {import('./lib/github.js').Attempt} */
+	let attempt = {};
+	/** What was sent, shown in the review dialog until it is closed. */
+	/** @type {{ title?: string, text: string, href?: string } | null} */
+	let sent = $state(null);
 	/** @type {'pr' | 'commit'} */
 	let mode = $state(config.mode);
 
@@ -71,9 +97,9 @@
 			// A shared link describes one repository: what it leaves out takes the defaults,
 			// not whatever this browser used last.
 			saveConfig({ repo: p.get('repo') ?? '', branch: p.get('branch') || '', dir: p.get('path') || '' });
-			invite = { repo: config.repo, branch: config.branch, dir: config.dir, source: config.source };
+			invite = { repo: config.repo, branch: config.branch, dir: config.dir, source: config.source, lang: p.get('lang') || '' };
 		}
-		focusLang = p.get('lang') || '';
+		link = { lang: p.get('lang') || '', to: p.has('demo') ? 'demo' : p.get('repo') ? config.repo : '' };
 		if (p.has('demo')) return void openDemo(p.get('demo') === 'large');
 		if (auth.token) {
 			if (config.repo) load();
@@ -112,9 +138,14 @@
 	async function open(files, skipped = [], lead = '') {
 		await loadUI();
 		const d = new LocaleDoc(files, config.dir, config.source);
-		const raw = readDraft();
+		const again = place === draftKey();
+		place = draftKey();
+		const raw = readDraft(place);
 		const lost = raw ? d.applyDraft(raw) : [];
-		const n = d.changeCount();
+		title = raw?.title ?? null;
+		note = raw?.note ?? '';
+		attempt = raw?.attempt ?? {};
+		const n = again ? 0 : d.changeCount();
 		const notes = lead ? [lead] : [];
 		if (n) notes.push(t('notes.restored', { count: n }));
 		if (lost.length) notes.push(t('notes.lost', { items: describeLost(lost) }));
@@ -126,12 +157,29 @@
 		dismiss();
 		// A message that names files or lost edits stays until it is closed.
 		if (notes.length) notify(notes.join(' '), 'info', n ? { label: t('common.discard'), run: () => (discardOpen = true) } : undefined, !!(lost.length || skipped.length || lead));
-		const langs = d.langs;
-		hidden = focusLang && langs.includes(focusLang) ? langs.filter((l) => l !== d.source && l !== focusLang) : [];
+		const asked = linkedLanguage(link, demo ? 'demo' : config.repo);
+		if (asked) link.lang = '';
+		if (!again) {
+			target = firstLanguage(d, {
+				asked,
+				last: demo ? undefined : config.places[config.repo]?.lang,
+				canPush: canPush && !demo,
+				languages: navigator.languages,
+				otherwise: demo ? 'fr' : ''
+			});
+			hidden = [];
+			last = null;
+		} else if (target === d.source || !d.langs.includes(target)) {
+			target = ''; // a language added here is not in the repository until it is merged
+		}
+		newLang = languageToAdd(d, asked);
+		finished.clear();
+		for (const l of d.langs) if (!d.missingCount(l)) finished.add(l);
 		query = '';
-		filter = 'all';
+		filter = target && d.missingCount(target) ? 'missing' : 'all';
 		doc = d;
 		view = 'editor';
+		if (newLang) langOpen = true;
 	}
 
 	/**
@@ -152,6 +200,7 @@
 	}
 
 	async function load() {
+		keepDraft();
 		dismiss('pinned'); // it is about the document being left, also when this load fails
 		demo = false;
 		view = 'loading';
@@ -228,6 +277,7 @@
 	}
 
 	async function openDemo(large = false) {
+		keepDraft();
 		// The 3000-key stress test is for development; production builds leave it out.
 		large = import.meta.env.DEV && large;
 		dismiss('pinned');
@@ -240,6 +290,7 @@
 	}
 
 	function exitDemo() {
+		keepDraft();
 		demo = false;
 		doc = null;
 		history.replaceState(null, '', location.pathname);
@@ -256,6 +307,7 @@
 	}
 
 	function handleSignOut() {
+		keepDraft();
 		clearSession();
 		dismiss('pinned');
 		doc = null;
@@ -263,40 +315,45 @@
 	}
 
 	// ── Drafts and leaving the page ───────────────────────────────────
-	function readDraft() {
-		try {
-			return JSON.parse(localStorage.getItem(draftKey()) || 'null');
-		} catch {
-			return null;
-		}
-	}
-
 	let edits = $derived(doc ? doc.changeCount() : 0);
-	let fileCount = $derived(doc && edits ? Object.keys(doc.edits()).length : 0);
-	let draftSaved = $state(false);
+	let files = $derived(doc ? editedFiles(doc) : { count: 0, names: '' });
+	/** @type {'' | 'saved' | 'failed'} */
+	let draft = $state('');
 
-	// Unsent edits are kept per repository, branch and folder, so a closed tab
-	// or a dead phone battery does not lose a translator's work.
+	// The draft is stored a moment after the last change, and at once before the document or the
+	// page goes away. `waiting`: a change is not stored yet.
+	let waiting = 0;
+	/** @param {boolean} [always]  also when no edit changed */
+	function keepDraft(always = false) {
+		if (!doc || !(waiting || always)) return;
+		clearTimeout(waiting);
+		waiting = 0;
+		if (!doc.changeCount()) {
+			removeDraft(place);
+			draft = '';
+		} else draft = saveDraft(place, { ...doc.toDraft(), title, note, attempt }) ? 'saved' : 'failed';
+	}
 	$effect(() => {
 		if (!doc || view !== 'editor') return;
-		const d = doc;
-		d.edits();
-		const key = draftKey();
-		const n = edits;
-		const id = setTimeout(() => {
-			try {
-				if (n) localStorage.setItem(key, JSON.stringify({ ...d.toDraft(), savedAt: Date.now() }));
-				else localStorage.removeItem(key);
-				draftSaved = !!n;
-			} catch {
-				draftSaved = false;
-			}
-		}, 400);
-		return () => clearTimeout(id);
+		doc.edits();
+		title;
+		note;
+		waiting = window.setTimeout(keepDraft, 400);
+		return () => clearTimeout(waiting);
 	});
 
+	/** Back to the files as they were read: the edits were sent, or thrown away. */
+	function clearEdits() {
+		if (!doc) return;
+		removeDraft(place);
+		doc = doc.unedited();
+		title = null;
+		note = '';
+		attempt = {};
+	}
+
 	$effect(() => {
-		if (!edits) return;
+		if (!edits && !hasUnstored()) return;
 		/** @param {BeforeUnloadEvent} e */
 		const guard = (e) => e.preventDefault();
 		addEventListener('beforeunload', guard);
@@ -304,62 +361,101 @@
 	});
 
 	function discard() {
-		if (!doc) return;
-		try {
-			localStorage.removeItem(draftKey());
-		} catch {}
-		const files = Object.entries(doc.files)
-			.filter(([, f]) => f.parsed)
-			.map(([lang, f]) => ({ name: `${lang}.json`, path: f.path, sha: f.sha, text: f.parsed?.text ?? '' }));
-		const d = new LocaleDoc(files, doc.dir, doc.source);
-		doc = d;
-		hidden = hidden.filter((l) => d.langs.includes(l));
+		clearEdits();
+		const langs = doc?.langs ?? [];
+		hidden = hidden.filter((l) => langs.includes(l));
+		if (!langs.includes(target)) target = '';
+		if (filter === 'edited') filter = 'all';
 		discardOpen = false;
 		dismiss('pinned');
 		notify(t('notes.discarded'));
 	}
 
-	// ── Filtering ─────────────────────────────────────────────────────
-	let visibleLangs = $derived(doc ? doc.langs.filter((l) => !hidden.includes(l)) : []);
-
-	// Re-filter when the filter, search or key list changes, but not on every
-	// keystroke in a box: a row you are typing into should not vanish.
+	// ── What the grid shows ───────────────────────────────────────────
+	// Columns and rows are worked out again when the language, filter, search, or list of keys or
+	// languages changes, but not on a keystroke in a box: a row being typed in stays where it is.
+	let visibleLangs = $derived.by(() => {
+		if (!doc) return [];
+		const d = doc;
+		return columns(d, target, hidden, filter === 'edited' ? untrack(() => Object.keys(d.edits())) : []);
+	});
 	let visibleKeys = $derived.by(() => {
 		if (!doc) return [];
 		const d = doc;
 		const keys = d.keys.slice();
-		const langs = visibleLangs;
-		const q = query.trim().toLowerCase();
-		const f = filter;
-		refresh;
-		return untrack(() =>
-			keys.filter((k) => {
-				if (f === 'missing' && (d.deleted[k] || !langs.some((l) => d.isMissing(l, k)))) return false;
-				if (f === 'edited' && !d.isNewKey(k) && !d.deleted[k] && !langs.some((l) => d.isChanged(l, k))) return false;
-				if (!q) return true;
-				if (k.toLowerCase().includes(q)) return true;
-				return langs.some((l) => d.get(l, k).toLowerCase().includes(q));
-			})
-		);
+		const o = { langs: visibleLangs, target, filter, query };
+		return untrack(() => rows(d, keys, o));
 	});
 
+	/** Show one language next to the source, or every language (''), and remember it for this repository. */
+	/** @param {string} lang */
+	function pickLanguage(lang) {
+		target = lang;
+		if (last && lang) last = { key: last.key, lang };
+		if (!demo) savePlace(config.repo, { lang });
+	}
+
+	/** @param {string} lang */
+	function changeSource(lang) {
+		if (!doc) return;
+		const before = doc.source;
+		doc.setSource(lang);
+		saveConfig({ source: lang });
+		const next = keepTarget(doc, target, before);
+		if (next !== target) pickLanguage(next);
+	}
+
+	/** Start on one language: its gaps, from the top. */
+	/** @param {string} lang */
+	async function work(lang) {
+		pickLanguage(lang);
+		query = '';
+		filter = 'missing';
+		last = null;
+		await tick();
+		nextMissing();
+	}
+
 	async function nextMissing() {
-		if (!doc || !grid) return;
+		if (!doc) return;
 		const d = doc;
-		const keys = visibleKeys;
-		const targets = visibleLangs.filter((l) => l !== d.source);
-		const langs = targets.length ? targets : visibleLangs;
-		const active = /** @type {HTMLElement | null} */ (document.activeElement);
-		const r0 = active?.dataset?.r ? +active.dataset.r : -1;
-		const c0 = active?.dataset?.c ? visibleLangs[+active.dataset.c] : null;
-		const order = c0 && langs.includes(c0) ? [c0, ...langs.filter((l) => l !== c0)] : langs;
-		for (let i = 1; i <= keys.length; i++) {
-			const key = keys[(r0 + i + keys.length) % keys.length];
-			if (d.deleted[key]) continue;
-			const lang = order.find((l) => d.isMissing(l, key));
-			if (lang) return void grid.focusCell(key, lang);
+		const langs = gapLanguages(d, target, visibleLangs);
+		let gap = nextGap(d, visibleKeys, langs, last);
+		if (!gap && langs.some((l) => d.missingCount(l))) {
+			// The search or filter hides the gaps that are left.
+			query = '';
+			filter = filter === 'missing' ? 'all' : 'missing';
+			await tick();
+			gap = nextGap(d, visibleKeys, langs, last);
 		}
-		notify(t('notes.nothingMissing', { langs: langs.map((l) => languageName(l, true)).join(', ') }), 'success');
+		if (gap) grid?.focusCell(gap.key, gap.lang);
+		else nothingMissing(langs);
+	}
+
+	/** @param {string[]} langs */
+	function nothingMissing(langs) {
+		for (const l of langs) finished.add(l);
+		const names = langs.map((l) => languageName(l, true)).join(', ');
+		notify(t('notes.nothingMissing', { langs: names }), 'success', edits ? { label: t('status.review'), run: review } : undefined);
+	}
+
+	/** A box was left after a change: say so when it was the last gap of its language. */
+	/** @param {string} lang */
+	function filled(lang) {
+		if (!doc) return;
+		if (doc.missingCount(lang)) finished.delete(lang);
+		else if (!finished.has(lang)) nothingMissing([lang]);
+	}
+
+	/** Go to a box from the review, whatever the columns, search and filter are. */
+	/** @param {string} lang @param {string} key */
+	async function goTo(lang, key) {
+		reviewOpen = false;
+		if (target && lang !== target && lang !== doc?.source) pickLanguage(lang);
+		hidden = hidden.filter((l) => l !== lang);
+		if (!visibleKeys.includes(key)) (query = ''), (filter = 'all');
+		await tick();
+		grid?.focusCell(key, lang);
 	}
 
 	/** @param {KeyboardEvent} e */
@@ -380,7 +476,6 @@
 	async function afterKey(key) {
 		query = '';
 		filter = 'all';
-		refresh++;
 		await tick();
 		const d = doc;
 		if (!d) return;
@@ -389,26 +484,23 @@
 	}
 
 	/** @param {string} lang */
-	async function afterLang(lang) {
-		hidden = hidden.filter((l) => l !== lang);
+	function afterLang(lang) {
 		notify(t('notes.langAdded', { lang: languageName(lang) }), 'success');
-		await tick();
-		const d = doc;
-		const key = d && visibleKeys.find((k) => !d.deleted[k] && d.isMissing(lang, k));
-		if (key) grid?.focusCell(key, lang);
+		work(lang);
 	}
 
 	// ── Sending ───────────────────────────────────────────────────────
 	/** @param {{ mode: 'pr' | 'commit', title: string, body: string, files: import('./lib/doc.svelte.js').OutFile[] }} o */
 	async function send(o) {
-		if (!doc) return;
+		if (!doc || sending) return;
 		sending = true;
+		sendError = null;
+		keepDraft();
 		const n = o.files.reduce((s, f) => s + f.changes.length, 0);
 		try {
 			if (demo) {
 				await new Promise((r) => setTimeout(r, 700));
-				reviewOpen = false;
-				notify(t(o.mode === 'pr' ? 'notes.demoPr' : 'notes.demoCommit', { count: n }), 'success');
+				sent = { text: t(o.mode === 'pr' ? 'notes.demoPr' : 'notes.demoCommit', { count: n }) };
 				return;
 			}
 			saveConfig({ mode: o.mode });
@@ -416,7 +508,7 @@
 			const body = [
 				o.body,
 				`${n} ${n === 1 ? 'change' : 'changes'} in ${o.files.map((f) => '`' + f.path + '`').join(', ')}.`,
-				'Sent from the [Whisper i18n editor](https://shilo.github.io/whisper-i18n/).'
+				'Sent from the [Whisper i18n editor](https://shilo.github.io/whisper-i18n/editor/).'
 			]
 				.filter(Boolean)
 				.join('\n\n');
@@ -429,34 +521,53 @@
 				files: o.files.map((f) => ({ path: f.path, text: f.text, sha: f.sha })),
 				title: o.title,
 				body,
-				canPush
+				canPush,
+				attempt
 			});
-			try {
-				localStorage.removeItem(draftKey());
-			} catch {}
-			reviewOpen = false;
-			await load();
-			if (result.mode === 'pr') {
-				notify(t('notes.prOpened', { number: result.number }), 'success', { label: t('notes.viewOnGitHub'), href: result.url });
-			} else {
-				notify(t('notes.committed', { branch }), 'success');
-			}
+			clearEdits();
+			sent =
+				result.mode === 'pr'
+					? {
+							title: t('notes.prOpened', { number: result.number }),
+							text: t('review.sentHint', { owner: config.repo.split('/')[0] }),
+							href: result.url
+						}
+					: { text: t('notes.committed', { branch }) };
+			await load(); // behind the dialog, which says what was sent
 		} catch (e) {
-			notify(e.message, 'error');
+			sendError = { message: e.message, status: e.status, conflict: e.conflict };
+			keepDraft(true); // with what this try did on GitHub
 		} finally {
 			sending = false;
 		}
 	}
+
+	function review() {
+		dismiss();
+		sendError = null;
+		sent = null;
+		reviewOpen = true;
+	}
+
+	// The files behind the review were read again while it was open, so the button that opened it
+	// is gone: closing it returns to the main control.
+	$effect(() => {
+		if (reviewOpen || !untrack(() => sent)) return;
+		sent = null;
+		tick().then(() => /** @type {HTMLElement | null} */ (document.querySelector('#main [data-focus]'))?.focus());
+	});
 </script>
 
-<svelte:window {onkeydown} />
+<!-- A phone can end a page in the background without a word: "hidden" is the last sure event. -->
+<svelte:window {onkeydown} onpagehide={() => keepDraft(sending)} />
+<svelte:document onvisibilitychange={() => document.hidden && keepDraft(sending)} />
 <svelte:head><title>{invite ? t('invite.pageTitle', { name: invite.repo.split('/').pop() ?? '' }) : t('app.title')}</title></svelte:head>
 
 <div class="app" class:fill={view === 'editor'}>
 	<AppBar
 		address={view === 'editor' && !demo ? { repo: config.repo, branch, dir: config.dir } : null}
 		demo={!!demo && view === 'editor'}
-		onsettings={() => (settingsOpen = true)}
+		onsettings={() => (keepDraft(), (settingsOpen = true))}
 		onsignout={handleSignOut}
 		onexitdemo={exitDemo}
 	/>
@@ -465,36 +576,34 @@
 		{#if view === 'start'}
 			<SignIn ondemo={() => openDemo()} {invite} />
 		{:else if view === 'connect'}
-			<div class="narrow">
-				<section class="panel" aria-labelledby="connect-title">
-					<header>
-						<h1 id="connect-title">{t('connect.title')}</h1>
-						<p class="hint">
-							{#each split(t('connect.hint')) as part, i (i)}{#if i % 2}<code>.json</code>{:else}{part}{/if}{/each}
-						</p>
-					</header>
-					{#if loadError}
-						<p class="load-error" role="alert">{loadError}</p>
-					{/if}
-					<div class="panel-body">
-						<ConnectForm initial={config} {pickFolder} onsubmit={connect} />
-					</div>
-				</section>
-				<p class="hint aside">
+			<section class="connect" aria-labelledby="connect-title">
+				<h1 id="connect-title">{t('connect.title')}</h1>
+				<p class="lead">
+					{#each split(t('connect.hint')) as part, i (i)}{#if i % 2}<code>.json</code>{:else}{part}{/if}{/each}
+				</p>
+				{#if loadError}
+					<p class="note" class:error={!pickFolder} role="alert">{loadError}</p>
+				{/if}
+				<ConnectForm initial={config} {pickFolder} expand={!!loadError} onsubmit={connect} />
+				<p class="hint">
 					{#each split(t('connect.tour')) as part, i (i)}{#if i % 2}<button class="link" onclick={() => openDemo()}>{t('common.openDemo')}</button>{:else}{part}{/if}{/each}
 				</p>
-			</div>
+			</section>
 		{:else if view === 'editor' && doc && ui}
 			<ui.Toolbar
 				{doc}
+				{target}
+				langs={visibleLangs}
 				bind:query
 				bind:filter
 				bind:hidden
 				bind:searchEl
+				onpick={pickLanguage}
 				onnext={nextMissing}
 				onaddkey={() => ((renaming = null), (keyOpen = true))}
-				onaddlang={() => (langOpen = true)}
+				onaddlang={() => ((newLang = ''), (langOpen = true))}
 			/>
+			<Toast which="pinned" />
 			{#if doc.keys.length === 0}
 				<div class="empty">
 					<h2>{t('empty.noStrings')}</h2>
@@ -511,12 +620,23 @@
 					<button class="btn" onclick={() => ((query = ''), (filter = 'all'))}>{t('empty.showAll')}</button>
 				</div>
 			{:else}
-				<ui.Grid bind:this={grid} {doc} langs={visibleLangs} keys={visibleKeys} onrename={(k) => ((renaming = k), (keyOpen = true))} />
+				<ui.Grid
+					bind:this={grid}
+					{doc}
+					langs={visibleLangs}
+					keys={visibleKeys}
+					onrename={(k) => ((renaming = k), (keyOpen = true))}
+					oncell={(c) => (last = c)}
+					onfilled={filled}
+					onend={nextMissing}
+					onlang={target ? undefined : work}
+					labels={!isPair(target, visibleLangs)}
+				/>
 			{/if}
-			<ui.StatusBar {edits} files={fileCount} {draftSaved} ondiscard={() => (discardOpen = true)} onreview={() => (reviewOpen = true)} />
+			<ui.StatusBar {edits} {files} {draft} onnext={nextMissing} onreview={review} />
 		{:else}
 			<div class="skeleton" aria-busy="true">
-				<p class="caption" aria-live="polite">
+				<p aria-live="polite">
 					{#if view === 'loading'}{demo
 							? t('loading.demo')
 							: !config.dir
@@ -526,7 +646,7 @@
 									: t('loading.repo', { dir: config.dir, repo: config.repo })}{/if}
 				</p>
 				{#each { length: 9 } as _, i (i)}
-					<div class="sk-row"><span></span><span></span><span></span><span></span></div>
+					<div class="sk-row"><span></span><span></span><span></span></div>
 				{/each}
 			</div>
 		{/if}
@@ -535,17 +655,25 @@
 
 {#if doc && ui}
 	<ui.KeyDialog bind:open={keyOpen} {doc} {renaming} ondone={afterKey} />
-	<ui.LangDialog bind:open={langOpen} {doc} ondone={afterLang} />
+	<ui.LangDialog bind:open={langOpen} {doc} start={newLang} ondone={afterLang} />
 	<ui.ReviewDialog
 		bind:open={reviewOpen}
 		bind:mode
+		bind:title
+		bind:note
 		{doc}
 		demo={!!demo}
 		{canPush}
 		{sending}
+		error={sendError}
+		{sent}
 		repo={demo ? 'sample/fieldnotes' : config.repo}
 		branch={demo ? 'main' : branch}
 		onsend={send}
+		ongoto={goTo}
+		onreload={() => ((reviewOpen = false), load())}
+		onsignin={() => ((reviewOpen = false), handleSignOut())}
+		ondiscard={() => ((reviewOpen = false), (discardOpen = true))}
 	/>
 	<Dialog bind:open={discardOpen} title={t('discard.title')}>
 		<p>{demo ? t('discard.bodyDemo', { count: edits }) : t('discard.body', { count: edits, branch })}</p>
@@ -559,15 +687,12 @@
 <Dialog bind:open={settingsOpen} title={demo ? t('bar.demoSettings') : t('settings.title')}>
 	{#if doc}
 		<div class="field">
-			<label class="caption" for="s-source">{t('settings.source')}</label>
+			<label class="label" for="s-source">{t('settings.source')}</label>
 			<select
 				id="s-source"
 				class="input"
 				value={doc.source}
-				onchange={(e) => {
-					doc?.setSource(e.currentTarget.value);
-					saveConfig({ source: e.currentTarget.value });
-				}}
+				onchange={(e) => changeSource(e.currentTarget.value)}
 			>
 				{#each doc.langs as l (l)}<option value={l}>{languageName(l)} ({l})</option>{/each}
 			</select>
@@ -580,7 +705,7 @@
 	{:else}
 		{#if doc}<hr />{/if}
 		{#if doc && edits}
-			<p class="hint">{t('settings.draftKept', { count: edits, repo: config.repo })}</p>
+			<p class="hint">{draft === 'failed' ? t('status.notSaved') : t('settings.draftKept', { count: edits, repo: config.repo })}</p>
 		{/if}
 		<ConnectForm initial={config} submitLabel={t('connect.openThese')} onsubmit={connect} />
 		<hr />
@@ -588,7 +713,7 @@
 	{/if}
 </Dialog>
 
-<Toast />
+<Toast which="current" />
 
 <style>
 	.app {
@@ -596,108 +721,89 @@
 		flex-direction: column;
 		min-height: 100dvh;
 	}
-	.app.fill {
-		height: 100dvh;
-	}
 	main {
 		flex: 1;
 		display: flex;
 		flex-direction: column;
-		min-height: 0;
 	}
-	.narrow {
+	/* The grid scrolls in its own box where there is room; on a phone the page does. */
+	@media (min-width: 48rem) {
+		.app.fill {
+			height: 100dvh;
+		}
+		.app.fill main {
+			min-height: 0;
+		}
+	}
+	.connect {
+		display: grid;
+		gap: 1.5rem;
 		width: min(34rem, 100%);
 		margin: 0 auto;
-		padding: clamp(1.5rem, 6vw, 4rem) 1rem 3rem;
-		display: grid;
-		gap: 1rem;
+		padding: clamp(2rem, 8vh, 5rem) 1rem 3rem;
 	}
-	.panel {
-		border: 1px solid var(--rule-strong);
+	h1 {
+		font-size: var(--t-xl);
+	}
+	.lead {
+		margin-top: -1rem;
+		font-size: var(--t-body);
+		color: var(--ink-2);
+	}
+	.note {
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--box);
 		border-radius: var(--radius);
-		background: var(--field);
+		background: var(--surface);
 	}
-	.panel > header {
-		display: grid;
-		gap: 0.25rem;
-		padding: 1rem 1.25rem;
-		background: var(--paper-2);
-		border-bottom: 1px solid var(--rule-strong);
-	}
-	.panel h1 {
-		font-size: var(--t-lg);
-	}
-	.panel-body {
-		padding: 1.25rem;
-	}
-	.load-error {
-		padding: 0.75rem 1.25rem;
+	.note.error {
+		border-color: var(--alert);
 		background: var(--alert-wash);
-		border-bottom: 1px solid var(--alert);
 		color: var(--alert);
-	}
-	.aside {
-		text-align: center;
-	}
-	.link {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--form-ink);
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-		cursor: pointer;
 	}
 	.empty {
 		flex: 1;
 		display: grid;
-		gap: 0.75rem;
+		gap: 1rem;
 		align-content: center;
 		justify-items: center;
 		padding: 3rem 1rem;
 		text-align: center;
 	}
-	.empty h2 {
-		font-size: var(--t-lg);
-	}
 	hr {
 		width: 100%;
 		border: 0;
-		border-top: 1px dashed var(--rule-strong);
+		border-top: 1px solid var(--rule);
 		margin: 0;
 	}
-	.skeleton {
-		padding: 0.75rem;
-	}
-	.skeleton .caption {
-		min-height: 1.75rem;
+	.skeleton p {
+		padding: 1rem;
+		color: var(--ink-2);
 	}
 	.sk-row {
 		display: grid;
-		grid-template-columns: 14rem repeat(3, 1fr);
-		border-bottom: 1px solid var(--rule);
+		grid-template-columns: 14rem 1fr 1.4fr;
+		border-top: 1px solid var(--rule);
 	}
 	.sk-row span {
 		height: 2.75rem;
-		border-right: 1px solid var(--rule);
-		background: var(--field);
-		animation: breathe 1.4s ease-in-out infinite alternate;
+		border-inline-end: 1px solid var(--rule);
 	}
-	.sk-row span:first-child {
-		background: var(--paper-2);
+	.sk-row span:last-child {
+		border: 0;
+		background: var(--surface);
+		animation: breathe 1.4s ease-in-out infinite alternate;
 	}
 	@keyframes breathe {
 		to {
-			opacity: 0.55;
+			opacity: 0.4;
 		}
 	}
 	@media (max-width: 47.99rem) {
 		.sk-row {
-			grid-template-columns: 1fr;
-			margin-bottom: 0.75rem;
-			border: 1px solid var(--rule);
+			grid-template-columns: 1fr 1.4fr;
 		}
-		.sk-row span + span {
+		.sk-row span:first-child {
 			display: none;
 		}
 	}

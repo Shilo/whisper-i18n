@@ -24,15 +24,12 @@
 		"where": "on {branch} in {dir}",
 		"in": "in {dir}",
 		"demoSettings": "Demo settings",
-		"sample": "Sample files",
-		"demo": "Demo"
+		"sample": "Sample files"
 	},
 	"signIn": {
 		"headline": "Translate an app without touching JSON.",
 		"intro": "Open the locale files of any GitHub repository that uses {library}, fill in what is missing, and send it back as a pull request. The editor runs in your browser.",
 		"example": "Example: one row per key, one box per language",
-		"yourEdit": "your edit",
-		"stillMissing": "still missing",
 		"title": "Sign in with GitHub",
 		"why": "Needed to read the files and open a pull request.",
 		"enterCode": "Enter this code on GitHub, then come back here.",
@@ -53,14 +50,13 @@
 		"rememberHint": "Only on a computer that is yours. Otherwise you are signed out when this tab closes.",
 		"pasteFirst": "Paste a token first.",
 		"tokenRejected": "GitHub did not accept that token. Check it was copied in full and has not expired.",
-		"lookingTitle": "Just looking?",
 		"lookingHint": "Try the editor on sample files. Nothing is sent anywhere.",
+		"how": "How sign-in works",
 		"privacy": "A token you paste is sent only to api.github.com. Your token stays in this tab (session storage) and is forgotten when the tab closes, unless you choose to stay signed in on this device.",
 		"relay": "“{button}” passes the sign-in codes and the resulting token through a small relay the developer runs on Cloudflare, only to complete sign-in.",
 		"terms": "Terms & privacy"
 	},
 	"invite": {
-		"kicker": "Translation",
 		"title": "Help translate {name}",
 		"intro": "Sign in with GitHub, fill in what is missing in your language, and send it to {owner} as a pull request to review.",
 		"languages": {
@@ -94,7 +90,6 @@
 		"folder": "Locales folder",
 		"folderPlaceholder": "find automatically",
 		"load": "Load files",
-		"loading": "Loading…",
 		"openThese": "Open these files",
 		"badRepo": "Use the form owner/repository, for example {example}.",
 		"noneFound": "No locale files were found on {branch}. Type the folder that holds them.",
@@ -169,11 +164,12 @@
 	},
 	"toolbar": {
 		"search": "Search keys and text",
+		"into": "Translate into",
+		"allLanguages": "All languages",
 		"show": "Show",
 		"all": "All",
 		"missing": "Missing",
 		"edited": "Edited",
-		"next": "Next",
 		"nextMissing": "Next missing",
 		"nextTitle": "Jump to the next untranslated box (Alt+N)",
 		"addKey": "Add a key",
@@ -181,9 +177,6 @@
 		"languages": "Languages shown",
 		"langMissing": "{lang}: {count} missing",
 		"langComplete": "{lang}: complete",
-		"source": "source",
-		"missingState": "missing",
-		"complete": "complete",
 		"language": "Language"
 	},
 	"status": {
@@ -197,6 +190,7 @@
 			"other": "{count} files"
 		},
 		"draft": "draft kept in this browser",
+		"notSaved": "Draft not saved in this browser. Send your edits before you close this tab.",
 		"none": "No edits yet",
 		"keys": "{enter} next row {shiftEnter} new line {esc} restore box",
 		"review": "Review & send"
@@ -253,12 +247,6 @@
 	"review": {
 		"title": "Review changes",
 		"nothing": "Nothing to send. Edits you make in the grid appear here.",
-		"summary": "Summary",
-		"files": "Files",
-		"added": "Added",
-		"changed": "Changed",
-		"removed": "Removed",
-		"issues": "Placeholder issues",
 		"newFile": "new file",
 		"changes": {
 			"one": "{count} change",
@@ -278,25 +266,22 @@
 		"prForkHint": "Your fork gets a branch; the pull request goes to {repo}.",
 		"commit": "Commit to {branch}",
 		"commitHint": "Straight to the branch. For maintainers.",
-		"commitNeeds": "Needs write access to the repository.",
 		"prTitle": "Pull request title",
 		"commitMessage": "Commit message",
 		"note": "Note for the reviewer",
-		"declaration": "Declaration",
-		"declPr": "{changes} to {langs} in {repo}, as a pull request into {branch}.",
-		"declPrIssues": "{changes} to {langs} in {repo}, as a pull request into {branch}, with {issues}.",
-		"declCommit": "{changes} to {langs} in {repo}, committed straight to {branch}.",
-		"declCommitIssues": "{changes} to {langs} in {repo}, committed straight to {branch}, with {issues}.",
+		"leadPr": "{changes} to {langs} in {repo}, as a pull request into {branch}.",
+		"leadPrIssues": "{changes} to {langs} in {repo}, as a pull request into {branch}, with {issues}.",
+		"leadCommit": "{changes} to {langs} in {repo}, committed straight to {branch}.",
+		"leadCommitIssues": "{changes} to {langs} in {repo}, committed straight to {branch}, with {issues}.",
 		"issueCount": {
 			"one": "{count} placeholder issue",
 			"other": "{count} placeholder issues"
 		},
 		"demoNote": "Demo: nothing leaves this tab.",
-		"sender": "Sender",
-		"demoVisitor": "demo visitor",
-		"you": "you",
 		"sending": "Sending…",
-		"openPr": "Open pull request"
+		"openPr": "Open pull request",
+		"sentHint": "{owner} reviews it on GitHub. Until it is merged, the grid shows the files without your edits.",
+		"reload": "Reload the files"
 	},
 	"errors": {
 		"invalidJson": "{file} is not valid JSON ({detail}). Fix it in the repository first.",
@@ -304,6 +289,7 @@
 		"duplicate": "{file} defines {key} twice, once nested and once as a dotted key. Fix it in the repository first.",
 		"token": "GitHub rejected the token. Sign in again.",
 		"rateLimit": "GitHub rate limit reached. Wait a few minutes and try again.",
+		"offline": "GitHub could not be reached. Check your connection, then try again.",
 		"folderNotFound": "That folder or branch was not found. Check both names.",
 		"branchNotFound": "That branch was not found. Check its name.",
 		"repoNotFound": "Repository not found. Check the owner/name and branch, and that the GitHub account you signed in with (or your token) can see this repository.",

@@ -5,12 +5,15 @@
 	import { t } from 'whisper-i18n/svelte';
 	import { getRepoCard, listLocaleFiles, listTree } from '../github.js';
 	import { clearWinner, localeFolders } from '../detect.js';
-	import { languageName } from '../lang.js';
+	import { languageName, LANG_PATTERN } from '../lang.js';
 	import { split } from '../i18n.js';
 	import Icon from './Icon.svelte';
 
-	/** @type {{ repo: string, branch: string, dir: string, source: string, ondemo: () => void }} */
-	let { repo, branch, dir, source, ondemo } = $props();
+	/**
+	 * `lang`: the language the link asks for, or ''. `children`: the sign-in.
+	 * @type {{ repo: string, branch: string, dir: string, source: string, lang: string, ondemo: () => void, children: import('svelte').Snippet }}
+	 */
+	let { repo, branch, dir, source, lang: asked, ondemo, children } = $props();
 
 	/** @typedef {Awaited<ReturnType<typeof getRepoCard>>} Card */
 	/** @typedef {{ state: 'loading' } | { state: 'found', card: Card } | { state: 'missing' } | { state: 'unknown' }} Info */
@@ -49,142 +52,92 @@
 	const name = $derived(card?.name ?? repo.split('/').pop() ?? repo);
 </script>
 
-<section class="intro" aria-busy={info.state === 'loading'}>
+<div class="intro" aria-busy={info.state === 'loading'}>
 	{#if info.state === 'missing'}
 		<h1>{t('invite.notFound', { repo })}</h1>
-		<p>{t('invite.notFoundHint')}</p>
+		<p class="lead">{t('invite.notFoundHint')}</p>
 	{:else}
-		<p class="kicker">{t('invite.kicker')}</p>
-		<h1>{t('invite.title', { name })}</h1>
 		<a class="repo" href={card?.url ?? `https://github.com/${repo}`} target="_blank" rel="noopener noreferrer">
-			{#if card}<img src={card.avatar} alt="" width="28" height="28" />{/if}
-			<span class="mono">{card?.fullName ?? repo}</span>
+			{#if card}<img src={card.avatar} alt="" width="28" height="28" />{:else}<span class="avatar"></span>{/if}
+			{card?.fullName ?? repo}
 			<Icon name="external" size={14} />
 		</a>
-		{#if card?.description}<p class="description">{card.description}</p>{/if}
+		<h1>{t('invite.title', { name })}</h1>
+		{#if LANG_PATTERN.test(asked) && asked !== source}<p class="asked">{languageName(asked)}</p>{/if}
+		<p class="lead">{t('invite.intro', { owner: card?.owner ?? repo.split('/')[0] })}</p>
+	{/if}
+	{@render children()}
+	<p>
+		{#each split(t('invite.demo')) as part, i (i)}{#if i % 2}<button class="link" onclick={ondemo}>{t('common.openDemo')}</button>{:else}{part}{/if}{/each}
+	</p>
+</div>
+
+{#if card?.description || langs.length}
+	<div class="about">
+		{#if card?.description}<p>{card.description}</p>{/if}
 		{#if langs.length}
-			<div class="langs">
-				<p class="caption">{t('invite.languages', { count: langs.length })}</p>
+			<div>
+				<p class="label">{t('invite.languages', { count: langs.length })}</p>
 				<ul>
 					{#each langs as lang (lang)}
-						<li class:source={lang === source}>
-							<b>{lang}</b>
-							{languageName(lang)}
-							{#if lang === source}<span class="tag">{t('invite.source')}</span>{/if}
-						</li>
+						<li>{languageName(lang)}{#if lang === source}{' '}<span class="hint">{t('invite.source')}</span>{/if}</li>
 					{/each}
 				</ul>
 			</div>
 		{/if}
-		<p>{t('invite.intro', { owner: card?.owner ?? repo.split('/')[0] })}</p>
-	{/if}
-	<p class="hint">
-		{#each split(t('invite.demo')) as part, i (i)}{#if i % 2}<button class="link" onclick={ondemo}>{t('common.openDemo')}</button>{:else}{part}{/if}{/each}
-	</p>
-</section>
+	</div>
+{/if}
 
 <style>
 	.intro {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 1rem;
-		max-width: 34rem;
-		padding-top: 0.5rem;
+		justify-items: start;
 		align-content: start;
-	}
-	.kicker {
-		font-size: var(--t-cap);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--form-ink);
-	}
-	h1 {
-		font-size: clamp(var(--t-xl), 4vw, 2.5rem);
-		line-height: 1.1;
-		letter-spacing: -0.025em;
-		overflow-wrap: anywhere;
-	}
-	p {
-		font-size: 1rem;
-		line-height: 1.6;
-		color: var(--ink-2);
-		max-width: 60ch;
-	}
-	.description {
-		color: var(--ink);
 	}
 	.repo {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
-		justify-self: start;
 		color: var(--ink);
-		text-decoration: none;
 		font-weight: 600;
+		text-decoration: none;
 		overflow-wrap: anywhere;
 	}
-	.repo:hover .mono {
+	.repo:hover {
 		text-decoration: underline;
 	}
-	.repo img {
+	img,
+	.avatar {
+		flex: none;
+		width: 28px;
+		height: 28px;
 		border-radius: 50%;
-		background: var(--paper-2);
+		background: var(--surface);
 	}
-	.mono {
-		font-family: var(--mono);
+	.asked {
+		padding: 0.25rem 0.75rem;
+		border-radius: var(--radius);
+		background: var(--todo);
+		font-size: var(--t-lg);
+		font-weight: 600;
 	}
-	.langs {
+	.about {
 		display: grid;
-		gap: 0.5rem;
+		gap: 1.5rem;
+		align-self: start;
+		padding: 1.5rem;
+		border-radius: var(--radius-lg);
+		background: var(--surface);
+		font-size: var(--t-body);
 	}
 	ul {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.375rem;
-		margin: 0;
+		gap: 0.125rem 1rem;
+		margin: 0.375rem 0 0;
 		padding: 0;
 		list-style: none;
-	}
-	li {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.375rem;
-		padding: 0.25rem 0.5rem;
-		border: 1px solid var(--rule-strong);
-		border-radius: var(--radius);
-		background: var(--field);
-		font-size: var(--t-sm);
-		color: var(--ink-2);
-	}
-	li b {
-		font: 600 var(--t-sm) var(--mono);
-		color: var(--form-ink);
-	}
-	li.source {
-		border-color: var(--form-ink);
-	}
-	.tag {
-		font-size: var(--t-cap);
-		font-weight: 600;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--form-ink);
-	}
-	.hint {
-		font-size: var(--t-sm);
-	}
-	.caption {
-		font-size: var(--t-cap);
-		color: var(--form-ink);
-	}
-	.link {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--form-ink);
-		font: inherit;
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-		cursor: pointer;
 	}
 </style>

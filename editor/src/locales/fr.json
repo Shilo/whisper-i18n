@@ -24,15 +24,12 @@
 		"where": "sur {branch} dans {dir}",
 		"in": "dans {dir}",
 		"demoSettings": "Réglages de la démo",
-		"sample": "Fichiers d’exemple",
-		"demo": "Démo"
+		"sample": "Fichiers d’exemple"
 	},
 	"signIn": {
 		"headline": "Traduisez une application sans toucher au JSON.",
 		"intro": "Ouvrez les fichiers de langue de n’importe quel dépôt GitHub qui utilise {library}, complétez ce qui manque et renvoyez le tout sous forme de pull request. L’éditeur s’exécute dans votre navigateur.",
 		"example": "Exemple : une ligne par clé, une case par langue",
-		"yourEdit": "votre modification",
-		"stillMissing": "encore manquant",
 		"title": "Se connecter avec GitHub",
 		"why": "Nécessaire pour lire les fichiers et ouvrir une pull request.",
 		"enterCode": "Saisissez ce code sur GitHub, puis revenez ici.",
@@ -53,14 +50,13 @@
 		"rememberHint": "Seulement sur un ordinateur qui vous appartient. Sinon, vous êtes déconnecté à la fermeture de cet onglet.",
 		"pasteFirst": "Collez d’abord un jeton.",
 		"tokenRejected": "GitHub n’a pas accepté ce jeton. Vérifiez qu’il a été copié en entier et qu’il n’a pas expiré.",
-		"lookingTitle": "Juste un coup d’œil ?",
 		"lookingHint": "Essayez l’éditeur sur des fichiers d’exemple. Rien n’est envoyé nulle part.",
+		"how": "Comment fonctionne la connexion",
 		"privacy": "Un jeton que vous collez n’est envoyé qu’à api.github.com. Votre jeton reste dans cet onglet (session storage) et est oublié à sa fermeture, sauf si vous choisissez de rester connecté sur cet appareil.",
 		"relay": "« {button} » fait passer les codes de connexion et le jeton obtenu par un petit relais que le développeur gère sur Cloudflare, uniquement pour terminer la connexion.",
 		"terms": "Conditions et confidentialité"
 	},
 	"invite": {
-		"kicker": "Traduction",
 		"title": "Aidez à traduire {name}",
 		"intro": "Connectez-vous avec GitHub, complétez ce qui manque dans votre langue et envoyez-le à {owner} sous forme de pull request à relire.",
 		"languages": {
@@ -94,7 +90,6 @@
 		"folder": "Dossier des langues",
 		"folderPlaceholder": "trouver automatiquement",
 		"load": "Charger les fichiers",
-		"loading": "Chargement…",
 		"openThese": "Ouvrir ces fichiers",
 		"badRepo": "Utilisez la forme propriétaire/dépôt, par exemple {example}.",
 		"noneFound": "Aucun fichier de langue trouvé sur {branch}. Saisissez le dossier qui les contient.",
@@ -175,11 +170,12 @@
 	},
 	"toolbar": {
 		"search": "Rechercher des clés et des textes",
+		"into": "Traduire en",
+		"allLanguages": "Toutes les langues",
 		"show": "Afficher",
 		"all": "Tout",
 		"missing": "Manquant",
 		"edited": "Modifié",
-		"next": "Suivant",
 		"nextMissing": "Manquant suivant",
 		"nextTitle": "Aller à la prochaine case non traduite (Alt+N)",
 		"addKey": "Ajouter une clé",
@@ -187,9 +183,6 @@
 		"languages": "Langues affichées",
 		"langMissing": "{lang} : {count} à traduire",
 		"langComplete": "{lang} : complet",
-		"source": "source",
-		"missingState": "manquant",
-		"complete": "complet",
 		"language": "Langue"
 	},
 	"status": {
@@ -205,6 +198,7 @@
 			"other": "{count} fichiers"
 		},
 		"draft": "brouillon conservé dans ce navigateur",
+		"notSaved": "Brouillon non enregistré dans ce navigateur. Envoyez vos modifications avant de fermer cet onglet.",
 		"none": "Aucune modification",
 		"keys": "{enter} ligne suivante {shiftEnter} nouvelle ligne {esc} rétablir la case",
 		"review": "Vérifier et envoyer"
@@ -261,12 +255,6 @@
 	"review": {
 		"title": "Vérifier les modifications",
 		"nothing": "Rien à envoyer. Les modifications faites dans la grille apparaissent ici.",
-		"summary": "Résumé",
-		"files": "Fichiers",
-		"added": "Ajouté",
-		"changed": "Modifié",
-		"removed": "Supprimé",
-		"issues": "Problèmes d’espaces réservés",
 		"newFile": "nouveau fichier",
 		"changes": {
 			"one": "{count} modification",
@@ -287,26 +275,23 @@
 		"prForkHint": "Votre fork reçoit une branche ; la pull request va vers {repo}.",
 		"commit": "Commit sur {branch}",
 		"commitHint": "Directement sur la branche. Pour les mainteneurs.",
-		"commitNeeds": "Nécessite un accès en écriture au dépôt.",
 		"prTitle": "Titre de la pull request",
 		"commitMessage": "Message de commit",
 		"note": "Note pour la relecture",
-		"declaration": "Déclaration",
-		"declPr": "{changes} pour {langs} dans {repo}, en pull request vers {branch}.",
-		"declPrIssues": "{changes} pour {langs} dans {repo}, en pull request vers {branch}, avec {issues}.",
-		"declCommit": "{changes} pour {langs} dans {repo}, en commit direct sur {branch}.",
-		"declCommitIssues": "{changes} pour {langs} dans {repo}, en commit direct sur {branch}, avec {issues}.",
+		"leadPr": "{changes} pour {langs} dans {repo}, en pull request vers {branch}.",
+		"leadPrIssues": "{changes} pour {langs} dans {repo}, en pull request vers {branch}, avec {issues}.",
+		"leadCommit": "{changes} pour {langs} dans {repo}, en commit direct sur {branch}.",
+		"leadCommitIssues": "{changes} pour {langs} dans {repo}, en commit direct sur {branch}, avec {issues}.",
 		"issueCount": {
 			"one": "{count} problème d’espace réservé",
 			"many": "{count} problèmes d’espaces réservés",
 			"other": "{count} problèmes d’espaces réservés"
 		},
 		"demoNote": "Démo : rien ne quitte cet onglet.",
-		"sender": "Expéditeur",
-		"demoVisitor": "visiteur de la démo",
-		"you": "vous",
 		"sending": "Envoi…",
-		"openPr": "Ouvrir la pull request"
+		"openPr": "Ouvrir la pull request",
+		"sentHint": "{owner} va la relire sur GitHub. Tant qu’elle n’est pas fusionnée, la grille affiche les fichiers sans vos modifications.",
+		"reload": "Recharger les fichiers"
 	},
 	"errors": {
 		"invalidJson": "{file} n’est pas un JSON valide ({detail}). Corrigez-le d’abord dans le dépôt.",
@@ -314,6 +299,7 @@
 		"duplicate": "{file} définit {key} deux fois, une fois imbriquée et une fois en clé avec points. Corrigez-le d’abord dans le dépôt.",
 		"token": "GitHub a refusé le jeton. Reconnectez-vous.",
 		"rateLimit": "Limite de requêtes GitHub atteinte. Attendez quelques minutes et réessayez.",
+		"offline": "Impossible de joindre GitHub. Vérifiez votre connexion, puis réessayez.",
 		"folderNotFound": "Ce dossier ou cette branche est introuvable. Vérifiez les deux noms.",
 		"branchNotFound": "Cette branche est introuvable. Vérifiez son nom.",
 		"repoNotFound": "Dépôt introuvable. Vérifiez le propriétaire/nom et la branche, et que le compte GitHub avec lequel vous êtes connecté (ou votre jeton) peut voir ce dépôt.",

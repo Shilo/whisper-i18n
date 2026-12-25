@@ -4,88 +4,96 @@
 	import { split } from '../i18n.js';
 
 	/**
-	 * @type {{ edits: number, files: number, draftSaved: boolean, ondiscard: () => void, onreview: () => void }}
+	 * What waits to be sent, from every file, also when its column is not on screen.
+	 * @type {{
+	 *   edits: number,
+	 *   files: { count: number, names: string },
+	 *   draft: '' | 'saved' | 'failed',
+	 *   onnext: () => void,
+	 *   onreview: () => void
+	 * }}
 	 */
-	let { edits, files, draftSaved, ondiscard, onreview } = $props();
+	let { edits, files, draft, onnext, onreview } = $props();
 </script>
 
 <footer class="status">
-	<p class="summary" aria-live="polite">
+	<p class="summary">
 		{#if edits}
-			<span class="tick" aria-hidden="true"></span>
-			{#each split(t('status.summary')) as part, i (i)}{#if part === 'edits' && i % 2}<strong>{t('status.edits', { count: edits })}</strong
-				>{:else if i % 2}{t('status.files', { count: files })}{:else}{part}{/if}{/each}
-			{#if draftSaved}<span class="saved">· {t('status.draft')}</span>{/if}
+			<span>
+				{#each split(t('status.summary')) as part, i (i)}{#if part === 'edits' && i % 2}<strong>{t('status.edits', { count: edits })}</strong
+					>{:else if i % 2}{files.names || t('status.files', { count: files.count })}{:else}{part}{/if}{/each}
+			</span>
+			{#if draft === 'saved'}<span class="saved">· {t('status.draft')}</span>{/if}
 		{:else}
 			<span class="none">{t('status.none')}</span>
 		{/if}
+		{#if draft === 'failed'}<span class="failed" role="alert">{t('status.notSaved')}</span>{/if}
 	</p>
 	<p class="keys hint" aria-hidden="true">
 		{#each split(t('status.keys')) as part, i (i)}{#if part === 'enter' && i % 2}<kbd>Enter</kbd>{:else if part === 'shiftEnter' && i % 2}<kbd
 					>Shift</kbd
 				>+<kbd>Enter</kbd>{:else if i % 2}<kbd>Esc</kbd>{:else}{part}{/if}{/each}
 	</p>
-	{#if edits}
-		<button class="btn quiet" onclick={ondiscard}>{t('common.discard')}</button>
-	{/if}
-	<button class="btn primary" disabled={!edits} onclick={onreview}>
-		<Icon name="send" size={16} /> {t('status.review')}
-	</button>
+	<button class="btn icon next" onclick={onnext} aria-label={t('toolbar.nextMissing')}><Icon name="next" /></button>
+	<button class="btn solid" disabled={!edits} onclick={onreview}>{t('status.review')}</button>
 </footer>
 
 <style>
 	.status {
 		display: flex;
+		flex-wrap: wrap; /* with enlarged text */
 		align-items: center;
+		justify-content: flex-end;
 		gap: 0.75rem;
-		min-height: var(--bar-h);
-		padding: 0.375rem 0.75rem calc(0.375rem + env(safe-area-inset-bottom));
-		background: var(--paper-2);
-		border-top: 1px solid var(--rule-strong);
+		min-height: 3.5rem;
+		padding: 0.375rem 1rem calc(0.375rem + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--rule);
+		background: var(--surface);
 	}
 	.summary {
 		display: flex;
-		align-items: center;
-		gap: 0.375rem;
+		flex-wrap: wrap;
+		flex: 1 1 5.5rem;
+		gap: 0 0.375rem;
 		min-width: 0;
-		white-space: nowrap;
-		overflow: hidden;
-	}
-	.tick {
-		width: 0.625rem;
-		height: 0.625rem;
-		flex: none;
-		background: linear-gradient(225deg, var(--air) 50%, transparent 50%);
+		overflow-wrap: anywhere;
 	}
 	.none,
 	.saved {
 		color: var(--ink-2);
 	}
-	.saved {
-		overflow: hidden;
-		text-overflow: ellipsis;
+	.failed {
+		color: var(--alert);
 	}
 	.keys {
-		margin-left: auto;
 		white-space: nowrap;
 	}
 	.keys kbd {
-		margin-left: 0.5rem;
+		margin-inline-start: 0.75rem;
 	}
 	.keys kbd + kbd {
-		margin-left: 0;
+		margin-inline-start: 0;
+	}
+	.next {
+		display: none;
 	}
 	@media (max-width: 64rem) {
 		.keys {
 			display: none;
 		}
-		.summary {
-			margin-right: auto;
-		}
 	}
-	@media (max-width: 30rem) {
+	@media (max-width: 47.99rem) {
+		.status {
+			position: sticky;
+			z-index: 5;
+			bottom: 0;
+			gap: 0.5rem;
+		}
 		.saved {
 			display: none;
+		}
+		.next {
+			display: inline-flex;
 		}
 	}
 </style>

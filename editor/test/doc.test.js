@@ -223,3 +223,56 @@ test('a name that is a group in one file is read-only there, so typing cannot re
 	assert.deepEqual(out.map((f) => f.lang), ['en']);
 	assert.deepEqual(JSON.parse(out[0].text), { x: { y: 'New' } });
 });
+
+test('undoing a rename waits until its old name is free', () => {
+	const doc = makeDoc({ en: { a: 'A', b: 'B' }, fr: { a: 'Ah', b: 'Bé' } });
+	doc.renameKey('a', 'c');
+	doc.renameKey('b', 'a');
+	assert.equal(doc.revert('fr', 'c'), 'That key already exists.');
+	assert.deepEqual(doc.keys, ['c', 'a']);
+	assert.deepEqual([doc.get('fr', 'c'), doc.get('fr', 'a')], ['Ah', 'Bé'], 'no text is lost');
+
+	assert.equal(doc.revert('fr', 'a'), null);
+	assert.equal(doc.revert('fr', 'c'), null);
+	assert.deepEqual(doc.keys, ['a', 'b']);
+	assert.equal(doc.changeCount(), 0);
+
+	// A group that took the name stands in the way as well.
+	doc.renameKey('a', 'c');
+	doc.addKey('a.x');
+	assert.match(doc.revert('fr', 'c') ?? '', /Conflicts with “a\.x”/);
+	// Whoever asks, a rename never lands on another row.
+	doc.renameKey('c', 'b');
+	assert.deepEqual(doc.keys, ['c', 'b', 'a.x']);
+});
+
+test('undo in the review: a deletion, a text and an old name with a space', () => {
+	const doc = makeDoc({ en: { 'my key': 'A', b: 'B' }, fr: { b: 'Bé' } });
+	doc.renameKey('my key', 'mine');
+	assert.equal(doc.revert('en', 'mine'), null, 'a name the files had is always fine');
+	doc.deleteKey('b');
+	doc.revert('fr', 'b');
+	doc.set('fr', 'b', 'x');
+	doc.revert('fr', 'b');
+	assert.equal(doc.get('fr', 'b'), 'Bé');
+	assert.equal(doc.changeCount(), 0);
+});
+
+test('an added language is sent only while it has text', () => {
+	const doc = makeDoc({ en: { a: 'A' } });
+	doc.addLanguage('es');
+	assert.deepEqual(doc.outputFiles(), []);
+	doc.set('es', 'a', 'Uno');
+	assert.deepEqual(doc.outputFiles().map((f) => f.lang), ['es']);
+	doc.revert('es', 'a');
+	assert.deepEqual(doc.outputFiles(), [], 'no empty es.json');
+	assert.ok(doc.langs.includes('es'), 'its column stays');
+});
+
+test('a document without its edits is what the files say', () => {
+	const doc = makeDoc({ en: { a: 'A' }, fr: { a: 'Ah' } }, 'fr');
+	doc.set('fr', 'a', 'x');
+	doc.addLanguage('es');
+	const clean = doc.unedited();
+	assert.deepEqual([clean.get('fr', 'a'), clean.source, clean.langs.includes('es'), clean.changeCount()], ['Ah', 'fr', false, 0]);
+});
