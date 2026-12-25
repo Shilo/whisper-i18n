@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.2
+
+Nothing in the library's code changed.
+
+- **The project has a homepage**, https://shilo.github.io/whisper-i18n/, which replaces the demo page at `/demo/` and is what npm now links to.
+- **The editor moved to https://shilo.github.io/whisper-i18n/editor/**, with a new interface that works through one language at a time. A "Help translate" link should point there: `https://shilo.github.io/whisper-i18n/editor/?repo=owner/name&path=src/locales`. Links to the old address are sent on.
+- **The quick starts in the README are complete**: a second language file, exported components, and the HTML that the example without a framework needs.
+
 ## 3.1.1
 
 - `apply` checks every locale file of the folder before writing any, so a locale that is not valid JSON no longer leaves the one being applied written and the lock behind.

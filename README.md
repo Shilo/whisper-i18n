@@ -9,7 +9,7 @@
 
 **Give your app more languages, not more weight.** A tiny JavaScript i18n library for single-page apps: a 1.4 kB gzipped core loads each language on demand and handles plurals, with optional Intl formatting and adapters for React, Vue, Angular, Svelte, Preact, Solid and Lit.
 
-**[Live demo](https://shilo.github.io/whisper-i18n/demo/)** · [npm](https://www.npmjs.com/package/whisper-i18n) · [Quick start](#quick-start) · [Frameworks](#frameworks) · [Editor](https://shilo.github.io/whisper-i18n/) · [Brand assets](docs/brand.md)
+**[Website and live demo](https://shilo.github.io/whisper-i18n/)** · [npm](https://www.npmjs.com/package/whisper-i18n) · [Quick start](#quick-start) · [Frameworks](#frameworks) · [Editor](https://shilo.github.io/whisper-i18n/editor/) · [Brand assets](docs/brand.md)
 
 Use it with any framework or none: the API is a handful of functions. React, Preact, Vue, Solid, Lit and Angular components follow the core through an adapter of about 0.2 kB; Svelte has an entry of its own, about **2.3 kB** with the core, with detection, persistence and a dev overlay built in.
 
@@ -54,9 +54,9 @@ In a component, the adapter of your framework makes it follow the locale: `const
 
 The adapters are listed by how much each framework is downloaded from npm. [Frameworks](#frameworks) has a quick start for each, and Alpine gets [a recipe](#alpine) instead of an adapter.
 
-[![The demo app: a language switcher, a list of the locale files downloaded so far, and live examples of interpolation, plurals, formatting, fallback and missing keys](docs/assets/demo-light.png)](https://shilo.github.io/whisper-i18n/demo/)
+[![The homepage: a list of languages where each downloaded file is drawn at its real size next to the library, and a bar chart comparing i18n libraries on the same scale](docs/assets/demo-light.png)](https://shilo.github.io/whisper-i18n/)
 
-**[Try the live demo](https://shilo.github.io/whisper-i18n/demo/)**, or read its source in [`example/`](example): a Svelte app, and the recommended setup for one in about a hundred lines. It is built for client-side apps: a Vite single-page app or a PWA. See [How it compares](#how-it-compares) for when another library fits better.
+**[Try the live demo](https://shilo.github.io/whisper-i18n/)**, or read its source in [`example/`](example): the project's homepage, a Svelte app that shows the recommended setup for one. Whisper i18n is built for client-side apps: a Vite single-page app or a PWA. See [How it compares](#how-it-compares) for when another library fits better.
 
 ## Why this one, and why not
 
@@ -122,7 +122,7 @@ The agent installs the library for the app's framework, moves the app's text int
 
 ## Quick start
 
-Put one JSON file per language in `src/locales/`. The file name is the locale id.
+Put one JSON file per language in `src/locales/`. The file name is the locale id. This is `en.json`:
 
 ```json
 {
@@ -130,6 +130,18 @@ Put one JSON file per language in `src/locales/`. The file name is the locale id
     "nav": { "home": "Home", "settings": "Settings" },
     "cart": {
         "items": { "0": "Your cart is empty", "one": "{count} item", "other": "{count} items" }
+    }
+}
+```
+
+And `fr.json`, with the same keys:
+
+```json
+{
+    "greeting": "Bonjour {name} !",
+    "nav": { "home": "Accueil", "settings": "Paramètres" },
+    "cart": {
+        "items": { "0": "Panier vide", "one": "{count} article", "other": "{count} articles" }
     }
 }
 ```
@@ -157,8 +169,20 @@ The core is plain JavaScript with no imports. It knows messages, locales, loader
 
 Now make your components follow the instance with the adapter of your framework: see [Frameworks](#frameworks). Without a framework, render again when it changes:
 
+```html
+<h1 id="title"></h1>
+<select id="picker" aria-label="Language">
+    <option value="auto">Automatic</option>
+    <option value="en">English</option>
+    <option value="fr">Français</option>
+</select>
+```
+
 ```js
 import { whisper, t, language } from './i18n.js';
+
+const title = document.getElementById('title');
+const picker = document.getElementById('picker');
 
 function render() {
     title.textContent = t('greeting', { name: 'Ada' });
@@ -395,7 +419,7 @@ import { useWhisper } from 'whisper-i18n/react';
 import { formatNumber } from 'whisper-i18n';
 import { whisper, language } from './i18n.js';
 
-function Cart({ count, total }) {
+export function Cart({ count, total }) {
     const { t, locale } = useWhisper(whisper);
     return (
         <p lang={locale}>
@@ -416,7 +440,7 @@ Preact 10.4 and newer, and 11: `whisper-i18n/preact`.
 import { useWhisper } from 'whisper-i18n/preact';
 import { whisper, language } from './i18n.js';
 
-function Cart({ count }) {
+export function Cart({ count }) {
     const { t, locale } = useWhisper(whisper);
     return (
         <p lang={locale}>
@@ -457,7 +481,7 @@ Solid 1.9 and 2: `whisper-i18n/solid`.
 import { useWhisper } from 'whisper-i18n/solid';
 import { whisper, language } from './i18n.js';
 
-function Cart(props) {
+export function Cart(props) {
     const { t, locale } = useWhisper(whisper);   // locale is an accessor
     return (
         <p lang={locale()}>
@@ -674,6 +698,8 @@ The core alone: `whisper-i18n`.
 
 ```js
 import { whisper } from './i18n.js';
+
+const title = document.getElementById('title');
 
 function render() {
     document.documentElement.lang = whisper.getLocale();
@@ -1008,12 +1034,12 @@ Most developers edit the JSON files in their own editor, or have an AI agent do 
 Put a "Help translate" link in your README or on your app's about page, with your repository and locales folder:
 
 ```md
-[Help translate](https://shilo.github.io/whisper-i18n/?repo=owner/name&path=src/locales)
+[Help translate](https://shilo.github.io/whisper-i18n/editor/?repo=owner/name&path=src/locales)
 ```
 
 Add `&lang=fr` to show one language next to the source, and `&branch=…` for a branch other than the default.
 
-**[Open the editor](https://shilo.github.io/whisper-i18n/)** · [Try it on sample files](https://shilo.github.io/whisper-i18n/?demo) · [Demo app](https://shilo.github.io/whisper-i18n/demo/) · [About and self-hosting](editor/README.md)
+**[Open the editor](https://shilo.github.io/whisper-i18n/editor/)** · [Try it on sample files](https://shilo.github.io/whisper-i18n/editor/?demo) · [About and self-hosting](editor/README.md)
 
 ## Size and speed
 

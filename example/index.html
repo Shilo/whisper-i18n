@@ -2,11 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Shared links from when the editor was at this address (?repo=…, ?demo) go to where it is now. -->
+    <script>
+      const query = new URLSearchParams(location.search)
+      if (query.has('repo') || query.has('demo')) location.replace('editor/' + location.search + location.hash)
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta property="og:title" content="Whisper i18n · live demo" />
-    <meta property="og:description" content="Switch languages and try plurals, formatting and fallbacks as each language loads on demand." />
-    <meta property="og:url" content="https://shilo.github.io/whisper-i18n/demo/" />
+    <meta name="theme-color" content="#154F42" />
+    <meta name="description" content="A tiny JavaScript i18n library for single-page apps: a 1.4 kB gzipped core that loads each language on demand, with adapters for React, Vue, Angular, Svelte, Preact, Solid and Lit." />
+    <meta property="og:title" content="Whisper i18n: more languages, not more weight" />
+    <meta property="og:description" content="An i18n library with a 1.4 kB core, for single-page apps in any framework. Each language is one small file, downloaded when someone first reads it." />
+    <meta property="og:url" content="https://shilo.github.io/whisper-i18n/" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://shilo.github.io/whisper-i18n/og.png" />
     <meta property="og:image:width" content="1280" />
@@ -15,9 +22,10 @@
     <meta property="og:image:alt" content="Whisper i18n — Tiny runtime i18n for single-page apps" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Whisper i18n · live demo</title>
+    <title>Whisper i18n: more languages, not more weight</title>
   </head>
   <body>
+    <noscript>Whisper i18n is a tiny JavaScript i18n library for single-page apps. This page is one, so it needs JavaScript. The same information is in the <a href="https://github.com/Shilo/whisper-i18n#readme">README</a>.</noscript>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

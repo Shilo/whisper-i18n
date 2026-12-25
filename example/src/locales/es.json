@@ -1,53 +1,112 @@
 {
-    "meta": { "title": "Whisper i18n · demostración en vivo" },
-    "nav": { "languages": "Idioma", "size": "{size} kB gzip" },
-    "day": { "morning": "Buenos días.", "afternoon": "Buenas tardes.", "evening": "Buenas noches." },
+    "meta": {
+        "title": "Whisper i18n: más idiomas, no más peso"
+    },
+    "nav": {
+        "label": "Proyecto",
+        "editor": "Editor de traducciones",
+        "editor_short": "Editor",
+        "language": "Idioma de esta página",
+        "auto": "Automático"
+    },
+    "copy": {
+        "action": "Copiar",
+        "done": "Copiado",
+        "failed": "No se ha copiado"
+    },
     "hero": {
-        "speaks": "Esta página ahora habla {language}.",
-        "lede": "Cada idioma vive en su propio archivo pequeño. Elige uno arriba: solo se descarga ese archivo, una sola vez, y cada línea cambia en el mismo instante.",
-        "forget": "Olvidar mi elección"
+        "title": "Más idiomas, no más peso.",
+        "lede": "Una biblioteca de i18n con un núcleo de {size} comprimido con gzip, para aplicaciones de una sola página en React, Vue, Angular, Svelte, Preact, Solid, Lit o JavaScript puro. Cada idioma es un archivo pequeño que se descarga la primera vez que alguien lo lee.",
+        "start": "Empezar",
+        "editor": "Abrir el editor de traducciones"
     },
-    "log": {
-        "title": "Archivos de idioma descargados",
-        "file": "Archivo",
-        "size": "Tamaño",
-        "when": "Cuándo",
-        "cached": "en caché",
-        "note": "Datos de la API Resource Timing del navegador. Vuelve a un idioma que ya usaste y no aparecerá ninguna fila nueva."
+    "ledger": {
+        "title": "Lee esta página en",
+        "library": "La biblioteca",
+        "entry": "núcleo y versión para Svelte",
+        "waiting": "sin descargar",
+        "loading": "descargando",
+        "loaded": "descargado",
+        "failed": "descarga fallida",
+        "hint": "Elige un idioma. Solo se descarga su archivo y toda la página cambia a la vez.",
+        "measured": "Se han descargado {size}. Volver a este idioma no envía ninguna petición nueva.",
+        "unmeasured": "Descargado. Volver a este idioma no envía ninguna petición nueva.",
+        "from_cache": "Este archivo ha salido de la caché del navegador.",
+        "memory": "Ya está en memoria. Ninguna petición nueva.",
+        "retry": "No se ha podido descargar ese idioma. Comprueba la conexión y elígelo de nuevo."
     },
-    "greet": {
-        "title": "Interpolación",
-        "label": "Tu nombre",
-        "named": "Qué bueno verte, {user}.",
-        "positional": "{0} está leyendo esta página en {1}."
+    "compare": {
+        "title": "A la misma escala",
+        "lede": "Lo que una aplicación incluye para i18n, comprimido con gzip. Las bibliotecas se comparan solo por su código, sin ningún idioma.",
+        "page": {
+            "one": "Esta página hasta ahora: la biblioteca y {count} idioma",
+            "other": "Esta página hasta ahora: la biblioteca y {count} idiomas"
+        },
+        "sum": "La biblioteca cuenta con su tamaño publicado, {size}. Cada archivo de idioma, con el tamaño que ha medido tu navegador.",
+        "grow": "Elige otro idioma arriba y esta barra crecerá.",
+        "code": "Solo el código de la biblioteca",
+        "ours": "El núcleo ocupa {core} y un adaptador, {adapter}. Svelte tiene su propia versión: {svelte} en una aplicación típica.",
+        "on_demand": "Carga cada idioma bajo demanda",
+        "plugin": "Carga bajo demanda con un complemento",
+        "own": "La carga bajo demanda la escribes tú",
+        "compiled": "Carga bajo demanda, tras compilar sus catálogos",
+        "bare": "Sin carga ni reglas de plural",
+        "measured": "Medido en diciembre de 2026, sin contar los frameworks.",
+        "more": "Ver la comparación completa",
+        "else": {
+            "title": "Elige otra opción si",
+            "server": "tu aplicación se renderiza en un servidor",
+            "icu": "tus traductores entregan mensajes ICU",
+            "route": "divides miles de mensajes por ruta",
+            "service": "quieres un servicio de traducción alojado"
+        }
     },
-    "plural": {
-        "title": "Plurales",
-        "files": { "0": "No hay archivos en espera.", "one": "Un archivo en espera.", "other": "{count} archivos en espera." },
-        "fewer": "Menos",
-        "more": "Más",
-        "rule": "Categoría plural"
+    "calls": {
+        "title": "Una llamada, todos los idiomas",
+        "lede": "Cambia aquí un valor, o el idioma de la página.",
+        "name": "Nombre",
+        "count": "Cantidad",
+        "less": "Uno menos",
+        "more": "Uno más",
+        "form": "Forma plural: {form}",
+        "fallback": "Un mensaje sin traducción se muestra en el idioma de respaldo.",
+        "legacy": "En la sintaxis antigua de los componentes de Svelte, pon $ delante."
     },
-    "format": {
-        "title": "Números y fechas",
-        "number": "Número",
-        "price": "Precio",
-        "share": "Porcentaje",
-        "date": "Hoy",
-        "currency": "EUR"
+    "greeting": "¡Hola, {name}!",
+    "cart": {
+        "items": {
+            "0": "Tu carrito está vacío",
+            "one": "{count} artículo",
+            "other": "{count} artículos"
+        }
     },
-    "fallback": {
-        "title": "Idioma de respaldo",
-        "falls_back": "Esta frase no está traducida al {language}, así que se muestra la versión en inglés."
+    "start": {
+        "title": "Empieza en cuatro pasos",
+        "framework": "Tu framework",
+        "none": "Sin framework",
+        "install": "Instala el paquete",
+        "messages": "Escribe un archivo por idioma",
+        "setup": "Configúralo una vez",
+        "component": "Úsalo en un componente",
+        "vite": "Con Vite 5 o 6, webpack u otro empaquetador: qué cambiar",
+        "agent": "O encárgaselo a un agente de programación",
+        "prompt": "Prompt, con tus propios idiomas"
     },
-    "missing": {
-        "title": "Clave inexistente",
-        "note": "Esta clave no está en ningún archivo: se muestra la propia clave y la consola recibe un aviso. Una aplicación puede gestionarlas con onMissing, y en desarrollo un panel las enumera."
+    "editor": {
+        "title": "Un editor para quienes traducen",
+        "lede": "Abre como una tabla los archivos de idioma de un repositorio de GitHub. Quien traduce completa lo que falta y envía una pull request. Necesita una cuenta de GitHub, pero no saber de JSON ni de git.",
+        "sample": "Probarlo con archivos de ejemplo",
+        "improve": "Mejorar esta página en {language}",
+        "caption": "Tres mensajes de esta página y un idioma que todavía no tiene",
+        "key": "Clave",
+        "missing": "sin traducir"
     },
-    "legacy": {
-        "title": "Componente heredado",
-        "note": "Esta tarjeta usa un componente en modo heredado, con export let y runes desactivadas. El componente antepone $ a cada llamada y responde al mismo selector de idioma y al mismo contador.",
-        "locale": "Idioma activo: {locale}"
+    "used": {
+        "title": "Lo usan"
     },
-    "footer": { "source": "Leer el código fuente", "repo": "Whisper i18n en GitHub" }
+    "foot": {
+        "source": "Código de esta página",
+        "brand": "Recursos de marca",
+        "license": "Licencia"
+    }
 }

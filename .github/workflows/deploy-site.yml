@@ -1,5 +1,6 @@
-name: Deploy editor and demo to Pages
+name: Deploy homepage and editor to Pages
 
+# The site is the homepage (example/) at /<repo>/, with the editor (editor/) at /<repo>/editor/.
 on:
   push:
     branches: ["main"]
@@ -17,9 +18,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./editor
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -33,27 +31,28 @@ jobs:
             example/package-lock.json
       - name: Setup Pages
         uses: actions/configure-pages@v6
-      - name: Install dependencies
-        run: npm ci
-      - name: Build
-        run: npm run build
-        env:
-          BASE_PATH: '/${{ github.event.repository.name }}'
-          VITE_GITHUB_CLIENT_ID: ${{ secrets.VITE_GITHUB_CLIENT_ID }}
-          VITE_CORS_PROXY_URL: ${{ secrets.VITE_CORS_PROXY_URL }}
-      # The demo app is served next to the editor, at /<repo>/demo/.
-      - name: Build demo
+      - name: Build homepage
         working-directory: ./example
         run: npm ci && npm run build
         env:
-          BASE_PATH: '/${{ github.event.repository.name }}/demo/'
-      - name: Add demo to the site
-        working-directory: .
-        run: cp -r example/dist editor/dist/demo
+          BASE_PATH: '/${{ github.event.repository.name }}/'
+      - name: Build editor
+        working-directory: ./editor
+        run: npm ci && npm run build
+        env:
+          BASE_PATH: '/${{ github.event.repository.name }}/editor'
+          VITE_GITHUB_CLIENT_ID: ${{ secrets.VITE_GITHUB_CLIENT_ID }}
+          VITE_CORS_PROXY_URL: ${{ secrets.VITE_CORS_PROXY_URL }}
+      # The brand downloads and the social card keep their addresses, /<repo>/brand/ and /<repo>/og.png.
+      - name: Put the site together
+        run: |
+          mv example/dist site
+          cp -r editor/public/brand editor/public/og.png site/
+          mv editor/dist site/editor
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./editor/dist
+          path: ./site
 
   deploy:
     environment:

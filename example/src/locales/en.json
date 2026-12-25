@@ -1,55 +1,112 @@
 {
-    "meta": { "title": "Whisper i18n · live demo" },
-    "nav": { "languages": "Language", "size": "{size} kB gzip" },
-    "day": { "morning": "Good morning.", "afternoon": "Good afternoon.", "evening": "Good evening." },
+    "meta": {
+        "title": "Whisper i18n: more languages, not more weight"
+    },
+    "nav": {
+        "label": "Project",
+        "editor": "Translation editor",
+        "editor_short": "Editor",
+        "language": "Language of this page",
+        "auto": "Automatic"
+    },
+    "copy": {
+        "action": "Copy",
+        "done": "Copied",
+        "failed": "Copy failed"
+    },
     "hero": {
-        "speaks": "This page now speaks {language}.",
-        "lede": "Each language lives in its own small file. Pick one above: only that file is downloaded, only once, and every line changes in the same moment.",
-        "forget": "Forget my choice"
+        "title": "More languages, not more weight.",
+        "lede": "An i18n library with a {size} gzipped core, for single-page apps in React, Vue, Angular, Svelte, Preact, Solid, Lit or plain JavaScript. Each language is one small file, downloaded when someone first reads it.",
+        "start": "Get started",
+        "editor": "Open the translation editor"
     },
-    "log": {
-        "title": "Downloaded locale files",
-        "file": "File",
-        "size": "Size",
-        "when": "When",
-        "cached": "cached",
-        "note": "Read from the browser’s Resource Timing API. Return to a language you have already used and no new row appears."
+    "ledger": {
+        "title": "Read this page in",
+        "library": "The library",
+        "entry": "core and Svelte entry",
+        "waiting": "not downloaded",
+        "loading": "downloading",
+        "loaded": "downloaded",
+        "failed": "download failed",
+        "hint": "Pick a language. Only its file is downloaded, and the whole page changes at once.",
+        "measured": "{size} downloaded. Coming back to this language sends no new request.",
+        "unmeasured": "Downloaded. Coming back to this language sends no new request.",
+        "from_cache": "This file came from the browser’s cache.",
+        "memory": "Already in memory. No new request.",
+        "retry": "That language could not be downloaded. Check your connection, then pick it again."
     },
-    "greet": {
-        "title": "Interpolation",
-        "label": "Your name",
-        "named": "Good to see you, {user}.",
-        "positional": "{0} is reading this page in {1}."
+    "compare": {
+        "title": "On the same scale",
+        "lede": "What an app ships for i18n, gzipped. The libraries are compared by their code alone, before any language.",
+        "page": {
+            "one": "This page so far: the library and {count} language",
+            "other": "This page so far: the library and {count} languages"
+        },
+        "sum": "The library counts at its published size, {size}. Each language file counts at the size your browser measured.",
+        "grow": "Pick another language above and this bar grows.",
+        "code": "Library code alone",
+        "ours": "The core is {core} and an adapter {adapter}. Svelte has an entry of its own: {svelte} in a typical app.",
+        "on_demand": "Loads each language on demand",
+        "plugin": "Loads on demand with a plugin",
+        "own": "Loading on demand is yours to write",
+        "compiled": "Loads on demand, after compiling its catalogs",
+        "bare": "No loading and no plural rules",
+        "measured": "Measured in December 2026, without the frameworks themselves.",
+        "more": "See the full comparison",
+        "else": {
+            "title": "Choose something else when",
+            "server": "your app renders on a server",
+            "icu": "your translators deliver ICU messages",
+            "route": "you split thousands of messages by route",
+            "service": "you want a hosted translation service"
+        }
     },
-    "plural": {
-        "title": "Plurals",
-        "files": { "0": "No files waiting.", "one": "One file waiting.", "other": "{count} files waiting." },
-        "fewer": "Fewer",
-        "more": "More",
-        "rule": "Plural category"
+    "calls": {
+        "title": "One call, every language",
+        "lede": "Change a value here, or the language of the page.",
+        "name": "Name",
+        "count": "Count",
+        "less": "One fewer",
+        "more": "One more",
+        "form": "Plural form: {form}",
+        "fallback": "A message without a translation is shown in the fallback language.",
+        "legacy": "In Svelte’s older component syntax, put $ in front."
     },
-    "format": {
-        "title": "Numbers and dates",
-        "number": "Number",
-        "price": "Price",
-        "share": "Percentage",
-        "date": "Today",
-        "currency": "USD"
+    "greeting": "Hello {name}!",
+    "cart": {
+        "items": {
+            "0": "Your cart is empty",
+            "one": "{count} item",
+            "other": "{count} items"
+        }
     },
-    "fallback": {
-        "title": "Fallback",
-        "only_en": "This sentence exists only in the English file.",
-        "native": "Pick another language: this sentence has no translation there, so English will stand in.",
-        "falls_back": "This sentence is not translated into {language}, so the English version is shown."
+    "start": {
+        "title": "Start in four steps",
+        "framework": "Your framework",
+        "none": "No framework",
+        "install": "Install the package",
+        "messages": "Write one file per language",
+        "setup": "Set it up once",
+        "component": "Use it in a component",
+        "vite": "On Vite 5 or 6, webpack or another bundler: what to change",
+        "agent": "Or hand it to a coding agent",
+        "prompt": "Prompt, with your own languages"
     },
-    "missing": {
-        "title": "Missing key",
-        "note": "This key is in no file, so the key itself is shown and the console gets a warning. An app can handle these with onMissing instead, and in development an overlay lists them."
+    "editor": {
+        "title": "An editor for the people who translate",
+        "lede": "It opens the language files of a GitHub repository as a table. Translators fill in what is missing and send a pull request. They need a GitHub account, but no JSON and no git.",
+        "sample": "Try it on sample files",
+        "improve": "Improve this page in {language}",
+        "caption": "Three messages of this page, and a language it does not have yet",
+        "key": "Key",
+        "missing": "not translated"
     },
-    "legacy": {
-        "title": "Legacy component",
-        "note": "This card is a component written the old way, with export let and runes switched off. It puts $ in front of each call, and follows the same language switch and the same counter.",
-        "locale": "Active locale: {locale}"
+    "used": {
+        "title": "Used by"
     },
-    "footer": { "source": "Read the source", "repo": "Whisper i18n on GitHub" }
+    "foot": {
+        "source": "Source of this page",
+        "brand": "Brand assets",
+        "license": "License"
+    }
 }

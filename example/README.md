@@ -1,33 +1,27 @@
-# <img src="../editor/public/brand/icon.svg" width="32" alt=""> Whisper i18n example
+# <img src="../editor/public/brand/icon.svg" width="32" alt=""> Whisper i18n homepage and example
 
-A single-page Svelte 5 + Vite app that shows what Whisper i18n does, and how little code it takes.
-Read `src/` as documentation: it is the recommended setup for a Svelte app, kept small on purpose.
-It uses the Svelte entry, `whisper-i18n/svelte`; apps in React, Preact, Vue, Solid, Lit, Angular or plain JavaScript
-use the core and an adapter instead, as in the [Frameworks](../README.md#frameworks) section of the README.
+The project's homepage, https://shilo.github.io/whisper-i18n/, is this app: a Svelte 5 + Vite single-page app that
+uses the library for everything it says. Read `src/` as documentation too: `src/main.js` is the recommended setup for
+a Svelte app. It uses the Svelte entry, `whisper-i18n/svelte`; apps in React, Preact, Vue, Solid, Lit, Angular or plain
+JavaScript use the core and an adapter instead, as in the [Frameworks](../README.md#frameworks) section of the README.
 
-![The demo in light mode](../docs/assets/demo-light.png)
+![The homepage in light mode](../docs/assets/demo-light.png)
 
-## What it shows
+## What to look at
 
-- **Lazy loading you can watch.** Five locales (English, Spanish, French, Japanese, Arabic), one file each.
-  The *Downloaded locale files* board lists every locale file the browser fetched, with its size
-  and when it arrived, read from the Resource Timing API. Switch back to a language you already
-  used and no new row appears.
-- **Instant switching.** A language switcher built from `getLocales()` and `localeName()`.
-  Text, numbers, dates, `<html lang>` and `dir` all change together. Arabic mirrors the layout.
-- **Persistence.** `init()` is given a `persistKey`, so `setLocale()` remembers the choice and the next visit starts with it.
-  *Forget my choice* calls `resetLocale()`, which drops it and picks again from the browser's languages.
-  The app never touches the storage itself.
-- **Interpolation.** Named (`{user}`) and indexed (`{0}`) placeholders, driven by a live input.
-- **Plurals.** A counter that walks through each language's plural categories (Arabic has six).
-- **Formatting.** `formatNumber` for numbers, currency and percentages, and `formatDate`, bound to the active locale.
-- **Fallback and missing keys.** One sentence exists only in English and falls back everywhere
-  else. One key exists nowhere, which makes the dev overlay appear in `npm run dev`.
-- **A legacy component.** `src/lib/LegacyCount.svelte` switches runes off for itself and uses `export let`,
-  `$t`, `$formatNumber` and `$locale`. It follows the same language switch and counter as the rest of the page.
-- **`t()` outside components.** `src/greeting.js` translates from a plain module and stays reactive.
-- **Typed keys.** `src/whisper.d.ts` registers `en.json`, so keys autocomplete and typos are
-  underlined. The deliberately missing key is cast so the project type-checks cleanly.
+- **Lazy loading you can watch.** Five languages, one file each. The list at the top is the language switcher and a
+  chart: a file lands beside its language at its real size, read from the Resource Timing API. Go back to a language
+  and nothing is requested. Every weight on the page is drawn to that one scale.
+- **Setup.** `src/main.js` registers the files and calls `init()` with a `persistKey`, so `setLocale()` remembers the
+  choice. *Automatic*, in the header, calls `resetLocale()` and is selected while `getChoice()` is `undefined`.
+- **Every state of a switch.** `src/lib/switcher.svelte.js` tells apart a language already in memory, a slow download, a failed
+  one and one that a newer choice replaced, from what `setLocale()` returns.
+- **Calls with values you can change.** Placeholders, plural forms, numbers and dates, each beside its result.
+- **Fallback.** One message exists only in English. `src/lib/Calls.svelte` adds it with `addDictionary()` and it is in
+  no locale file, so nobody is asked to translate it.
+- **A legacy component.** `src/lib/LegacyCount.svelte` switches runes off for itself and writes `$t`.
+- **`t()` outside components.** `src/words.js` translates and formats from a plain module and stays reactive.
+- **Typed keys.** `src/whisper.d.ts` registers `en.json`, so keys autocomplete and typos are underlined.
 
 ## Run it
 
@@ -38,19 +32,28 @@ npm run build     # each locale becomes its own chunk in dist/assets/locales/
 npm run preview
 ```
 
-The example depends on the library in the parent folder (`"whisper-i18n": "file:.."`).
-To deploy under a sub-path, set `BASE_PATH`: `BASE_PATH=/whisper-i18n/demo/ npm run build`. The Pages workflow does this and serves the demo at https://shilo.github.io/whisper-i18n/demo/.
+The example depends on the library in the parent folder (`"whisper-i18n": "file:.."`). To deploy under a sub-path, set
+`BASE_PATH`: `BASE_PATH=/whisper-i18n/ npm run build`. The Pages workflow does this, and puts the [editor](../editor)
+beside it at `/editor/`; run alone, the links to the editor lead nowhere. The dev server and `npm run preview` do not
+compress, so files look larger there than on the site.
+
+After changing `src/locales/en.json`, check the other languages from the repository root:
+
+```sh
+node bin/whisper-i18n.js check --dir example/src/locales --usage example/src
+```
 
 ## Source map
 
 | File | What it does |
 | --- | --- |
 | `src/main.js` | The setup: `registerLoader(import.meta.glob(...))` and `init({ fallback, persistKey })`. |
-| `src/locales/*.json` | One dictionary per locale; the file name is the locale id. |
-| `src/App.svelte` | The page: every feature above, each next to the call that produces it. |
-| `src/lib/LegacyCount.svelte` | A legacy component inside the runes app: the same calls with `$` in front. |
-| `src/greeting.js` | `t()` in a plain JavaScript module. |
+| `src/locales/*.json` | One dictionary per language; the file name is the locale id. |
+| `src/App.svelte` | The order of the page, its title, and the flash after a switch. |
+| `src/words.js` | `t()` and `formatNumber()` in a plain JavaScript module. |
 | `src/whisper.d.ts` | Typed keys through the `Register` interface. Types only. |
-| `src/lib/LanguageGates.svelte` | The language switcher. |
-| `src/lib/downloads.svelte.js` | Watches the network for locale files. Demo instrumentation, not needed in your app. |
-| `src/lib/DownloadBoard.svelte`, `Sign.svelte`, `Pictogram.svelte` | Presentation. |
+| `src/lib/Ledger.svelte`, `Compare.svelte` | The switcher and the comparison, drawn to scale. |
+| `src/lib/switcher.svelte.js` | Calls `setLocale()` and `resetLocale()`, and keeps what came of it. |
+| `src/lib/downloads.svelte.js` | Reads the size of each locale file from the browser. For this page, not needed in your app. |
+| `src/lib/sizes.js`, `snippets.js` | The README's measured sizes, and its quick start as whole files to copy. Change them together with the README. |
+| `src/app.css` | The colours, the scale and the few shared styles. See [DESIGN.md](DESIGN.md). |
