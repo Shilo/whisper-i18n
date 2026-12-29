@@ -13,7 +13,7 @@
 
 Use it with any framework or none: the API is a handful of functions. React, Preact, Vue, Solid, Lit and Angular components follow the core through an adapter of about 0.2 kB; Svelte has an entry of its own, about **2.3 kB** with the core, with detection, persistence and a dev overlay built in.
 
-It is for apps that render in the browser. There is no build step and no server integration: see [How it compares](#how-it-compares) for when another library fits better.
+It is for apps that render in the browser. There is no build step and no server integration: see [When to use it, and when not](#when-to-use-it-and-when-not).
 
 ```js
 // src/i18n.js
@@ -56,32 +56,48 @@ The adapters are listed by how much each framework is downloaded from npm. [Fram
 
 [![The homepage: a list of languages where each downloaded file is drawn at its real size next to the library, and a bar chart comparing i18n libraries on the same scale](docs/assets/demo-light.png)](https://shilo.github.io/whisper-i18n/)
 
-**[Try the live demo](https://shilo.github.io/whisper-i18n/)**, or read its source in [`example/`](example): the project's homepage, a Svelte app that shows the recommended setup for one. Whisper i18n is built for client-side apps: a Vite single-page app or a PWA. See [How it compares](#how-it-compares) for when another library fits better.
+**[Try the live demo](https://shilo.github.io/whisper-i18n/)**, or read its source in [`example/`](example): the project's homepage, a Svelte app that shows the recommended setup for one. Whisper i18n is built for client-side apps: a Vite single-page app or a PWA.
 
-## Why this one, and why not
+## When to use it, and when not
 
-Most i18n libraries are either a large runtime, or small because a compiler does the work before the app ships. This one is a small runtime: nothing to set up in the build, each language downloaded when it is first shown, and 1.4 kB of library.
+Whisper i18n puts a web app that runs in the browser into several languages, with as little code as that takes. None of its features is unique. What is uncommon is having these four together:
 
-| | Whisper i18n | Popular runtime libraries<br>i18next, vue-i18n, react-intl, svelte-i18n | Compiled libraries<br>Paraglide, Lingui, typesafe-i18n |
-|---|---|---|---|
-| Works without a build step | ✅ Yes. The checks are a CLI you may run, not a step you must | ✅ Yes | ❌ No: a compiler or generator has to run |
-| Downloads a language when it is first shown | ✅ Built in, the fallback language too | ⚠️ Built in for some; a plugin or your own code for others | ⚠️ Varies. Paraglide puts every language in the build |
-| What the app ships, gzip | ✅ 1.4 kB | ❌ 15 to 22 kB | ✅ 1 to 5 kB, plus generated code |
-| Keys checked by TypeScript | ✅ Yes, read from your JSON: nothing to generate or keep in step | ⚠️ With extra setup, where supported | ✅ Yes, and the values a message needs |
-| One library across frameworks | ✅ Seven adapters, and plain JavaScript | ⚠️ i18next; the others serve one framework | ⚠️ Varies |
-| Finds missing, outdated, unused and mismatched translations | ✅ A CLI, and an overlay in Vite's dev mode | ⚠️ Separate tools | ✅ At compile time |
-| Server-side rendering | ❌ No | ✅ Yes | ✅ Yes |
-| ICU MessageFormat: `select`, gender, nested plurals | ❌ No. Placeholders and plural forms | ✅ Yes, some through a plugin | ✅ Mostly |
-| Loading part of a language per page | ⚠️ [A recipe](#load-part-of-a-language-later) | ✅ i18next namespaces | ✅ Paraglide ships only the messages a page uses |
-| Plugins, hosted translation services, a community | ❌ No. It is young, and its author's apps are [what it is tested on](#used-by) | ✅ Yes, i18next above all | ⚠️ Some |
+- **Small**: 1.4 kB, where most popular runtime libraries are 7 to 25 kB.
+- **No build step**: no compiler, no generated files.
+- **Languages load on demand**: built in, one file for each.
+- **Any framework**: the same functions, locale files and tools in seven of them, or in none.
 
-**Use it when** the app renders in the browser, you want languages loaded on demand without touching the build, and bytes matter: single-page apps, PWAs, editors and widgets embedded in other pages.
+Each popular library in [the comparison](#how-it-compares) gives up at least one of the four, most of them to offer more than this one does. That is the trade: if you need something from the second list below, their extra weight is worth it.
 
-**Choose something else when** the app renders on a server, your translators deliver ICU messages, you have thousands of messages to split by route, or you want a hosted translation service to plug in. [How it compares](#how-it-compares) names the libraries and has the measured sizes.
+### Good for
+
+- **Single-page apps and PWAs with some hundreds of messages.** The smaller the app, the more of its download an i18n library is.
+- **Apps in many languages.** Each reader downloads the one they read, so the twentieth language costs the other readers nothing.
+- **Widgets, editors and web components inside someone else's page.** The library's weight is the host's to carry, and every instance keeps its own language. See [Embedding](#embedding).
+- **Pages in plain JavaScript**, and **several apps in different frameworks** that should all be translated the same way.
+- **Projects translated by coding agents or volunteers.** The [locale tools](#locale-tools-and-agent-skills) list what is missing and what went out of date when its source text changed, and the [editor](#editor) turns a volunteer's work into a pull request.
+
+### Not for
+
+| You need | Use instead |
+|---|---|
+| Server-side rendering, server components or localised routes: Next, Nuxt, SvelteKit, Angular SSR. An instance holds one locale, which suits a page in a browser and not a server answering many readers | next-intl, i18next, vue-i18n, Paraglide |
+| Components inside a translated sentence, such as a router link. A message here is text, or [HTML that you escape yourself](#rich-text) | react-i18next, react-intl, next-intl, vue-i18n, Lingui, Paraglide |
+| ICU MessageFormat: `select`, gender, ordinals such as "2nd", nested plurals | react-intl, next-intl, Lingui, svelte-i18n, i18next with a plugin, or Paraglide with a syntax of its own |
+| Thousands of messages, split by route. Here that is [a recipe](#load-part-of-a-language-later) | i18next namespaces, or Paraglide, which ships only the messages a page uses |
+| A regional file with only its differences: `fr-CA`, then `fr`, then English. There is one fallback language here | i18next, vue-i18n |
+| The compiler to check the values a message needs, not only its key. Here [the CLI](#locale-tools-and-agent-skills) checks them | Paraglide, typesafe-i18n |
+| Plugins, a hosted translation service, a large community, years of production use | i18next |
+
+### How much the size matters
+
+Less than a chart suggests, in some apps. This library is about 17 kB smaller than i18next with its React binding: on a 10 Mbit/s connection that is roughly 14 ms of download, on a slow 400 kbit/s one a third of a second. It counts in a small app, in a widget and on slow phones; next to 500 kB of application code it does not. Lookup speed is no reason to switch either: a screen holds a few hundred messages, and no library here makes a reader wait for them.
+
+**If i18next or another library already works in your app, keep it.** This one is young, and most of the apps [it is used in](#used-by) are its author's.
 
 ## Contents
 
-- [Why this one, and why not](#why-this-one-and-why-not)
+- [When to use it, and when not](#when-to-use-it-and-when-not)
 - [Install](#install)
 - [Quick start](#quick-start)
 - [Translating](#translating)
@@ -1070,36 +1086,44 @@ Dictionaries are flattened once when they are added, which is why nesting depth 
 
 ## How it compares
 
-Whisper i18n is deliberately small: a runtime library with no compiler, no message-format parser and no server integration. Each language is one JSON file that is downloaded when it is first used, so an app in fifty languages ships one of them to each reader, and adding a language adds no code. That is the right trade for a client-side app, and the wrong one for some others.
+[When to use it, and when not](#when-to-use-it-and-when-not) says which needs lead to which library. These are the facts behind it: the widely used libraries first, then the small ones.
 
-| | Build step | Loads a language on demand | What the app ships, gzip |
+| | Whisper i18n | Popular runtime libraries<br>i18next, next-intl, vue-i18n, react-intl, svelte-i18n | Compiled libraries<br>Paraglide, Lingui, typesafe-i18n |
 |---|---|---|---|
-| **Whisper i18n 3.0** | None | Built in | 1.4 kB, plus 0.2 kB for an adapter; 2.3 kB for Svelte |
-| [i18next](https://www.i18next.com) 27.2 with react-i18next 18.0 | None | With a backend plugin | 18.6 kB |
-| [react-intl](https://formatjs.github.io) 12.2 | None | Yours to write | 15.1 kB |
-| [vue-i18n](https://vue-i18n.intlify.dev) 11.4 | None | Yours to write | 21.6 kB |
-| [svelte-i18n](https://github.com/kaisermann/svelte-i18n) 4.0 | None | Built in | 15.3 kB |
-| [Transloco](https://jsverse.gitbook.io/transloco) 8.4 | None | Built in | 7.5 kB |
-| [ngx-translate](https://ngx-translate.org) 18.1 | None | Built in | 8.4 kB |
-| [Lingui](https://lingui.dev) 6.12 | Catalogs are compiled | Built in | 4.5 kB |
-| [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) 3.5 | Compiler | No: every language is in the build | Depends on the messages you use |
-| [typesafe-i18n](https://github.com/codingcommons/typesafe-i18n) 5.27 | Generator | Built in | 1.3 kB plus generated code |
-| [@lit/localize](https://lit.dev/docs/localization/overview/) 0.12 | CLI generates the locale modules | Built in | 1.5 kB |
-| [@nanostores/i18n](https://github.com/nanostores/i18n) 1.3 | None | Built in, per component | 1.9 kB with nanostores, plus a binding |
-| [@solid-primitives/i18n](https://primitives.solidjs.community/package/i18n) 3.0 | None | Yours to write | 0.5 kB |
-| [rosetta](https://github.com/lukeed/rosetta) 1.1 | None | Yours to write | 0.3 kB |
+| Works without a build step | ✅ Yes. The checks are a CLI you may run, not a step you must | ✅ Yes | ❌ Not as intended: a compiler or generator does part of the work |
+| Downloads a language when it is first shown | ✅ Built in, the fallback language too | ⚠️ Built in for some; a plugin or your own code for others | ⚠️ Varies. By default Paraglide puts every language in the build |
+| What the app ships, gzip | ✅ 1.4 kB | ❌ 12 to 25 kB | ✅ 1 to 5 kB, plus generated code |
+| Keys checked by TypeScript | ✅ Yes, read from your JSON: nothing to generate or keep in step | ⚠️ With extra setup, where supported | ✅ Yes, and with some the values a message needs |
+| One library across frameworks | ✅ Seven adapters, and plain JavaScript | ⚠️ i18next; the others serve one framework, or mostly one | ✅ Several each |
+| Finds missing, outdated, unused and mismatched translations | ✅ A CLI, and an overlay in Vite's dev mode | ⚠️ Separate tools | ⚠️ Missing ones, at compile time; the rest varies |
+| Server-side rendering | ❌ No | ✅ Yes | ✅ Yes |
+| Components inside a translated sentence | ❌ No. HTML in the message | ✅ Most | ✅ Lingui and Paraglide |
+| ICU MessageFormat: `select`, gender, nested plurals | ❌ No. Placeholders and plural forms | ⚠️ Most, i18next through a plugin | ✅ Lingui; Paraglide has the same in a syntax of its own |
+| Loading part of a language per page | ⚠️ [A recipe](#load-part-of-a-language-later) | ⚠️ i18next namespaces; your own code for others | ✅ Paraglide ships only the messages a page uses |
+| Plugins, hosted translation services, a community | ❌ No | ✅ Yes, i18next above all | ⚠️ Some |
 
-Sizes of the other libraries were measured in December 2026 the way `npm run size` measures this one: the imports a small app needs, bundled and minified with esbuild, the framework's own runtime not counted.
+| | Frameworks | Build step | Loads a language on demand | What the app ships, gzip |
+|---|---|---|---|---|
+| **Whisper i18n 3.1** | Seven, or none | None | Built in | 1.4 kB, plus 0.2 kB for an adapter; 2.3 kB for Svelte |
+| [i18next](https://www.i18next.com) 27.2 with react-i18next 18.0 | Any, through bindings | None | With a backend plugin | 19.1 kB |
+| [next-intl](https://next-intl.dev) 4.17 | Next; its core, use-intl, for React | None | Yours to write | 11.9 kB, measured as use-intl |
+| [vue-i18n](https://vue-i18n.intlify.dev) 11.7 | Vue | None | Yours to write | 25.1 kB |
+| [react-intl](https://formatjs.github.io) 13.0 | React; vue-intl is its sister for Vue | None | Yours to write | 15.8 kB |
+| [Lingui](https://lingui.dev) 6.13 | React, Vue, Solid | Catalogs are compiled | Built in | 4.5 kB |
+| [Paraglide JS](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) 3.5 | Any | Compiler | No: every language is in the build. An [experimental option](https://paraglidejs.com/compiling-messages) for Vite 8 makes one build per language | Depends on the messages you use, and on the number of languages |
+| [ngx-translate](https://ngx-translate.org) 18.2 | Angular | None | Built in | 8.5 kB |
+| [Angular's own i18n](https://angular.dev/guide/i18n) | Angular | Compiler, one copy of the app per language | No: another language is another copy | Not measured: the text is compiled in |
+| [Transloco](https://jsverse.gitbook.io/transloco) 8.4 | Angular | None | Built in | 7.6 kB |
+| [svelte-i18n](https://github.com/kaisermann/svelte-i18n) 4.0 | Svelte | None | Built in | 15.3 kB |
+| [typesafe-i18n](https://github.com/codingcommons/typesafe-i18n) 5.27 | React, Vue, Angular, Svelte, Solid | Generator, recommended | Built in, generated | 1.2 kB plus generated code |
+| [@nanostores/i18n](https://github.com/nanostores/i18n) 2.1 | React, Preact, Vue, Svelte | None | Built in, per component | 2.0 kB with nanostores, plus a binding |
+| [@lit/localize](https://lit.dev/docs/localization/overview/) 0.12 | Lit | CLI generates the locale modules | Built in | 1.5 kB |
+| [@solid-primitives/i18n](https://primitives.solidjs.community/package/i18n) 3.0 | Solid | None | Yours to write | 0.5 kB |
+| [rosetta](https://github.com/lukeed/rosetta) 1.1 | Any, without bindings | None | Yours to write | 0.7 kB |
 
-The large libraries give more for their size, listed below. The small ones are as small or smaller, and leave more to the app: rosetta and @solid-primitives/i18n have no loading, no plural rules and (rosetta) no reactivity. @nanostores/i18n is the nearest in spirit; it needs the nanostores state library, declares its messages in code with the main language in the bundle, and can load translations per component, which Whisper i18n cannot.
+Sizes of the other libraries were measured in December 2026 the way `npm run size` measures this one: the imports a small app needs, bundled and minified with esbuild, the framework's own runtime not counted. vue-i18n was measured with its legacy API and developer tools switched off.
 
-Choose something else when you need:
-
-- **Server-side rendering or localised routes**: Next, Nuxt, SvelteKit, Angular SSR, React Server Components. An instance holds one locale and the quick starts read `navigator`, which suits a page in a browser and not a server answering many readers. i18next, vue-i18n and Paraglide are built for per-request locales.
-- **ICU MessageFormat**, with `select`, gender, ordinals or nested plurals inside one message. react-intl, svelte-i18n, Lingui and i18next support it. Whisper i18n has plural objects and placeholders, nothing more.
-- **Thousands of messages, loaded per route.** A language is one file, downloaded whole, and [a part of it loaded later](#load-part-of-a-language-later) is yours to wire. i18next splits a language into namespaces, and Paraglide ships only the messages a page uses.
-- **A translation ecosystem.** i18next has plugins, extraction tools and hosted services. Whisper i18n has a CLI that checks locale files, and an editor.
-- **Placeholders checked by the compiler.** Keys are typed here; the values a message needs are checked by `whisper-i18n check`, not at the call site. Paraglide and typesafe-i18n type both.
+The nearest libraries are two small ones. @nanostores/i18n needs the nanostores state library, declares its messages in code with the main language in the bundle, and can load translations per component, which Whisper i18n cannot. typesafe-i18n also checks the values a message needs, and is at its best with its generator running. rosetta and @solid-primitives/i18n are smaller than this one and leave more to the app: no loading, no plural rules and (rosetta) no reactivity.
 
 ## Used by
 

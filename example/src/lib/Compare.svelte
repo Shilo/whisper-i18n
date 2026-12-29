@@ -56,6 +56,7 @@
         <h3>{t('compare.else.title')}</h3>
         <ul>
             <li>{t('compare.else.server')}</li>
+            <li>{t('compare.else.components')}</li>
             <li>{t('compare.else.icu')}</li>
             <li>{t('compare.else.route')}</li>
             <li>{t('compare.else.service')}</li>

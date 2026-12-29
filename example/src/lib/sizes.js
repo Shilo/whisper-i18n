@@ -7,16 +7,16 @@ export const svelte = 2300;
 export const everything = 2600;
 
 /** The largest library compared, which fills the width of the page: see --full in App.svelte. */
-export const largest = 21600;
+export const largest = 25100;
 
 /** What an app ships, and how a language gets there. `note` is a message key. */
 export const others = /** @type {const} */ ([
-    { name: 'rosetta 1.1', bytes: 300, note: 'compare.bare' },
+    { name: 'rosetta 1.1', bytes: 700, note: 'compare.bare' },
     { name: 'Whisper i18n', bytes: core + adapter, note: 'compare.on_demand' },
-    { name: 'Lingui 6.12', bytes: 4500, note: 'compare.compiled' },
-    { name: 'Transloco 8.4', bytes: 7500, note: 'compare.on_demand' },
-    { name: 'react-intl 12.2', bytes: 15100, note: 'compare.own' },
+    { name: 'Lingui 6.13', bytes: 4500, note: 'compare.compiled' },
+    { name: 'Transloco 8.4', bytes: 7600, note: 'compare.on_demand' },
     { name: 'svelte-i18n 4.0', bytes: 15300, note: 'compare.on_demand' },
-    { name: 'i18next 27.2, react-i18next 18.0', bytes: 18600, note: 'compare.plugin' },
-    { name: 'vue-i18n 11.4', bytes: largest, note: 'compare.own' },
+    { name: 'react-intl 13.0', bytes: 15800, note: 'compare.own' },
+    { name: 'i18next 27.2, react-i18next 18.0', bytes: 19100, note: 'compare.plugin' },
+    { name: 'vue-i18n 11.7', bytes: largest, note: 'compare.own' },
 ]);

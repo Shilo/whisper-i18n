@@ -56,6 +56,7 @@
         "else": {
             "title": "Choose something else when",
             "server": "your app renders on a server",
+            "components": "your sentences contain components, such as a router link",
             "icu": "your translators deliver ICU messages",
             "route": "you split thousands of messages by route",
             "service": "you want a hosted translation service"

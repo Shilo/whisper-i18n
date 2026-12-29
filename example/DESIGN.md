@@ -46,7 +46,7 @@ switcher is a chart: each language is a row, and its file lands beside the name 
 ## Rules
 
 - **One scale.** `--kb` is the width of a kilobyte: the content width divided by the longest bar. That is the largest
-  library compared, 21.6 kB, or this page itself where a server sends its files uncompressed (`--full` in
+  library compared, 25.1 kB, or this page itself where a server sends its files uncompressed (`--full` in
   `App.svelte`). Every `.tile` uses it and nothing else does. Never enlarge a small bar to make it look better; print its size beside it.
 - **Real figures only.** Sizes of this page come from the browser. The others are the README's. If the browser gives no
   size, draw nothing, and say in words what is downloaded. A sum of both kinds says so beside it.

@@ -45,6 +45,7 @@ Then, in components:
 - `addDictionary(id, dict)` adds translations already in memory (bundled main language, tests). `registerLoader(id => …)` with a function alone registers one loader for every locale that has neither a loader of its own nor a dictionary.
 - `whisper.has(key)`: whether there is a message, without reporting it missing.
 - A locale id is a language tag (`pt-BR`, not `pt_BR`). `count` must be a number, not a string.
+- Does not fit, so say so and suggest another library instead of working around it: server-side rendering or localised routes (next-intl, i18next, vue-i18n, Paraglide); framework components inside a translated sentence; ICU MessageFormat, ordinals or gender; thousands of messages split by route; a hosted translation service. An app where another i18n library already works has little to gain from moving.
 - Client-side only: no SSR, no per-request locale. Browsers from Chrome 93, Firefox 92, Safari 15.4.
 - Outside Vite there is no `import.meta.glob`: `registerLoader(id => import(`./locales/${id}.json`))` and keep your own list of ids for `matchLocale`, for `browser(whisper, { locales })` and for the picker, because `getLocales()` then lists only what has loaded.
 - A key missing from the active locale falls back to the fallback locale and is reported once: `init({ onMissing({ locale, key }) {} })`, else `console.warn`. `whisper.missing` lists what was reported, by locale. In a Svelte app in Vite dev mode a dev overlay lists them; it is never requested in production.

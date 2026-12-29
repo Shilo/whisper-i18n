@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+Nothing in the library's code changed.
+
+- **The README says what the library is for and what it is not for**, in one place: [When to use it, and when not](https://github.com/Shilo/whisper-i18n#when-to-use-it-and-when-not), with the library to use instead for each need it does not cover, and how much its size matters. `llms.txt` tells coding agents the same.
+- **The comparison covers next-intl and Angular's own i18n**, names each library's frameworks, and has the sizes of their current releases: vue-i18n, react-intl and i18next grew. Corrected: Paraglide has an experimental option that ships one language per build, typesafe-i18n's generator is recommended and not required, and rosetta is 0.7 kB with its two dependencies, not 0.3 kB.
+
 ## 3.1.3
 
 - **Going back to "Automatic" while offline keeps the page readable.** `resetLocale()`, in the Svelte entry and in `browser()`, showed raw keys such as `hero.title` when neither the browser's language nor the fallback had been downloaded and neither could be loaded. The language on the page now stays.
