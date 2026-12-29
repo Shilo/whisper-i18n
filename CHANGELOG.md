@@ -4,7 +4,8 @@
 
 Nothing in the library's code changed.
 
-- **The README says what the library is for and what it is not for**, in one place: [When to use it, and when not](https://github.com/Shilo/whisper-i18n#when-to-use-it-and-when-not), with the library to use instead for each need it does not cover, and how much its size matters. `llms.txt` tells coding agents the same.
+- **The README says what the library is for and what it is not for**, in one place: [When to use it, and when not](https://github.com/Shilo/whisper-i18n#when-to-use-it-and-when-not), with the library to use instead for each need it does not cover, the closest alternatives, and how much its size matters. `llms.txt` tells coding agents the same.
+- **The README presents the translation editor as a reason to use the library**: users of an open-source app can correct its translations in the browser and send a pull request. It also names the other tools that do this, Fink, Weblate and Crowdin, and how they differ.
 - **The comparison covers next-intl and Angular's own i18n**, names each library's frameworks, and has the sizes of their current releases: vue-i18n, react-intl and i18next grew. Corrected: Paraglide has an experimental option that ships one language per build, typesafe-i18n's generator is recommended and not required, and rosetta is 0.7 kB with its two dependencies, not 0.3 kB.
 
 ## 3.1.3

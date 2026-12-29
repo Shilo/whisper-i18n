@@ -39,6 +39,7 @@ In a component, the adapter of your framework makes it follow the locale: `const
 - **Complete enough.** Interpolation, plurals, number, date and percent formatting, browser language detection, persistence, fallbacks, typed keys, and tooling for missing translations.
 - **Fast.** A lookup is one property read, about 7 ns; in Svelte one signal read more, about 11 ns. See [Size and speed](#size-and-speed).
 - **Yours to place.** The core reads nothing from the page, the browser or storage, and every instance is independent, so an editor embedded in another app keeps its own language. See [Embedding](#embedding).
+- **Open to volunteers.** One link lets your users correct a translation in the browser and send it to you as a pull request, with nothing for you to set up. See [Editor](#editor).
 
 | Import | For | Supports | Gzipped |
 |---|---|---|---|
@@ -69,13 +70,16 @@ Whisper i18n puts a web app that runs in the browser into several languages, wit
 
 Each popular library in [the comparison](#how-it-compares) gives up at least one of the four, most of them to offer more than this one does. That is the trade: if you need something from the second list below, their extra weight is worth it.
 
+**The closest alternatives:** [@nanostores/i18n](https://github.com/nanostores/i18n) is the most like this one: small, no build step, loaded on demand, for several frameworks. [i18next](https://www.i18next.com) is the one to take if you want something popular and mature that works with any framework.
+
 ### Good for
 
 - **Single-page apps and PWAs with some hundreds of messages.** The smaller the app, the more of its download an i18n library is.
 - **Apps in many languages.** Each reader downloads the one they read, so the twentieth language costs the other readers nothing.
 - **Widgets, editors and web components inside someone else's page.** The library's weight is the host's to carry, and every instance keeps its own language. See [Embedding](#embedding).
 - **Pages in plain JavaScript**, and **several apps in different frameworks** that should all be translated the same way.
-- **Projects translated by coding agents or volunteers.** The [locale tools](#locale-tools-and-agent-skills) list what is missing and what went out of date when its source text changed, and the [editor](#editor) turns a volunteer's work into a pull request.
+- **Open-source apps in languages their author does not speak.** Such translations are often made by a machine, and the people who notice the mistakes are the users. With a "Help translate" link they correct them in the [editor](#editor), and you get a pull request to review.
+- **Projects translated by coding agents.** The [locale tools](#locale-tools-and-agent-skills) list what is missing and what went out of date when its source text changed.
 
 ### Not for
 
@@ -1055,6 +1059,10 @@ Put a "Help translate" link in your README or on your app's about page, with you
 
 Add `&lang=fr` to show one language next to the source, and `&branch=…` for a branch other than the default.
 
+It suits an open-source app that was translated by a machine into languages its author cannot check: whoever reads one of them can put it right, and you review their pull request like any other.
+
+**It is not the only one.** inlang's [Fink](https://fink.inlang.com/), which inspired it, does the same for i18next, next-intl and Paraglide in a repository with a `project.inlang` folder. [Weblate](https://weblate.org) and [Crowdin](https://crowdin.com) send pull requests too, are free for open-source projects that meet their conditions, and do far more: translation memory, review steps, many file formats. You set up a project there first. This editor does one job, for JSON files on GitHub, and needs no configuration file, no registration and no server of yours.
+
 **[Open the editor](https://shilo.github.io/whisper-i18n/editor/)** · [Try it on sample files](https://shilo.github.io/whisper-i18n/editor/?demo) · [About and self-hosting](editor/README.md)
 
 ## Size and speed
@@ -1096,6 +1104,7 @@ Dictionaries are flattened once when they are added, which is why nesting depth 
 | Keys checked by TypeScript | ✅ Yes, read from your JSON: nothing to generate or keep in step | ⚠️ With extra setup, where supported | ✅ Yes, and with some the values a message needs |
 | One library across frameworks | ✅ Seven adapters, and plain JavaScript | ⚠️ i18next; the others serve one framework, or mostly one | ✅ Several each |
 | Finds missing, outdated, unused and mismatched translations | ✅ A CLI, and an overlay in Vite's dev mode | ⚠️ Separate tools | ⚠️ Missing ones, at compile time; the rest varies |
+| Volunteers translate in the browser and send a pull request | ✅ [The editor](#editor): free, with nothing to set up in the project | ⚠️ With another tool: Fink for i18next and next-intl, or a service such as Weblate or Crowdin | ⚠️ With another tool: Fink for Paraglide, or a service |
 | Server-side rendering | ❌ No | ✅ Yes | ✅ Yes |
 | Components inside a translated sentence | ❌ No. HTML in the message | ✅ Most | ✅ Lingui and Paraglide |
 | ICU MessageFormat: `select`, gender, nested plurals | ❌ No. Placeholders and plural forms | ⚠️ Most, i18next through a plugin | ✅ Lingui; Paraglide has the same in a syntax of its own |
