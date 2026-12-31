@@ -1140,29 +1140,32 @@ GitHub also lists [public repositories that depend on Whisper i18n](https://gith
 
 1. [Shilo's Portfolio](https://github.com/Shilo/shilo) - An interactive showcase of Shilo’s career, technical skills, and open-source tools for game and software development.<br>
    `10 languages` · `JavaScript` · `Web`
-2. [PixelDoll](https://github.com/Shilo/PixelDoll) - Dress up your 2D game characters with pixel-perfect paper dolling. Generate swappable, frame-aligned equipment layers with PixelLab AI and export them to any game engine.<br>
+2. [XIDA Games](https://games.xida.net/) - Play your way. Free every day. Fun right away. Discover original games on your phone or computer. Jump in without an account and help shape the games you love.<br>
+   `10 languages` · `TypeScript` · `PHP` · `Web (desktop and mobile)`<br>
+   English, Spanish, Simplified Chinese, Brazilian Portuguese, Japanese, German, French, Korean, Turkish, Indonesian.
+3. [PixelDoll](https://github.com/Shilo/PixelDoll) - Dress up your 2D game characters with pixel-perfect paper dolling. Generate swappable, frame-aligned equipment layers with PixelLab AI and export them to any game engine.<br>
    `10 languages` · `Svelte` · `Web` · `Windows` · `macOS` · `Linux`
-3. [Pixiful](https://github.com/Shilo/pixiful) - Full of pixels, not tools. A high-performance, minimalistic pixel art editor for the browser: draw and animate with just the controls you need, or embed it in any web app as a web component.<br>
+4. [Pixiful](https://github.com/Shilo/pixiful) - Full of pixels, not tools. A high-performance, minimalistic pixel art editor for the browser: draw and animate with just the controls you need, or embed it in any web app as a web component.<br>
    `10 languages` · `TypeScript` · `Web`
-4. [Pixilate](https://github.com/Shilo/pixilate) - Every pixel is a true pixel. Turn AI-generated or handmade images into real pixel art at the exact size you choose, with a clean palette and no generative AI needed.<br>
+5. [Pixilate](https://github.com/Shilo/pixilate) - Every pixel is a true pixel. Turn AI-generated or handmade images into real pixel art at the exact size you choose, with a clean palette and no generative AI needed.<br>
    `10 languages` · `Svelte` · `Web`
-5. [SimplySay](https://github.com/Shilo/SimplySay) - Less to read, everything you need. AI agents reply in short, plain messages, with the answer first.<br>
+6. [SimplySay](https://github.com/Shilo/SimplySay) - Less to read, everything you need. AI agents reply in short, plain messages, with the answer first.<br>
    `10 languages` · `JavaScript` · `Web`
-6. [Tocktivity](https://github.com/Shilo/tocktivity) - Make every tick and tock count. A time tracker for freelancers to run multiple timers at once, track hours by client and project, and create invoices.<br>
+7. [Tocktivity](https://github.com/Shilo/tocktivity) - Make every tick and tock count. A time tracker for freelancers to run multiple timers at once, track hours by client and project, and create invoices.<br>
    `10 languages` · `Svelte` · `Web`
-7. [ByteBroom](https://github.com/Shilo/ByteBroom) - Sweep away dev trash and turn wasted bytes into free space. Find, review, and remove stale AI conversations, Git branches, worktrees, processes, caches, and leftover files across your development environment.<br>
+8. [ByteBroom](https://github.com/Shilo/ByteBroom) - Sweep away dev trash and turn wasted bytes into free space. Find, review, and remove stale AI conversations, Git branches, worktrees, processes, caches, and leftover files across your development environment.<br>
    `10 languages` · `TypeScript` · `Rust` · `Windows`
-8. [WordTaxi](https://github.com/Shilo/WordTaxi) - Takes your words to any language. Read messages in your language and reply in theirs, right in the chat.<br>
+9. [WordTaxi](https://github.com/Shilo/WordTaxi) - Takes your words to any language. Read messages in your language and reply in theirs, right in the chat.<br>
    `40 languages` · `TypeScript` · `Rust` · `Windows`
-9. [GetContext](https://github.com/Shilo/GetContext) - Know what your AI agents changed. A desktop Git client for AI-assisted development: review changes across repos, turn review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
-   `10 languages` · `JavaScript` · `Windows` · `macOS` · `Linux`
-10. [Colorfetti](https://github.com/Shilo/colorfetti) - Throw your pixels a palette party. Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.<br>
+10. [GetContext](https://github.com/Shilo/GetContext) - Know what your AI agents changed. A desktop Git client for AI-assisted development: review changes across repos, turn review notes into AI prompts, commit with AI in one click, and clean up stale branches and worktrees.<br>
+    `10 languages` · `JavaScript` · `Windows` · `macOS` · `Linux`
+11. [Colorfetti](https://github.com/Shilo/colorfetti) - Throw your pixels a palette party. Recolor images, sprites and animated GIFs with a palette from your artwork, a preset or your own, all in your browser.<br>
     `10 languages` · `Svelte` · `Web`
-11. [PixelLab Pip](https://github.com/Shilo/pixellab-pip) - Meet PixelLab Pip: a tiny pup who fetches the right PixelLab workflow. Create, edit, and animate pixel art in your coding agent with this unofficial PixelLab skill.<br>
+12. [PixelLab Pip](https://github.com/Shilo/pixellab-pip) - Meet PixelLab Pip: a tiny pup who fetches the right PixelLab workflow. Create, edit, and animate pixel art in your coding agent with this unofficial PixelLab skill.<br>
     `10 languages` · `TypeScript` · `Web`
-12. [Pinertia](https://github.com/XIDA/pinertia) - A ball in motion stays in play. Open-source 3D physics engine for pinball and other fast-paced ball games: precise, lightweight, and written in TypeScript.<br>
+13. [Pinertia](https://github.com/XIDA/pinertia) - A ball in motion stays in play. Open-source 3D physics engine for pinball and other fast-paced ball games: precise, lightweight, and written in TypeScript.<br>
     `10 languages` · `TypeScript` · `Web`
-13. [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan your backpack before you spend a Tech Crystal. An unofficial build planner for the mobile game Run! Goddess: level its three Backpack Tech trees, see what they cost, compare builds, and share them by link or image.<br>
+14. [Run! Goddess Backpack Planner](https://github.com/Shilo/rg-backpack-planner) - Plan your backpack before you spend a Tech Crystal. An unofficial build planner for the mobile game Run! Goddess: level its three Backpack Tech trees, see what they cost, compare builds, and share them by link or image.<br>
     `4 languages` · `Svelte` · `Web`
 
 Using it in your app? Open a pull request to add it here.
