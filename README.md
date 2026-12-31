@@ -1141,7 +1141,7 @@ GitHub also lists [public repositories that depend on Whisper i18n](https://gith
 1. [Shilo's Portfolio](https://github.com/Shilo/shilo) - An interactive showcase of Shilo’s career, technical skills, and open-source tools for game and software development.<br>
    `10 languages` · `JavaScript` · `Web`
 2. [XIDA Games](https://games.xida.net/) - Play your way. Free every day. Fun right away. Discover original games on your phone or computer. Jump in without an account and help shape the games you love.<br>
-   `10 languages` · `TypeScript` · `PHP` · `Web (desktop and mobile)`<br>
+   `10 languages` · `TypeScript` · `PHP` · `Web`<br>
    English, Spanish, Simplified Chinese, Brazilian Portuguese, Japanese, German, French, Korean, Turkish, Indonesian.
 3. [PixelDoll](https://github.com/Shilo/PixelDoll) - Dress up your 2D game characters with pixel-perfect paper dolling. Generate swappable, frame-aligned equipment layers with PixelLab AI and export them to any game engine.<br>
    `10 languages` · `Svelte` · `Web` · `Windows` · `macOS` · `Linux`
